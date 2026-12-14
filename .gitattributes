@@ -1,0 +1,6 @@
+*.csv -text
+*.pbix binary
+*.xlsx binary
+*.docx binary
+*.pdf binary
+*.png binary
