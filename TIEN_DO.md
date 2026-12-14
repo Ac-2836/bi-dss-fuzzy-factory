@@ -32,34 +32,6 @@
 
 **Ước tính khối lượng:** A khoảng 27 giờ, B khoảng 25 giờ.
 
-## 1b. Lịch theo ngày (hạn Thứ Bảy 19/12/2026)
-
-Mỗi người cần khoảng **7 giờ mỗi ngày**. Agent làm trước mọi thứ viết được (SQL, biểu thức, MDX, notebook, văn bản), để người chỉ còn thao tác GUI và chụp hình.
-
-| Ngày | A (Khải Hưng) | B (Quân) | Mốc phải đạt cuối ngày |
-|---|---|---|---|
-| **Thứ Ba 15/12** (tối) | Chạy thử VS 2026, cài pyodbc. B1b (agent viết đặc tả). B2 tạo DB. Bắt đầu B3 staging | B0' kiểm tra máy, xác nhận 10 câu, cài pyodbc. **Bắt đầu B11 từ CSV** | DB có đủ bảng. Staging nạp xong |
-| **Thứ Tư 16/12** | **B3–B6 SSIS cả ngày**, chụp hình ngay | B11 xong notebook. B1c đáp án chuẩn. B12a khung báo cáo + Ch.1 + Ch.5 nháp. Tối: dựng lại DW (S1) | **S1:** Fact_Session khớp mọi số đối soát |
-| **Thứ Năm 17/12** | Sáng: B7–B8 cube → **S2 trước 13h**. Chiều: B9a Browser + MDX (agent viết sẵn MDX) | Sáng: viết Ch.5. Chiều: deploy cube, **B9b Excel + B10 Power BI** | **S2:** cube khớp đáp án chuẩn. Có hình Browser/MDX của ít nhất 5 câu |
-| **Thứ Sáu 18/12** | Xong B9a. B12b: Ch.2, Ch.3, phần Browser/MDX của Ch.4 (agent soạn từ hình) | Xong B10. B12c: Ch.4 (Excel, Power BI, nhận xét), Ch.6, **ráp toàn bộ báo cáo** | Bản báo cáo đầy đủ đầu tiên |
-| **Thứ Bảy 19/12** | B12d duyệt chéo, sửa | Chỉnh trang (≤100), xuất PDF, đóng gói 6 thư mục, **nộp Drive** | **Nộp bài** |
-
-**Video (bonus):** không để dành quay riêng. Quay luôn trong lúc làm (`Win+Alt+R` khi chạy SSIS, deploy cube, thao tác Power BI). Hết giờ thì bỏ.
-
-**Nếu bị trễ, cắt theo thứ tự này:**
-1. Video
-2. Power BI rút còn 3 trang, mỗi câu 1 visual
-3. Ch.2 chỉ trình bày 3 dim đại diện (đã định sẵn)
-4. Data mining bỏ phần kiểm tra phần dư nâng cao
-
-**Không bao giờ cắt:** đủ 10 câu × 4 cách (Browser, Power BI, MDX, Excel), SSIS, schema, 2 thuật toán.
-**Trễ mốc S1 quá trưa Thứ Năm thì báo ngay cho người kia** để dời lịch phía B.
-
-**Vì sao chia như vậy:**
-- SSIS → SSAS là chuỗi tuần tự, chia cho 2 người chỉ thêm thời gian bàn giao. Để A giữ trọn chuỗi này.
-- B làm data mining **ngay từ đầu** từ CSV, vì doanh thu theo tuần tính thẳng từ `orders.csv` được. Như vậy B không phải chờ A.
-- Việc B tự dựng lại DW và cube trên máy mình ở các mốc S1, S2 giúp **kiểm chứng luôn README**: giảng viên cũng sẽ phải làm đúng các bước này.
-- Nếu máy B không cài được SSAS Multidimensional (xem B0'), phương án dự phòng là B làm Excel và Power BI trên máy A.
 
 ## 2. Cách 2 máy đồng bộ (đã chốt)
 

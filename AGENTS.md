@@ -10,7 +10,6 @@
   1. SSIS: mô tả quá trình chọn và nạp dữ liệu vào kho.
   2. a) Schema star/snowflake và quá trình dựng cube. b) Phân tích thủ công bằng SSAS + báo cáo Power BI cho **10 câu hỏi**. c) MDX. d) Pivot table Excel.
   3. Data mining: **2 thuật toán**.
-- **HẠN NỘP: Thứ Bảy 19/12/2026.** Lịch theo ngày xem `TIEN_DO.md` mục 1b. Ưu tiên làm cho đủ mọi yêu cầu trước, rồi mới làm đẹp.
 - **Báo cáo:** tối đa **100 trang**, nộp cả docx và pdf, viết **tiếng Việt**.
 - **Nộp:** link Google Drive, chia sẻ cho giảng viên. Thư mục nộp gồm 6 phần: Report, Dataset, SSIS project, SSAS (kèm .pbix, .xlsx, SSAS project), Data mining (Python), Videos (bonus).
 - **Đồ án mẫu tham khảo:** đồ án Sephora (môn OLAP). Dùng mẫu để tham khảo cách trình bày, nhưng **không** lặp lại hướng dẫn GUI ở từng câu như mẫu (mẫu dài hơn 220 trang).
