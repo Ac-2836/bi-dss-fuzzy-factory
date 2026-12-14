@@ -13,9 +13,9 @@
 | B0 | Dựng cấu trúc thư mục, đổi `Dataset` → `2_Dataset` | A | — | ✅ |
 | B0' | Kiểm tra máy B (`check_env.ps1`), ghi kết quả vào nhật ký | B | — | ⬜ |
 | B1a | Chốt 10 câu hỏi | **A + B cùng ngồi** | B0 | ✅ (A chốt, chờ B xác nhận) |
-| B1b | Đặc tả cột chính thức `3_SSIS/sql/00_design.md` + hình schema | A | B1a | ⬜ |
+| B1b | Đặc tả cột chính thức `3_SSIS/sql/00_design.md` + hình schema | A | B1a | ✅ |
 | B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ⬜ |
-| B2 | Tạo DB và bảng (DDL) | A | B1b | ⬜ |
+| B2 | Tạo DB và bảng (DDL) | A | B1b | ✅ (còn chụp 2 hình) |
 | B3–B6 | SSIS: staging → tổng hợp pageview → dim → fact | A | B2 | ⬜ |
 | B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | ⬜ |
 | B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ⬜ |
@@ -57,6 +57,14 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-15 · A · B1b + B2: đặc tả cột, tạo DB
+- **Đã làm:** viết `3_SSIS/sql/00_design.md` (hợp đồng tên bảng, cột, measure, hierarchy, quy tắc phân kênh) và 3 script: `01_drop_all.sql`, `02_create_all.sql`, `03_checks.sql` (đối soát tự in PASS/FAIL). Tạo DB `FuzzyFactoryDW` trên máy A. Vẽ `1_Report/images/C1_02_snowflake_schema.png`.
+- **Thay đổi thiết kế nhỏ:** `Dim_Product` thêm dòng `0 = No Order` (5 dòng), để nhánh snowflake OrderMix → Product không bị FK NULL khi SSAS xử lý. `OrderMixKey = primary × 10 + cross-sell` (0 = No Order). Mọi cột measure dùng INT, không dùng TINYINT (SSAS dễ tràn số khi cộng dồn).
+- **Kiểm tra:** chạy drop → create 2 lần liên tiếp không lỗi. Có 18 bảng và 9 FK đúng sơ đồ. `03_checks.sql` chạy được (đang FAIL vì bảng rỗng, đúng như mong đợi).
+- **File đã đổi:** `3_SSIS/sql/*`, hình schema, AGENTS.md mục 4, LO_TRINH (B1, B5), README.
+- **Còn dở / rủi ro:** chưa chụp `C2_01_create_db.png` và `C2_02_db_diagram.png` trong SSMS.
+- **Cần người kia làm:** B dùng `00_design.md` để làm đáp án chuẩn (B1c). Khi dựng lại DW ở mốc S1, chạy `CREATE DATABASE FuzzyFactoryDW` rồi chạy package SSIS.
 
 ### 2026-12-15 · A · B1a: chốt 10 câu hỏi
 - **Đã làm:** chạy thử 10 câu nháp trên dữ liệu thật rồi chỉnh lại. Bỏ câu theo khung giờ và thứ (conversion phẳng 6,5–7,0%, không dẫn tới quyết định), thay bằng Q9 "cơ cấu kênh theo quý". Viết lại Q4 thành so sánh A/B công bằng, vì /lander-3 chỉ dùng cho mobile. **Bỏ `Dim_Hour`** khỏi schema. Thêm 3 calculated measure: Cross-sell Rate, Primary Refund Rate, Session Share.

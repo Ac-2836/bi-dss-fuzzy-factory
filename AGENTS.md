@@ -27,7 +27,7 @@
 | D7 | Data mining: **dự báo doanh thu theo tuần**, so sánh **Linear Regression** và **SARIMA**. Train đến 31/08/2014, test 28 tuần. Độ chính xác = 1 − MAPE (thử nhanh: SARIMA khoảng 83,5%, LR khoảng 75%) | Phân lớp đã thử và bị loại (AUC 0,61, lift 1,4 lần). Không dùng đặc trưng gây rò rỉ nhãn |
 | D8 | **10 câu hỏi đã chốt** ở mục B2 của `LO_TRINH_DO_AN.md`. **Bỏ `Dim_Hour`** (câu theo giờ không có insight) | Mỗi câu đã kiểm chứng trên dữ liệu thật và đều dẫn tới một quyết định (chốt 15/12/2026) |
 
-Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Sau Bước 1 sẽ có thêm đặc tả cột chính thức ở `3_SSIS/sql/00_design.md`. **Đây là "hợp đồng" giữa 2 người.** Tên bảng, cột, measure trong file đó không được tự ý đổi.
+Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Đặc tả cột chính thức: **`3_SSIS/sql/00_design.md`**. **Đây là "hợp đồng" giữa 2 người.** Tên bảng, cột, measure trong file đó không được tự ý đổi.
 
 ## 3. Môi trường và tên gọi
 
@@ -56,7 +56,7 @@ Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Sau Bước 
 | Refund items / amount | 1.731 / 85.338,69 |
 | Số ngày (19/03/2012 → 19/03/2015) | 1.096 |
 | Số dòng dim: ChannelGroup / Source / Campaign | 4 / 6 / 9 |
-| Số dòng dim: OrderMix / Product | 17 / 4 |
+| Số dòng dim: OrderMix / Product | 17 / 5 (4 sản phẩm + dòng `0 = No Order`) |
 | Conversion tổng | 6,83% |
 
 Năm 2015 chỉ có 2,5 tháng, so sánh năm phải chú thích.

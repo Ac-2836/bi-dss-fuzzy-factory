@@ -121,7 +121,7 @@ Mình đã chạy thử thật trên dữ liệu:
                                ▲
 Dim_Date (1096) ◄──┐     Dim_Campaign (9)
                    │          ▲
-Dim_Device (2)  ◄──┼──── FACT_SESSION (472.871) ────► Dim_OrderMix (17) ──► Dim_Product (4)
+Dim_Device (2)  ◄──┼──── FACT_SESSION (472.871) ────► Dim_OrderMix (17) ──► Dim_Product (5)
 Dim_VisitorType(2)◄┤
 Dim_LandingPage(6)◄┘
 ```
@@ -135,7 +135,7 @@ Dim_LandingPage(6)◄┘
 | Dim_Device | DeviceKey, DeviceType |
 | Dim_VisitorType | VisitorTypeKey, VisitorType (New/Repeat) |
 | Dim_LandingPage | LandingPageKey, LandingUrl, PageType (Homepage/Lander) |
-| Dim_Product | ProductKey, ProductName, LaunchDate, PriceUSD, CogsUSD |
+| Dim_Product | ProductKey, ProductName, LaunchDate, PriceUSD, CogsUSD (thêm dòng `0 = No Order`) |
 | Dim_OrderMix | OrderMixKey, PrimaryProductKey (FK), CrossSellProductName, ItemCount, MixName |
 | **Fact_Session** | SessionID (degenerate), UserID, DateKey, CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey · **Measures:** SessionCount, PageviewCount, IsBounce, ReachedProducts, ReachedProductPage, ReachedCart, ReachedShipping, ReachedBilling, IsOrder, ItemsPurchased, Revenue, COGS, PrimaryRevenue, CrossSellRevenue, RefundItems, PrimaryRefundItems, CrossSellRefundItems, RefundAmount |
 
@@ -312,7 +312,7 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 | Dim_Device | 2 |
 | Dim_VisitorType | 2 |
 | Dim_LandingPage | 6 |
-| Dim_Product | 4 |
+| Dim_Product | 5 |
 | Dim_OrderMix | 17 |
 
 **Kiểm tra:** số dòng như bảng trên. Không có khóa cha nào NULL. Join ngược từ Campaign lên ChannelGroup ra đủ 9 dòng đúng như bảng quy tắc.

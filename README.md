@@ -55,7 +55,7 @@ CSV (2_Dataset) ──SSIS──► SQL Server: FuzzyFactoryDW ──► SSAS cu
                                ▲
 Dim_Date (1096) ◄──┐     Dim_Campaign (9)
                    │          ▲
-Dim_Device (2)  ◄──┼──── FACT_SESSION (472.871) ────► Dim_OrderMix (17) ──► Dim_Product (4)
+Dim_Device (2)  ◄──┼──── FACT_SESSION (472.871) ────► Dim_OrderMix (17) ──► Dim_Product (5)
 Dim_VisitorType(2)◄┤
 Dim_LandingPage(6)◄┘
 ```
