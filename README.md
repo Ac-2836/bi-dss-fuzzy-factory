@@ -54,7 +54,7 @@ CSV (2_Dataset) ──SSIS──► SQL Server: FuzzyFactoryDW ──► SSAS cu
                          Dim_Source (6)
                                ▲
 Dim_Date (1096) ◄──┐     Dim_Campaign (9)
-Dim_Hour (24)   ◄──┤          ▲
+                   │          ▲
 Dim_Device (2)  ◄──┼──── FACT_SESSION (472.871) ────► Dim_OrderMix (17) ──► Dim_Product (4)
 Dim_VisitorType(2)◄┤
 Dim_LandingPage(6)◄┘
@@ -65,18 +65,20 @@ Dim_LandingPage(6)◄┘
 - **Calculated measures trong cube:** Conversion Rate, Bounce Rate, Revenue/Session, AOV, Gross Margin %, Refund Rate…
 - Chi tiết các cột: `LO_TRINH_DO_AN.md` mục B1.
 
-### 10 câu hỏi phân tích (bản nháp, chốt ở bước B1a)
+### 10 câu hỏi phân tích (đã chốt)
 
-1. Tăng trưởng session, đơn hàng, conversion và doanh thu theo Năm → Quý → Tháng
-2. Hiệu quả kênh khi drill ChannelGroup → Source → Campaign
-3. gsearch nonbrand: chuyển đổi trên desktop so với mobile (đặt bid theo thiết bị)
-4. Landing page nào có bounce thấp và conversion cao (kết quả A/B test)
-5. Phễu chuyển đổi rơi rụng ở bước nào, theo thiết bị
-6. Sản phẩm chính nào dẫn doanh thu và biên lợi nhuận
-7. Tỷ lệ hoàn tiền theo sản phẩm và theo quý
+1. Tăng trưởng lưu lượng, đơn hàng, chuyển đổi, doanh thu theo Năm → Quý → Tháng, và đỉnh mùa vụ
+2. Kênh nào hiệu quả nhất khi drill ChannelGroup → Source → Campaign
+3. gsearch nonbrand: chuyển đổi desktop so với mobile qua các quý (đặt bid theo thiết bị)
+4. A/B test landing page, so sánh công bằng trong cùng kênh, thiết bị và giai đoạn
+5. Phễu mua hàng rơi rụng ở bước nào, desktop so với mobile
+6. Sản phẩm chính nào dẫn doanh thu, lợi nhuận và biên lợi nhuận
+7. Tỷ lệ hoàn tiền từng sản phẩm theo quý, phát hiện quý bất thường
 8. Khách quay lại đến từ kênh nào, chuyển đổi so với khách mới
-9. Lưu lượng và chuyển đổi theo khung giờ và thứ trong tuần
-10. Ma trận mua kèm (cross-sell) và giá trị đơn trung bình
+9. Cơ cấu kênh theo quý: mức độ phụ thuộc quảng cáo trả phí
+10. Cross-sell: tỷ lệ mua kèm, giá trị đơn trung bình, ma trận sản phẩm chính × mua kèm
+
+Chi tiết kèm phát hiện đã kiểm chứng: `LO_TRINH_DO_AN.md` mục B2.
 
 ### Data mining
 

@@ -25,7 +25,7 @@
 | D5 | Quy tắc phân kênh: có `utm_source` → Paid Search (gsearch/bsearch) hoặc Paid Social (socialbook). `utm_source` NULL nhưng có `http_referer` → Organic Search. Cả hai NULL → Direct Type-in | Quy tắc nghiệp vụ do nhóm đặt, phải trình bày trong báo cáo |
 | D6 | Tỷ lệ (conversion, bounce…) luôn là **calculated member** = tổng/tổng | Không bao giờ dùng Avg/Sum trên cột tỷ lệ |
 | D7 | Data mining: **dự báo doanh thu theo tuần**, so sánh **Linear Regression** và **SARIMA**. Train đến 31/08/2014, test 28 tuần. Độ chính xác = 1 − MAPE (thử nhanh: SARIMA khoảng 83,5%, LR khoảng 75%) | Phân lớp đã thử và bị loại (AUC 0,61, lift 1,4 lần). Không dùng đặc trưng gây rò rỉ nhãn |
-| D8 | 10 câu hỏi: **bản nháp** ở mục B2 của `LO_TRINH_DO_AN.md`, chốt ở Bước 1 | Chưa chốt |
+| D8 | **10 câu hỏi đã chốt** ở mục B2 của `LO_TRINH_DO_AN.md`. **Bỏ `Dim_Hour`** (câu theo giờ không có insight) | Mỗi câu đã kiểm chứng trên dữ liệu thật và đều dẫn tới một quyết định (chốt 15/12/2026) |
 
 Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Sau Bước 1 sẽ có thêm đặc tả cột chính thức ở `3_SSIS/sql/00_design.md`. **Đây là "hợp đồng" giữa 2 người.** Tên bảng, cột, measure trong file đó không được tự ý đổi.
 

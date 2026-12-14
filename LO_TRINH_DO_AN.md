@@ -120,7 +120,7 @@ Mình đã chạy thử thật trên dữ liệu:
                          Dim_Source (6)
                                ▲
 Dim_Date (1096) ◄──┐     Dim_Campaign (9)
-Dim_Hour (24)   ◄──┤          ▲
+                   │          ▲
 Dim_Device (2)  ◄──┼──── FACT_SESSION (472.871) ────► Dim_OrderMix (17) ──► Dim_Product (4)
 Dim_VisitorType(2)◄┤
 Dim_LandingPage(6)◄┘
@@ -132,13 +132,12 @@ Dim_LandingPage(6)◄┘
 | Dim_Source | SourceKey, SourceName, ChannelGroupKey. Khóa theo cặp (nhóm, nguồn): gsearch trả phí và gsearch organic là 2 dòng khác nhau |
 | Dim_Campaign | CampaignKey, CampaignName, AdContent (thuộc tính), ChannelCode (khóa tự nhiên để Lookup), SourceKey |
 | Dim_Date | DateKey (yyyymmdd), FullDate, Day, Month, MonthName, Quarter, Year, DayOfWeek, DayName, IsWeekend, WeekStart (ngày thứ Hai đầu tuần, dùng cho dự báo) |
-| Dim_Hour | HourKey (0–23), HourLabel, DayPart (Đêm/Sáng/Chiều/Tối) |
 | Dim_Device | DeviceKey, DeviceType |
 | Dim_VisitorType | VisitorTypeKey, VisitorType (New/Repeat) |
 | Dim_LandingPage | LandingPageKey, LandingUrl, PageType (Homepage/Lander) |
 | Dim_Product | ProductKey, ProductName, LaunchDate, PriceUSD, CogsUSD |
 | Dim_OrderMix | OrderMixKey, PrimaryProductKey (FK), CrossSellProductName, ItemCount, MixName |
-| **Fact_Session** | SessionID (degenerate), UserID, DateKey, HourKey, CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey · **Measures:** SessionCount, PageviewCount, IsBounce, ReachedProducts, ReachedProductPage, ReachedCart, ReachedShipping, ReachedBilling, IsOrder, ItemsPurchased, Revenue, COGS, PrimaryRevenue, CrossSellRevenue, RefundItems, PrimaryRefundItems, CrossSellRefundItems, RefundAmount |
+| **Fact_Session** | SessionID (degenerate), UserID, DateKey, CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey · **Measures:** SessionCount, PageviewCount, IsBounce, ReachedProducts, ReachedProductPage, ReachedCart, ReachedShipping, ReachedBilling, IsOrder, ItemsPurchased, Revenue, COGS, PrimaryRevenue, CrossSellRevenue, RefundItems, PrimaryRefundItems, CrossSellRefundItems, RefundAmount |
 
 **Quy tắc phân kênh** (chỉ cài ở 1 chỗ, Bước 4):
 
@@ -151,20 +150,29 @@ Dim_LandingPage(6)◄┘
 
 **Calculated measures trong cube:** Conversion Rate, Bounce Rate, Pages/Session, Revenue/Session, AOV, Gross Profit, Gross Margin %, Items/Order, Cross-sell Rate, Refund Rate, các tỷ lệ chuyển bước phễu (Products→Product page→Cart→Shipping→Billing→Order), Unique Users (distinct count).
 
-### B2. Bản nháp 10 câu hỏi (sẽ chốt ở Bước 1)
+### B2. 10 câu hỏi phân tích (ĐÃ CHỐT 15/12/2026)
 
-| # | Câu hỏi | Quyết định hỗ trợ | Kỹ thuật MDX nổi bật |
-|---|---|---|---|
-| Q1 | Sessions, Orders, Conversion Rate, Revenue tăng trưởng thế nào theo Năm → Quý → Tháng? | Đánh giá tăng trưởng | Drill-down hierarchy, PARALLELPERIOD (YoY) |
-| Q2 | Kênh nào hiệu quả nhất (Conversion, Revenue/Session) khi drill ChannelGroup → Source → Campaign? | Phân bổ ngân sách marketing | DESCENDANTS trên hierarchy snowflake |
-| Q3 | Kênh gsearch nonbrand (60% traffic) chuyển đổi khác nhau thế nào giữa desktop và mobile, theo quý? | Đặt giá bid theo thiết bị | WHERE slicer, CROSSJOIN |
-| Q4 | Landing page nào (home, lander-1…5) có bounce rate thấp và conversion cao? | Chọn trang đích thắng A/B test | WITH MEMBER, ORDER |
-| Q5 | Phễu chuyển đổi rơi rụng nhiều nhất ở bước nào, theo thiết bị? | Ưu tiên tối ưu UX | Nhiều calculated member tỷ lệ bước |
-| Q6 | Sản phẩm chính nào dẫn doanh thu, lợi nhuận, biên lợi nhuận cao nhất theo năm? | Danh mục sản phẩm | TOPCOUNT, FORMAT_STRING |
-| Q7 | Tỷ lệ hoàn tiền theo sản phẩm (vai trò chính/mua kèm) và theo quý biến động thế nào? | Kiểm soát chất lượng, nhà cung cấp | FILTER, IIF chia cho 0 |
-| Q8 | Khách quay lại đến từ kênh nào và chuyển đổi so với khách mới ra sao? | Đánh giá giá trị thương hiệu và kênh miễn phí | CROSSJOIN VisitorType × ChannelGroup |
-| Q9 | Lưu lượng và chuyển đổi phân bố theo khung giờ và thứ trong tuần thế nào? | Lịch chạy quảng cáo, trực CSKH | CROSSJOIN Hour × DayName (heatmap) |
-| Q10 | Ma trận mua kèm: sản phẩm chính nào kéo được món mua kèm nào, AOV thay đổi ra sao? | Chiến lược cross-sell | Pivot Primary × CrossSell, NON EMPTY |
+Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiện đã kiểm chứng" là kết quả thật, dùng làm định hướng cho phần nhận xét. Đáp án chuẩn đầy đủ sẽ làm ở bước B1c.
+
+| # | Câu hỏi | Measure × Dimension | Phát hiện đã kiểm chứng | Quyết định hỗ trợ | MDX nổi bật |
+|---|---|---|---|---|---|
+| Q1 | Lưu lượng, đơn hàng, tỷ lệ chuyển đổi và doanh thu tăng trưởng thế nào theo Năm → Quý → Tháng? Tháng nào là đỉnh mùa vụ? | Sessions, Orders, Conversion Rate, Revenue, tăng trưởng YoY × Date | Conversion tăng từ 4,14% (2012) lên 8,44% (Q1/2015). Doanh thu năm 2014 gấp 2,7 lần năm 2013. Đỉnh doanh thu luôn rơi vào tháng 11–12 | Đánh giá tăng trưởng, chuẩn bị mùa lễ (nối sang Ch.5 dự báo) | Drill-down hierarchy, `PARALLELPERIOD` |
+| Q2 | Kênh nào hiệu quả nhất khi drill ChannelGroup → Source → Campaign? | Sessions, Conversion, Revenue/Session, Bounce × Channel | bsearch brand tốt nhất (8,86%). socialbook pilot gần như vô dụng (1,08%, bounce 87%) | Phân bổ lại ngân sách, dừng socialbook pilot | `DESCENDANTS`, `ORDER` |
+| Q3 | Với kênh lớn nhất (gsearch nonbrand, khoảng 60% traffic), tỷ lệ chuyển đổi giữa desktop và mobile chênh lệch thế nào qua các quý? | Conversion × Device × Quarter, lọc theo Campaign | Q1/2015: desktop 10,68% so với mobile 3,74%. Khoảng cách ngày càng nới rộng | Đặt bid theo thiết bị (tăng bid desktop, giảm bid mobile) | `WHERE` slicer, `CROSSJOIN` |
+| Q4 | Trong cùng kênh, cùng thiết bị và cùng giai đoạn, landing page nào thắng trong các đợt A/B test? | Bounce Rate, Conversion × Landing Page × Device × Quarter | /lander-3 **chỉ dùng cho mobile** nên conversion thấp (3,4%) là do thiết bị, không phải do trang. So công bằng thì lander-5 (10,3%) thắng lander-2 (8,3%), lander-1 thắng /home | Chọn trang đích. Bài học: phải so sánh trong cùng điều kiện | Slicer theo tuple, `NON EMPTY CROSSJOIN` |
+| Q5 | Phễu mua hàng rơi rụng nhiều nhất ở bước nào, desktop và mobile khác nhau ra sao? | Tỷ lệ chuyển từng bước Products → Product page → Cart → Shipping → Billing → Order × Device | Mobile: 47,2% → 32,2% → 13,6% → 8,1% → 5,7% → 3,1%. Desktop: 58,8% → … → 8,5% | Ưu tiên tối ưu UX mobile ở bước rơi rụng nhiều nhất | Calculated member tỷ lệ bước |
+| Q6 | Sản phẩm chính nào dẫn doanh thu, lợi nhuận gộp và biên lợi nhuận qua các năm? | Orders, Revenue, Gross Profit, Gross Margin % × Primary Product × Year | Mr. Fuzzy chiếm 73% doanh thu nhưng biên lợi nhuận thấp nhất (62%). Panda và Mini Bear đạt khoảng 68% | Danh mục sản phẩm, đẩy sản phẩm biên cao | `TOPCOUNT`, `FORMAT_STRING` |
+| Q7 | Tỷ lệ hoàn tiền của từng sản phẩm biến động thế nào theo quý? Quý nào bất thường? | Primary Refund Rate × Primary Product × Quarter | Mr. Fuzzy tăng vọt lên **10,6% ở Q3/2014** (2012Q3 cũng 8,3%). Panda 9% ngay quý ra mắt | Kiểm soát chất lượng, đổi nhà cung cấp | `FILTER` (quý có tỷ lệ > 8%) |
+| Q8 | Khách quay lại đến từ kênh nào, và họ chuyển đổi tốt hơn khách mới bao nhiêu? | Sessions (tỷ trọng), Conversion × Visitor Type × Channel Group | 66% session của khách quay lại đến từ kênh **miễn phí** (organic, direct), trong khi khách mới chỉ 8%. Conversion của khách quay lại cao hơn | Định giá trị thương hiệu, không trả tiền quảng cáo cho khách cũ | `CROSSJOIN` |
+| Q9 | Doanh nghiệp có đang giảm phụ thuộc vào quảng cáo trả phí không? Cơ cấu kênh thay đổi thế nào theo quý? | Tỷ trọng Sessions × Channel Group × Quarter | Paid Search giảm từ 99% (Q1/2012) xuống 77% (Q1/2015). Organic + Direct tăng từ 1% lên 23% | Đánh giá sức khỏe thương hiệu, lập kế hoạch ngân sách quảng cáo | Tỷ trọng so với tổng: `[Channel].CurrentMember.Parent` / `[All]` |
+| Q10 | Mua kèm (cross-sell) thay đổi giá trị đơn hàng ra sao? Sản phẩm chính nào kéo được món mua kèm nào? | Cross-sell Rate, AOV × Quarter; Orders × Primary Product × Cross-sell Product | Cross-sell bắt đầu từ Q4/2013, ổn định khoảng 35% số đơn. AOV tăng từ 49,99 lên khoảng 64 | Chiến lược cross-sell, chọn cặp sản phẩm | Ma trận Primary × Cross-sell, `NON EMPTY` |
+
+**Đã bỏ:** câu "theo khung giờ và thứ trong tuần" vì tỷ lệ chuyển đổi gần như không đổi (6,5–7,0%) ở mọi giờ và mọi ngày, nên không dẫn tới quyết định gì. Vì vậy **bỏ luôn `Dim_Hour`** khỏi schema.
+
+**Measure bổ sung cho cube** (tính từ measure đã có, không cần thêm cột):
+- `Cross-sell Rate = ([Items Purchased] − [Is Order]) / [Is Order]` (mỗi đơn tối đa 2 món)
+- `Primary Refund Rate = [Primary Refund Items] / [Is Order]`
+- `Session Share = [Session Count] / ([Session Count], [Channel].[All])`
 
 ---
 
@@ -281,7 +289,7 @@ Dim_LandingPage(6)◄┘
    → OLE DB Destination `stg_session_pv`.
 2. [Bạn] Data Flow `CLEAN SESSIONS`:
    OLE DB Source (`stg_website_sessions`)
-   → **Derived Column** áp dụng quy tắc phân kênh ở B1, tạo `channel_group`, `source_name`, `campaign_name`, `ad_content`, `channel_code`, `visitor_type`, `date_key`, `hour_key`
+   → **Derived Column** áp dụng quy tắc phân kênh ở B1, tạo `channel_group`, `source_name`, `campaign_name`, `ad_content`, `channel_code`, `visitor_type`, `date_key`
    → **Lookup** `stg_session_pv` theo `website_session_id` (Full cache)
    → OLE DB Destination `stg_session_clean`.
 3. [Bạn] Nối: `LOAD STAGING` → `AGG PAGEVIEWS` → `CLEAN SESSIONS`. Chạy, chụp hình, kiểm tra.
@@ -301,7 +309,6 @@ Dim_LandingPage(6)◄┘
 | Dim_Source | 6 |
 | Dim_Campaign | 9 |
 | Dim_Date | 1.096 |
-| Dim_Hour | 24 |
 | Dim_Device | 2 |
 | Dim_VisitorType | 2 |
 | Dim_LandingPage | 6 |
@@ -313,7 +320,6 @@ Dim_LandingPage(6)◄┘
 1. [Bạn] Mỗi Dim là 1 Data Flow, chung một khuôn: OLE DB Source (`SELECT` cột cần) → **Sort** (tick *Remove rows with duplicate sort values*) hoặc **Aggregate** (Group by) → [Lookup khóa cha nếu là bảng con] → [Derived Column nếu có cột suy ra] → OLE DB Destination.
    - `DIM_CHANNELGROUP` → `DIM_SOURCE` (Lookup ChannelGroupKey) → `DIM_CAMPAIGN` (Lookup SourceKey).
    - `DIM_DATE`: Source lấy distinct `CAST(created_at AS date)` → Derived Column (`YEAR`, `MONTH`, `DATEPART("q",…)`, `DATEPART("dw",…)`, tên tháng và tên thứ) → Destination.
-   - `DIM_HOUR`: distinct `hour_key` → Derived Column `DayPart`.
    - `DIM_DEVICE`, `DIM_VISITORTYPE`, `DIM_LANDINGPAGE` (Derived Column `PageType`).
    - `DIM_PRODUCT`: `stg_products` + Lookup giá và COGS từ `stg_order_items` (đã Aggregate).
    - `DIM_ORDERMIX`: trước hết dùng Execute SQL Task chèn dòng `0 = No Order`. Sau đó Data Flow lấy các tổ hợp primary × cross-sell từ `stg_order_items`, có 16 dòng.
@@ -368,7 +374,7 @@ Dim_LandingPage(6)◄┘
    - **Date**: hierarchy `Year → Quarter → Month → Date`. Attribute Month: KeyColumns = (Year, Month), NameColumn = MonthName. Thiết lập Attribute Relationships Date→Month→Quarter→Year.
    - **Channel** (snowflake): chọn Dim_Campaign, trình hướng dẫn gợi ý các bảng liên quan thì tick cả Source, ChannelGroup. Hierarchy `Channel Group → Source → Campaign`, Ad Content là thuộc tính. Attribute Source/Campaign dùng **KeyColumns là khóa** (vì tên `brand`, `nonbrand`, `gsearch` lặp ở nhiều nhánh cha).
    - **Order Mix** (snowflake lên Product): hierarchy `Primary Product → Cross-sell Product`.
-   - **Hour** (`Day Part → Hour`), **Landing Page** (`Page Type → Landing Url`), **Device**, **Visitor Type**.
+   - **Landing Page** (`Page Type → Landing Url`), **Device**, **Visitor Type**.
 6. [Bạn] Cubes → New Cube → measure group `Fact Session` → chọn các measure → thêm measure **Unique Users** = Distinct Count trên UserID (tự tạo measure group riêng).
 7. [Bạn] Tab **Calculations** → New Calculated Member. Claude soạn sẵn toàn bộ script, ví dụ:
    `[Measures].[Conversion Rate] = IIF([Measures].[Session Count]=0, NULL, [Measures].[Is Order]/[Measures].[Session Count])`, FORMAT_STRING `"Percent"`.
@@ -412,8 +418,8 @@ Dim_LandingPage(6)◄┘
 1. [Bạn] Power BI Desktop → Get data → **Analysis Services** → Server `localhost`, Database `FuzzyFactory_SSAS` → **Connect live** → chọn cube.
 2. [Bạn] Dựng 4 trang (Claude gửi sẵn đặc tả từng visual: loại biểu đồ, trục, measure):
    - Trang 1 *Tổng quan tăng trưởng*: Q1 (line + KPI cards).
-   - Trang 2 *Hiệu quả marketing*: Q2 (decomposition tree hoặc matrix drill), Q3 (clustered column), Q8 (stacked bar).
-   - Trang 3 *Hành vi trên website*: Q4 (bar 2 trục), Q5 (**Funnel chart**), Q9 (matrix có conditional formatting làm heatmap).
+   - Trang 2 *Hiệu quả marketing*: Q2 (decomposition tree hoặc matrix drill), Q3 (clustered column), Q8 (stacked bar), Q9 (100% stacked area theo quý).
+   - Trang 3 *Hành vi trên website*: Q4 (matrix Landing × Quarter có slicer Device, conditional formatting), Q5 (**Funnel chart**).
    - Trang 4 *Sản phẩm và chất lượng*: Q6 (combo chart), Q7 (line theo quý), Q10 (matrix Primary × Cross-sell).
 3. [Bạn] Thêm slicer, đồng bộ slicer giữa các trang (View → Sync slicers), đặt tiêu đề, chọn theme thống nhất.
 4. [Bạn] Chụp mỗi trang 1 hình toàn trang và mỗi câu 1 hình cắt: `C4_Qxx_b_powerbi.png`.

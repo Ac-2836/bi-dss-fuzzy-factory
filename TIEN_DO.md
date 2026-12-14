@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | B0 | Dựng cấu trúc thư mục, đổi `Dataset` → `2_Dataset` | A | — | ✅ |
 | B0' | Kiểm tra máy B (`check_env.ps1`), ghi kết quả vào nhật ký | B | — | ⬜ |
-| B1a | Chốt 10 câu hỏi | **A + B cùng ngồi** | B0 | ⬜ |
+| B1a | Chốt 10 câu hỏi | **A + B cùng ngồi** | B0 | ✅ (A chốt, chờ B xác nhận) |
 | B1b | Đặc tả cột chính thức `3_SSIS/sql/00_design.md` + hình schema | A | B1a | ⬜ |
 | B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ⬜ |
 | B2 | Tạo DB và bảng (DDL) | A | B1b | ⬜ |
@@ -62,6 +62,13 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-15 · A · B1a: chốt 10 câu hỏi
+- **Đã làm:** chạy thử 10 câu nháp trên dữ liệu thật rồi chỉnh lại. Bỏ câu theo khung giờ và thứ (conversion phẳng 6,5–7,0%, không dẫn tới quyết định), thay bằng Q9 "cơ cấu kênh theo quý". Viết lại Q4 thành so sánh A/B công bằng, vì /lander-3 chỉ dùng cho mobile. **Bỏ `Dim_Hour`** khỏi schema. Thêm 3 calculated measure: Cross-sell Rate, Primary Refund Rate, Session Share.
+- **Kiểm tra:** mỗi câu có phát hiện bằng số, ghi trong `LO_TRINH_DO_AN.md` mục B2.
+- **File đã đổi:** `LO_TRINH_DO_AN.md` (B1, B2, B4, B5, B7, B10), `AGENTS.md` (D8), `README.md`.
+- **Còn dở / rủi ro:** B cần đọc và đồng ý bản chốt (B1a là việc của cả hai). Cần đáp án chuẩn đầy đủ (B1c).
+- **Cần người kia làm:** B đọc mục B2, có phản đối thì ghi vào mục 3. Sau khi A xong B1b thì B làm B1c.
 
 ### 2026-12-15 · A · B0 + tạo repo GitHub
 - **Đã làm:** đổi `Dataset` → `2_Dataset`, tạo 6 thư mục nộp bài (dùng `.gitkeep` để giữ thư mục rỗng), viết `.gitignore` và `.gitattributes`. Tạo repo private `Ac-2836/bi-dss-fuzzy-factory` và push commit đầu tiên.
