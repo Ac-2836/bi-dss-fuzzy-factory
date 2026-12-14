@@ -37,7 +37,7 @@ Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Sau Bước 
 - Driver kết nối: **Microsoft OLE DB Driver for SQL Server (v18)**. Nếu lỗi chứng chỉ thì đặt `Trust Server Certificate = True`.
 - SSAS đọc DW: Impersonation = *Use the service account* + cấp login `NT Service\MSSQLServerOLAPService` quyền `db_datareader`.
 - Mỗi máy chạy SQL Server và SSAS riêng. DW được dựng lại bằng cách chạy package SSIS, cube bằng cách Deploy project SSAS. **Không** copy file database giữa 2 máy.
-- **Đồng bộ giữa 2 máy:** repo GitHub riêng tư `https://github.com/Ac-2836/bi-dss-fuzzy-factory`, nhánh `main`. Repo chứa mọi thứ (cả dataset và hình), **trừ video** (video chia sẻ qua Google Drive) và file build (`bin/`, `obj/`, `.vs/`).
+- **Đồng bộ giữa 2 máy:** repo GitHub **public** `https://github.com/Ac-2836/bi-dss-fuzzy-factory`, nhánh `main`. Repo chứa mọi thứ (cả dataset và hình), **trừ video** (video chia sẻ qua Google Drive) và file build (`bin/`, `obj/`, `.vs/`).
   - **Đầu phiên:** chạy `git pull`.
   - **Cuối phiên:** commit với message có tiền tố `[A]` hoặc `[B]` + bước, ví dụ `[A] B3: nạp staging`, rồi `git push`.
   - Đường dẫn trong project phải là đường dẫn **tương đối**, hoặc ghi chú rõ chỗ cần sửa theo máy (ví dụ đường dẫn Flat File trong SSIS), vì thư mục gốc trên 2 máy khác nhau.

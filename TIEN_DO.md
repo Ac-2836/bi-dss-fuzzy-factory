@@ -40,7 +40,7 @@
 
 ## 2. Cách 2 máy đồng bộ (đã chốt)
 
-- **GitHub private repo:** `https://github.com/Ac-2836/bi-dss-fuzzy-factory`, nhánh `main`. Video đồng bộ qua Google Drive. Quy trình pull/push xem AGENTS.md mục 3.
+- **GitHub repo (public):** `https://github.com/Ac-2836/bi-dss-fuzzy-factory`, nhánh `main`. Video đồng bộ qua Google Drive. Quy trình pull/push xem AGENTS.md mục 3.
 - Quy tắc tránh xung đột: mỗi người chỉ sửa thư mục của mình (AGENTS.md mục 5). `TIEN_DO.md` chỉ **thêm** mục nhật ký, không sửa mục của người kia. Nếu bị conflict ở `TIEN_DO.md` thì giữ cả hai mục.
 - File nhị phân (.dtsx của SSIS, .pbix, .xlsx, .docx) không merge được. Tuyệt đối không để 2 người sửa cùng một file loại này.
 
