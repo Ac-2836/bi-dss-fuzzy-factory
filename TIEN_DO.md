@@ -14,10 +14,10 @@
 | B0' | Kiểm tra máy B (`check_env.ps1`), ghi kết quả vào nhật ký | B | — | ⬜ |
 | B1a | Chốt 10 câu hỏi | **A + B cùng ngồi** | B0 | ✅ (A chốt, chờ B xác nhận) |
 | B1b | Đặc tả cột chính thức `3_SSIS/sql/00_design.md` + hình schema | A | B1a | ✅ |
-| B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ⬜ |
+| B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ✅ |
 | B2 | Tạo DB và bảng (DDL) | A | B1b | ✅ (còn chụp 2 hình) |
 | B3–B6 | SSIS: staging → tổng hợp pageview → dim → fact | A | B2 | ⬜ |
-| B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | ⬜ |
+| B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | 🟨 (xong trên CSV, chờ S1 để chạy với DW) |
 | B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ⬜ |
 | **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ⬜ |
 | B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ⬜ |
@@ -57,6 +57,14 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-15 · B · B1c đáp án chuẩn + B11 notebook dự báo
+- **Đã làm:** viết `4_SSAS/mdx/expected/build_expected.py`: dựng lại Fact_Session bằng pandas theo đúng `00_design.md`, đối soát, rồi xuất 21 file đáp án `Q01`…`Q10` kèm `README.md` tóm tắt số cần đối chiếu. Viết `5_DataMining/FuzzyFactory_Forecast.ipynb` (EDA, phân rã, ADF, ACF/PACF, LR, SARIMA chọn bằng AIC trên 72 cấu hình, Ljung-Box, so với 2 mốc ngây thơ, dự báo 12 tuần). Notebook tự đọc DW nếu kết nối được, không thì đọc CSV (`DATA_SOURCE = "auto"`).
+- **Kiểm tra:** `00_reconcile.csv` 15/15 PASS với AGENTS.md mục 4. 10 phát hiện ở LO_TRINH mục B2 đều khớp số (chi tiết trong `expected/README.md`). Notebook Restart & Run All không lỗi (khoảng 4,5 phút, phần lớn là lưới SARIMA), tổng doanh thu tuần = 1.938.509,75. Chuỗi 155 tuần, train 127, test 28. Kết quả test: **SARIMA(0,1,1)(0,1,0)52 MAPE 16,96% (độ chính xác 83,04%)**, LR 24,94% (75,06%), Naive 28,14%, Seasonal naive 58,83%. Ljung-Box phần dư p = 0,65 / 0,73 / 0,74 (lag 4/8/12). Dự báo 16/03 → 01/06/2015: tổng khoảng 421 nghìn USD.
+- **Phát hiện nhỏ:** ở Q2, Organic Search bsearch (9,05%) còn cao hơn bsearch brand (8,86%), nên câu "bsearch brand tốt nhất" cần ghi rõ là trong nhóm trả phí. SARIMA dự báo cao hơn thực tế khoảng 11% tổng 28 tuần test (lệch ở 02–03/2015).
+- **File đã đổi:** `4_SSAS/mdx/expected/*`, `5_DataMining/FuzzyFactory_Forecast.ipynb`, `5_DataMining/outputs/{forecast,model_comparison}.csv`, `1_Report/images/C5_01`…`C5_06`.
+- **Còn dở / rủi ro:** chưa chạy notebook với DW (chờ S1, cần `pip install pyodbc`). Chưa chạy `check_env.ps1` trên máy B (B0'). Chưa xác nhận 10 câu hỏi (B1a).
+- **Cần người kia làm:** A dùng `4_SSAS/mdx/expected/` để kiểm chứng cube ở B8. Lưu ý doanh thu và hoàn tiền gán theo ngày session (237 đơn đặt qua nửa đêm).
 
 ### 2026-12-15 · A · B1b + B2: đặc tả cột, tạo DB
 - **Đã làm:** viết `3_SSIS/sql/00_design.md` (hợp đồng tên bảng, cột, measure, hierarchy, quy tắc phân kênh) và 3 script: `01_drop_all.sql`, `02_create_all.sql`, `03_checks.sql` (đối soát tự in PASS/FAIL). Tạo DB `FuzzyFactoryDW` trên máy A. Vẽ `1_Report/images/C1_02_snowflake_schema.png`.

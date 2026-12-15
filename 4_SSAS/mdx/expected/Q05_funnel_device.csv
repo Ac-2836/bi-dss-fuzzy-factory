@@ -1,0 +1,3 @@
+﻿Device,SessionCount,ReachedProducts,ReachedProductPage,ReachedCart,ReachedShipping,ReachedBilling,IsOrder,Step_Products,Step_ProductPage,Step_Cart,Step_Shipping,Step_Billing,Step_Order,Cum_ReachedProducts,Cum_ReachedProductPage,Cum_ReachedCart,Cum_ReachedShipping,Cum_ReachedBilling,Cum_IsOrder
+desktop,327027,192325,163214,75155,52692,43722,27805,0.5881,0.8486,0.4605,0.7011,0.8298,0.6359,0.5881,0.4991,0.2298,0.1611,0.1337,0.085
+mobile,145844,68906,47000,19798,11792,8336,4508,0.4725,0.6821,0.4212,0.5956,0.7069,0.5408,0.4725,0.3223,0.1357,0.0809,0.0572,0.0309

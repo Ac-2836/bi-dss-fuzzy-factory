@@ -1,0 +1,16 @@
+﻿Chỉ số,Tính được,Mong đợi,Kết quả
+Sessions,472871.0,472871.0,PASS
+Pageviews,1188124.0,1188124.0,PASS
+Bounce sessions,211640.0,211640.0,PASS
+Orders,32313.0,32313.0,PASS
+Items,40025.0,40025.0,PASS
+Revenue,1938509.75,1938509.75,PASS
+COGS,722370.25,722370.25,PASS
+Refund items,1731.0,1731.0,PASS
+Refund amount,85338.69,85338.69,PASS
+Days,1096.0,1096.0,PASS
+ChannelGroup,4.0,4.0,PASS
+"Source (group, name)",6.0,6.0,PASS
+Campaign (channel_code),9.0,9.0,PASS
+OrderMix (kể cả 0),17.0,17.0,PASS
+Conversion % (2 số lẻ),6.83,6.83,PASS
