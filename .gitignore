@@ -18,3 +18,5 @@ __pycache__/
 # Videos are large: share via Google Drive only
 6_Videos/*
 !6_Videos/.gitkeep
+# CSV sach do prepare_dw.py sinh ra, chay lai la co
+3_SSIS/prep/output/

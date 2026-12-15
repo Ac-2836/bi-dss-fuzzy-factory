@@ -58,7 +58,7 @@
 
 | Yêu cầu | Làm được? | Mức hoàn thiện dự kiến | Lý do |
 |---|---|---|---|
-| 1. SSIS | Có | **9/10** | 6 nguồn CSV, có tổng hợp 1,19 triệu pageview (Aggregate + Lookup), làm sạch NULL, phân loại kênh (Derived Column), nạp snowflake đúng thứ tự cha→con, Lookup khóa thay thế cho fact. Đủ phong phú để trình bày mà không phải cố. |
+| 1. SSIS | Có | **9/10** | Theo yêu cầu giảng viên (D9): xử lý trước bằng Python (gom 1,19 triệu pageview, phân kênh, gán khóa, tự đối soát), SSIS chỉ nạp 10 file sạch theo thứ tự cha→con. |
 | 2a. Schema + cube | Có | **9/10** | Snowflake có 2 nhánh thật (Kênh 3 tầng; Tổ hợp đơn → Sản phẩm). Cube có hierarchy, measure dạng distinct count, khoảng 12 calculated measure (tỷ lệ). |
 | 2b. SSAS Browser + Power BI (10 câu) | Có | **9/10** | Câu hỏi gắn với quyết định thật (ngân sách kênh, bid theo thiết bị, A/B landing, phễu). Có số liệu thật để nhận xét. |
 | 2c. MDX | Có | **9/10** | Dùng được TOPCOUNT, WITH MEMBER, WHERE slicer, CROSSJOIN, DESCENDANTS (drill-down), PARALLELPERIOD (tăng trưởng YoY), FILTER. |
@@ -130,7 +130,7 @@ Dim_LandingPage(6)◄┘
 |---|---|
 | Dim_ChannelGroup | ChannelGroupKey, ChannelGroupName (Paid Search / Paid Social / Organic Search / Direct Type-in), IsPaid |
 | Dim_Source | SourceKey, SourceName, ChannelGroupKey. Khóa theo cặp (nhóm, nguồn): gsearch trả phí và gsearch organic là 2 dòng khác nhau |
-| Dim_Campaign | CampaignKey, CampaignName, AdContent (thuộc tính), ChannelCode (khóa tự nhiên để Lookup), SourceKey |
+| Dim_Campaign | CampaignKey, CampaignName, AdContent (thuộc tính), ChannelCode (khóa tự nhiên), SourceKey |
 | Dim_Date | DateKey (yyyymmdd), FullDate, Day, Month, MonthName, Quarter, Year, DayOfWeek, DayName, IsWeekend, WeekStart (ngày thứ Hai đầu tuần, dùng cho dự báo) |
 | Dim_Device | DeviceKey, DeviceType |
 | Dim_VisitorType | VisitorTypeKey, VisitorType (New/Repeat) |
@@ -181,7 +181,7 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 **Quy ước chung**
 - **[Bạn]** = thao tác GUI cần người làm và chụp hình. **[Claude]** = mình làm: viết SQL, script, kiểm tra số, soạn văn bản.
 - Database DW: `FuzzyFactoryDW`. SSAS DB: `FuzzyFactory_SSAS`. Cube: `FuzzyFactory`.
-- **Tên hình:** `1_Report/images/C<chương>_<số 2 chữ số>_<mô-tả>.png`, ví dụ `C2_07_dft_load_staging.png`. Chụp bằng `Win+Shift+S` rồi lưu ngay. Từ tên hình, Claude sẽ tự ráp ảnh và chú thích vào docx.
+- **Tên hình:** `1_Report/images/C<chương>_<số 2 chữ số>_<mô-tả>.png`, ví dụ `C2_07_dft_load_fact.png`. Chụp bằng `Win+Shift+S` rồi lưu ngay. Từ tên hình, Claude sẽ tự ráp ảnh và chú thích vào docx.
 - Mỗi bước có **Checklist hình**. Chưa đủ hình thì chưa qua bước sau.
 
 ---
@@ -220,143 +220,76 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 
 ---
 
-### BƯỚC 2 — Tạo database và bảng (~1 giờ)
+### BƯỚC 2 — Tạo database và bảng (~1 giờ) ✅
 
-**Tổng quan:** tạo DB `FuzzyFactoryDW` gồm các bảng staging (`stg_*`) và bảng DW (`Dim_*`, `Fact_Session`) có **FK đầy đủ**. Có FK thì SSAS tự nhận quan hệ ở Bước 7.
-**Mục tiêu:** có 2 script chạy lại được nhiều lần: `01_drop_all.sql` (xóa theo thứ tự con→cha) và `02_create_all.sql`. Cả hai sẽ được nhúng vào Execute SQL Task.
-**Kiểm tra:** chạy `01` rồi `02` hai lần liên tiếp không lỗi. Trong SSMS, mở *Database Diagrams* thấy đúng hình snowflake ở B1.
+**Tổng quan:** tạo DB `FuzzyFactoryDW` gồm 9 bảng Dim và `Fact_Session`, có **FK đầy đủ**. Có FK thì SSAS tự nhận quan hệ ở Bước 7. **Không có bảng staging** (quyết định D9).
+**Mục tiêu:** bảng được tạo **một lần** trong SSMS bằng `02_create_all.sql`. `01_drop_all.sql` chỉ chạy tay khi cần dựng lại kho từ đầu. Package SSIS **không** chứa lệnh drop/create.
+**Kiểm tra:** có 10 bảng và 9 FK. Trong SSMS, mở *Database Diagrams* thấy đúng hình snowflake ở B1.
 
-1. [Claude] Viết `3_SSIS/sql/01_drop_all.sql`, `02_create_all.sql`, `03_checks.sql` (các câu kiểm tra theo số đối soát A2).
+1. [Claude] Viết `3_SSIS/sql/01_drop_all.sql`, `02_create_all.sql`, `03_checks.sql` (đối soát theo số ở A2, tự in PASS/FAIL).
 2. [Bạn] Mở **SSMS 22** → Connect `localhost` (Windows Authentication; nếu báo lỗi chứng chỉ thì tick *Trust server certificate*) → New Query → `CREATE DATABASE FuzzyFactoryDW;`
-3. [Bạn] Mở và chạy `01`, rồi `02` (F5). Refresh để thấy các bảng.
-4. [Bạn] Database Diagrams → New Diagram → thêm tất cả bảng Dim/Fact → chụp hình.
+3. [Bạn] Mở và chạy `02_create_all.sql` (F5). Refresh để thấy các bảng.
+4. [Bạn] Database Diagrams → New Diagram → thêm tất cả bảng → chụp hình.
 
 **Checklist hình:** `C2_01_create_db.png`, `C2_02_db_diagram.png`
 
 ---
 
-### BƯỚC 3 — SSIS (1): Project, kết nối, nạp staging (~2–3 giờ)
+### BƯỚC 3 — Chuẩn bị dữ liệu bằng Python (~10 giây chạy) ✅
 
-**Tổng quan:** tạo project SSIS. Control Flow mở đầu bằng 2 Execute SQL Task (DROP, CREATE), sau đó 1 Data Flow nạp 6 file CSV vào 6 bảng `stg_*`.
-**Mục tiêu:** 6 bảng staging có số dòng **khớp chính xác** với CSV.
-**Kiểm tra** (chạy `03_checks.sql` phần staging):
+**Tổng quan:** theo yêu cầu của giảng viên, mọi xử lý (làm sạch, gom 1,19 triệu pageview, phân kênh, gán khóa thay thế, ghép đơn hàng) làm **trước SSIS** bằng `3_SSIS/prep/prepare_dw.py`. Script ghi ra 10 file CSV sạch, mỗi file khớp đúng một bảng của DW. Chi tiết ở `00_design.md` mục 2.
+**Mục tiêu:** `3_SSIS/prep/output/` có 10 file CSV. Script in 22 dòng `PASS`.
+**Kiểm tra:** script tự đối soát với số ở A2. Có chỉ số sai thì dừng và không ghi file.
 
-| Bảng staging | Số dòng phải khớp |
-|---|---|
-| stg_website_sessions | 472.871 |
-| stg_website_pageviews | 1.188.124 |
-| stg_orders | 32.313 |
-| stg_order_items | 40.025 |
-| stg_order_item_refunds | 1.731 |
-| stg_products | 4 |
+1. [Bạn] Mở terminal ở thư mục gốc repo → `python 3_SSIS/prep/prepare_dw.py`.
+2. [Bạn] Chụp màn hình kết quả có 22 dòng PASS.
+
+**Checklist hình:** `C2_03_python_prep.png` (kết quả chạy), 1–2 đoạn code tiêu biểu (gom pageview, phân kênh) để đưa vào báo cáo.
+
+---
+
+### BƯỚC 4 — SSIS (1): Project và kết nối (~1 giờ)
+
+**Tổng quan:** tạo project SSIS với 1 kết nối OLE DB tới DW và 10 Flat File Connection tới 10 file sạch.
+**Mục tiêu:** mỗi Flat File Connection có kiểu cột khớp với bảng đích.
 
 1. [Bạn] Mở **Visual Studio 2026** → Create a new project → **Integration Services Project** → Name `FuzzyFactory_SSIS`, Location `...\Project\3_SSIS` → Create.
 2. [Bạn] Solution Explorer → chuột phải project → Properties → Configuration Properties → General → **TargetServerVersion = SQL Server 2022**.
 3. [Bạn] Đổi tên `Package.dtsx` → `Load_FuzzyFactoryDW.dtsx`.
-4. [Bạn] Connection Managers (vùng dưới) → chuột phải → New OLE DB Connection → New → Provider **Microsoft OLE DB Driver for SQL Server** → Server `localhost` → Windows Auth → Database `FuzzyFactoryDW` → Test Connection. Nếu lỗi chứng chỉ thì vào All → `Trust Server Certificate = True`.
-5. [Bạn] Tạo 6 **Flat File Connection**, mỗi file 1 cái: `FF_Sessions`, `FF_Pageviews`, `FF_Orders`, `FF_OrderItems`, `FF_Refunds`, `FF_Products`. Với mỗi cái:
-   - General: chọn file trong `2_Dataset`, Code page **65001 (UTF-8)**, tick *Column names in the first data row*, Text qualifier `"`.
-   - Advanced: đặt kiểu cột. Id: `DT_I4`. `created_at`: `DT_DBTIMESTAMP`. Tiền: `DT_NUMERIC(10,2)`. Chữ: `DT_STR(255)`. **Giữ nguyên chữ "NULL"** ở sessions, Bước 4 mới xử lý.
-6. [Bạn] Kéo **Execute SQL Task** `DROP ALL TABLES` (dán `01_drop_all.sql`), rồi `CREATE ALL TABLES` (dán `02_create_all.sql`). Nối mũi tên xanh.
-7. [Bạn] Kéo **Data Flow Task** `LOAD STAGING`. Bên trong làm 6 cặp *Flat File Source → OLE DB Destination* (Table or view – fast load → `stg_*`) → kiểm tra Mappings.
-8. [Bạn] Start (F5) → các khối hiện tích xanh → chụp hình → chạy kiểm tra trong SSMS.
+4. [Bạn] Connection Managers → New OLE DB Connection → Provider **Microsoft OLE DB Driver for SQL Server** → Server `localhost` → Windows Auth → Database `FuzzyFactoryDW` → Test Connection. Nếu lỗi chứng chỉ thì vào All → `Trust Server Certificate = True`.
+5. [Bạn] Tạo 10 **Flat File Connection**, tên `FF_<tên bảng>` (ví dụ `FF_Dim_Date`), trỏ tới `3_SSIS/prep/output/<tên bảng>.csv`:
+   - General: **Locale = English (United States)** (để đọc đúng dấu chấm thập phân), Code page **65001 (UTF-8)**, tick *Column names in the first data row*.
+   - Advanced: khóa và số nguyên `DT_I4`; tiền `DT_NUMERIC` (precision 10, scale 2); ngày `DT_DBDATE`; chữ `DT_STR` cùng độ dài với bảng; cờ `IsPaid`, `IsWeekend` dùng `DT_BOOL` hoặc `DT_I4`.
 
-**Checklist hình:** connection manager, 1 hình Flat File Advanced, Control Flow, Data Flow LOAD STAGING sau khi chạy (có số dòng), kết quả câu kiểm tra.
+**Checklist hình:** Connection Managers, 1 hình Flat File General, 1 hình Flat File Advanced.
 
 ---
 
-### BƯỚC 4 — SSIS (2): Tổng hợp pageview và làm sạch session (~3 giờ)
+### BƯỚC 5 — SSIS (2): Nạp các Dimension (~1 giờ)
 
-**Tổng quan:** đây là **phần SSIS đắt giá nhất** để trình bày. Gom 1,19 triệu pageview về cấp session (số trang, bounce, landing page, các cờ phễu). Phân loại kênh cho từng session. Kết quả là bảng trung gian `stg_session_clean`, mỗi dòng là một session.
-**Mục tiêu:** `stg_session_clean` có 472.871 dòng, mỗi dòng có đủ: kênh 3 tầng (+ ad content), landing, pageview_count, các cờ phễu.
-**Kiểm tra:**
+**Tổng quan:** nạp 9 bảng Dim. Mỗi bảng là một cặp *Flat File Source → OLE DB Destination*. Nhánh snowflake phải nạp **từ cha xuống con** vì có FK.
+**Mục tiêu:** số dòng đúng như bảng ở `03_checks.sql` (4 / 6 / 9 / 1.096 / 2 / 2 / 6 / 5 / 17).
 
-| Chỉ số | Phải bằng |
-|---|---|
-| SUM(pageview_count) | 1.188.124 |
-| SUM(is_bounce) | 211.640 |
-| SUM(reached_cart) | 94.953 |
-| SUM(reached_billing) | 52.058 |
-| Số tổ hợp kênh khác nhau | 9 |
-| Số landing page khác nhau | 6 |
+1. [Bạn] Data Flow `LOAD DIM LEVEL 1`: 6 cặp Flat File Source → OLE DB Destination (*Table or view – fast load*) cho `Dim_ChannelGroup`, `Dim_Product`, `Dim_Date`, `Dim_Device`, `Dim_VisitorType`, `Dim_LandingPage`. Ở Source của `Dim_Product` tick **Retain null values** (dòng No Order có LaunchDate rỗng).
+2. [Bạn] Data Flow `LOAD DIM LEVEL 2`: `Dim_Source`, `Dim_OrderMix`.
+3. [Bạn] Data Flow `LOAD DIM LEVEL 3`: `Dim_Campaign`.
+4. [Bạn] Nối mũi tên xanh LEVEL 1 → LEVEL 2 → LEVEL 3. Chạy, chụp hình, chạy phần B5 của `03_checks.sql`.
 
-1. [Bạn] Data Flow `AGG PAGEVIEWS`:
-   OLE DB Source (`stg_website_pageviews`)
-   → **Derived Column** (`is_products`, `is_product_page`, `is_cart`, `is_shipping`, `is_billing` = 1/0 theo `pageview_url`; Claude soạn sẵn biểu thức)
-   → **Aggregate** (Group by `website_session_id`; Count = `pageview_count`; Minimum `website_pageview_id` = `first_pv_id`; Maximum cho từng cờ)
-   → **Lookup** (`first_pv_id` → `stg_website_pageviews.website_pageview_id`, lấy `pageview_url` làm `landing_url`)
-   → Derived Column `is_bounce = pageview_count == 1 ? 1 : 0`
-   → OLE DB Destination `stg_session_pv`.
-2. [Bạn] Data Flow `CLEAN SESSIONS`:
-   OLE DB Source (`stg_website_sessions`)
-   → **Derived Column** áp dụng quy tắc phân kênh ở B1, tạo `channel_group`, `source_name`, `campaign_name`, `ad_content`, `channel_code`, `visitor_type`, `date_key`
-   → **Lookup** `stg_session_pv` theo `website_session_id` (Full cache)
-   → OLE DB Destination `stg_session_clean`.
-3. [Bạn] Nối: `LOAD STAGING` → `AGG PAGEVIEWS` → `CLEAN SESSIONS`. Chạy, chụp hình, kiểm tra.
-
-**Checklist hình:** Derived Column (biểu thức), Aggregate Editor, Lookup (Columns), 2 Data Flow sau khi chạy, kết quả kiểm tra.
+**Checklist hình:** Data Flow LEVEL 1 sau khi chạy (có số dòng), 1 hình Mappings, kết quả kiểm tra.
 
 ---
 
-### BƯỚC 5 — SSIS (3): Nạp các Dimension (~3–4 giờ)
+### BƯỚC 6 — SSIS (3): Nạp Fact_Session và hoàn thiện package (~1 giờ)
 
-**Tổng quan:** nạp 11 bảng Dim. Nhánh snowflake phải nạp **từ cha xuống con**, dùng Lookup để lấy khóa cha.
-**Mục tiêu:**
+**Tổng quan:** nạp `Fact_Session.csv` (472.871 dòng) vào fact sau khi đủ các Dim.
+**Mục tiêu:** chạy toàn bộ `03_checks.sql`, mọi dòng đều `PASS`.
 
-| Bảng | Số dòng |
-|---|---|
-| Dim_ChannelGroup | 4 |
-| Dim_Source | 6 |
-| Dim_Campaign | 9 |
-| Dim_Date | 1.096 |
-| Dim_Device | 2 |
-| Dim_VisitorType | 2 |
-| Dim_LandingPage | 6 |
-| Dim_Product | 5 |
-| Dim_OrderMix | 17 |
+1. [Bạn] Data Flow `LOAD FACT`: Flat File Source `FF_Fact_Session` → OLE DB Destination `Fact_Session` (fast load, tick *Check constraints* để FK được kiểm tra).
+2. [Bạn] Control Flow hoàn chỉnh: `LOAD DIM LEVEL 1 → LEVEL 2 → LEVEL 3 → LOAD FACT`.
+3. [Bạn] Chạy package (F5) trên bảng rỗng. Muốn chạy lại thì trước đó chạy tay `01_drop_all.sql` + `02_create_all.sql` trong SSMS.
+4. [Bạn] Chụp Control Flow (tích xanh hết), Data Flow fact có số dòng, và kết quả `03_checks.sql`.
 
-**Kiểm tra:** số dòng như bảng trên. Không có khóa cha nào NULL. Join ngược từ Campaign lên ChannelGroup ra đủ 9 dòng đúng như bảng quy tắc.
-
-1. [Bạn] Mỗi Dim là 1 Data Flow, chung một khuôn: OLE DB Source (`SELECT` cột cần) → **Sort** (tick *Remove rows with duplicate sort values*) hoặc **Aggregate** (Group by) → [Lookup khóa cha nếu là bảng con] → [Derived Column nếu có cột suy ra] → OLE DB Destination.
-   - `DIM_CHANNELGROUP` → `DIM_SOURCE` (Lookup ChannelGroupKey) → `DIM_CAMPAIGN` (Lookup SourceKey).
-   - `DIM_DATE`: Source lấy distinct `CAST(created_at AS date)` → Derived Column (`YEAR`, `MONTH`, `DATEPART("q",…)`, `DATEPART("dw",…)`, tên tháng và tên thứ) → Destination.
-   - `DIM_DEVICE`, `DIM_VISITORTYPE`, `DIM_LANDINGPAGE` (Derived Column `PageType`).
-   - `DIM_PRODUCT`: `stg_products` + Lookup giá và COGS từ `stg_order_items` (đã Aggregate).
-   - `DIM_ORDERMIX`: trước hết dùng Execute SQL Task chèn dòng `0 = No Order`. Sau đó Data Flow lấy các tổ hợp primary × cross-sell từ `stg_order_items`, có 16 dòng.
-2. [Bạn] Đặt các Dim độc lập (không phụ thuộc nhau) chạy song song, chuỗi snowflake chạy tuần tự. Chạy, chụp hình, kiểm tra.
-
-**Checklist hình:** 1 hình đầy đủ cho mỗi kiểu (Sort/Aggregate, Lookup khóa cha, Derived Column của Date), Control Flow tổng, kết quả kiểm tra.
-**Lưu ý số trang:** báo cáo chỉ trình bày chi tiết **3 Dim đại diện** (Campaign: snowflake + Lookup; Date: Derived Column; OrderMix: Aggregate). Các Dim còn lại gói trong 1 bảng tóm tắt.
-
----
-
-### BƯỚC 6 — SSIS (4): Nạp Fact_Session và ràng buộc thứ tự (~2–3 giờ)
-
-**Tổng quan:** nạp fact từ `stg_session_clean` LEFT JOIN đơn hàng và hoàn tiền. Thay khóa tự nhiên bằng khóa thay thế qua các Lookup.
-**Mục tiêu:** Fact_Session đúng 472.871 dòng, không có FK nào NULL, khớp toàn bộ số đối soát.
-**Kiểm tra** (bắt buộc khớp 100%):
-
-| Chỉ số | Phải bằng |
-|---|---|
-| COUNT(*) | 472.871 |
-| SUM(IsOrder) | 32.313 |
-| SUM(ItemsPurchased) | 40.025 |
-| SUM(Revenue) | 1.938.509,75 |
-| SUM(COGS) | 722.370,25 |
-| SUM(RefundItems) | 1.731 |
-| SUM(RefundAmount) | 85.338,69 |
-| SUM(PrimaryRevenue + CrossSellRevenue) | = SUM(Revenue) |
-
-1. [Claude] Viết câu SQL cho OLE DB Source: session + đơn + món chính/kèm + hoàn tiền gom theo đơn.
-2. [Bạn] Data Flow `LOAD FACT_SESSION`: OLE DB Source (SQL command)
-   → Derived Column (`IsOrder`, thay NULL bằng 0 qua `REPLACENULL`, `SessionCount = 1`)
-   → Lookup `Dim_Campaign` (theo `channel_code`) → Lookup `Dim_Device` → Lookup `Dim_VisitorType` → Lookup `Dim_LandingPage` → Lookup `Dim_OrderMix`
-   → OLE DB Destination `Fact_Session`.
-   Ở mỗi Lookup đặt *Specify how to handle rows with no matching entries* = **Redirect rows to no match output**, nối nhánh đó ra một Flat File `rejects.csv`. File này phải rỗng; đây cũng là bằng chứng kiểm soát chất lượng để đưa vào báo cáo.
-3. [Bạn] Hoàn thiện Control Flow: `DROP → CREATE → LOAD STAGING → AGG PAGEVIEWS → CLEAN SESSIONS → [các Dim] → LOAD FACT`. Chạy **toàn bộ package từ đầu** một lần nữa để chứng minh chạy lại được.
-4. [Bạn] Chụp Control Flow hoàn chỉnh (tích xanh hết) và kết quả kiểm tra.
-
-**Checklist hình:** SQL command của Source, Lookup (Columns), Data Flow fact sau khi chạy (có số dòng), Control Flow toàn bộ, kết quả kiểm tra.
+**Checklist hình:** Control Flow toàn bộ, Data Flow LOAD FACT sau khi chạy, kết quả kiểm tra 22 PASS.
 
 ---
 
@@ -369,7 +302,7 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 1. [Bạn] Trong SSMS cấp quyền: Security → Logins → New Login → `NT Service\MSSQLServerOLAPService` → User Mapping → `FuzzyFactoryDW` tick `db_datareader`.
 2. [Bạn] VS 2026 → New project → **Analysis Services Multidimensional Project** → `FuzzyFactory_SSAS` tại `4_SSAS`.
 3. [Bạn] Data Sources → New → Provider **Microsoft OLE DB Driver for SQL Server** → `localhost` / `FuzzyFactoryDW` → Impersonation: **Use the service account**.
-4. [Bạn] Data Source Views → New → thêm 12 bảng Dim/Fact (không thêm `stg_*`) → kiểm tra các đường quan hệ hiện đủ (nhờ FK ở Bước 2).
+4. [Bạn] Data Source Views → New → thêm 10 bảng Dim/Fact → kiểm tra các đường quan hệ hiện đủ (nhờ FK ở Bước 2).
 5. [Bạn] Dimensions → New (Use existing table):
    - **Date**: hierarchy `Year → Quarter → Month → Date`. Attribute Month: KeyColumns = (Year, Month), NameColumn = MonthName. Thiết lập Attribute Relationships Date→Month→Quarter→Year.
    - **Channel** (snowflake): chọn Dim_Campaign, trình hướng dẫn gợi ý các bảng liên quan thì tick cả Source, ChannelGroup. Hierarchy `Channel Group → Source → Campaign`, Ad Content là thuộc tính. Attribute Source/Campaign dùng **KeyColumns là khóa** (vì tên `brand`, `nonbrand`, `gsearch` lặp ở nhiều nhánh cha).
@@ -498,13 +431,13 @@ B0 → B1 → B2 → B3 → B4 → B5 → B6 → B7 → B8 → B9 ─┬→ B12 
 | Bước | Giờ ước tính |
 |---|---|
 | B0–B2 Chuẩn bị, thiết kế, DB | 3–4 |
-| B3–B6 SSIS | 10–13 |
+| B3 Python chuẩn bị dữ liệu + B4–B6 SSIS nạp | 4–5 |
 | B7–B8 SSAS + kiểm chứng | 5–6 |
 | B9 3 cách × 10 câu | 5–6 |
 | B10 Power BI | 4–5 |
 | B11 Data mining | 5–6 |
 | B12 Báo cáo | 8–10 |
 | B13 Video + nộp | 3–4 |
-| **Tổng** | **~45–55 giờ** |
+| **Tổng** | **~40–47 giờ** |
 
 Nhóm 2 người: sau B6, một người làm B11 (chỉ cần DW), người kia làm B7→B10. Cách chia này rút ngắn được khoảng 10 giờ.

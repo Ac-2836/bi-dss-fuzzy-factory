@@ -3,24 +3,8 @@
 SET NOCOUNT ON;
 
 WITH c AS (
-    -- Buoc 3: staging
-    SELECT 1 AS ord, 'B3 stg_website_sessions rows'   AS check_name, CAST(472871 AS DECIMAL(18,2)) AS expected, (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM dbo.stg_website_sessions)   AS actual
-    UNION ALL SELECT 2, 'B3 stg_website_pageviews rows',  1188124, (SELECT COUNT(*) FROM dbo.stg_website_pageviews)
-    UNION ALL SELECT 3, 'B3 stg_orders rows',             32313,   (SELECT COUNT(*) FROM dbo.stg_orders)
-    UNION ALL SELECT 4, 'B3 stg_order_items rows',        40025,   (SELECT COUNT(*) FROM dbo.stg_order_items)
-    UNION ALL SELECT 5, 'B3 stg_order_item_refunds rows', 1731,    (SELECT COUNT(*) FROM dbo.stg_order_item_refunds)
-    UNION ALL SELECT 6, 'B3 stg_products rows',           4,       (SELECT COUNT(*) FROM dbo.stg_products)
-    -- Buoc 4: trung gian
-    UNION ALL SELECT 10, 'B4 stg_session_pv rows',             472871,  (SELECT COUNT(*) FROM dbo.stg_session_pv)
-    UNION ALL SELECT 11, 'B4 SUM(pageview_count)',             1188124, (SELECT ISNULL(SUM(pageview_count),0) FROM dbo.stg_session_pv)
-    UNION ALL SELECT 12, 'B4 SUM(is_bounce)',                  211640,  (SELECT ISNULL(SUM(is_bounce),0) FROM dbo.stg_session_pv)
-    UNION ALL SELECT 13, 'B4 SUM(reached_cart)',               94953,   (SELECT ISNULL(SUM(reached_cart),0) FROM dbo.stg_session_pv)
-    UNION ALL SELECT 14, 'B4 SUM(reached_billing)',            52058,   (SELECT ISNULL(SUM(reached_billing),0) FROM dbo.stg_session_pv)
-    UNION ALL SELECT 15, 'B4 stg_session_clean rows',          472871,  (SELECT COUNT(*) FROM dbo.stg_session_clean)
-    UNION ALL SELECT 16, 'B4 distinct channel_code',           9,       (SELECT COUNT(DISTINCT channel_code) FROM dbo.stg_session_clean)
-    UNION ALL SELECT 17, 'B4 distinct landing_url',            6,       (SELECT COUNT(DISTINCT landing_url) FROM dbo.stg_session_clean)
     -- Buoc 5: dimension
-    UNION ALL SELECT 20, 'B5 Dim_ChannelGroup rows', 4,    (SELECT COUNT(*) FROM dbo.Dim_ChannelGroup)
+    SELECT 20 AS ord, 'B5 Dim_ChannelGroup rows' AS check_name, CAST(4 AS DECIMAL(18,2)) AS expected, (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM dbo.Dim_ChannelGroup) AS actual
     UNION ALL SELECT 21, 'B5 Dim_Source rows',       6,    (SELECT COUNT(*) FROM dbo.Dim_Source)
     UNION ALL SELECT 22, 'B5 Dim_Campaign rows',     9,    (SELECT COUNT(*) FROM dbo.Dim_Campaign)
     UNION ALL SELECT 23, 'B5 Dim_Date rows',         1096, (SELECT COUNT(*) FROM dbo.Dim_Date)
@@ -31,6 +15,7 @@ WITH c AS (
     UNION ALL SELECT 28, 'B5 Dim_OrderMix rows (16 + No Order)', 17, (SELECT COUNT(*) FROM dbo.Dim_OrderMix)
     -- Buoc 6: fact
     UNION ALL SELECT 30, 'B6 Fact_Session rows',        472871,     (SELECT COUNT(*) FROM dbo.Fact_Session)
+    UNION ALL SELECT 29, 'B6 SUM(ReachedCart)', 94953, (SELECT ISNULL(SUM(ReachedCart),0) FROM dbo.Fact_Session)
     UNION ALL SELECT 31, 'B6 SUM(PageviewCount)',       1188124,    (SELECT ISNULL(SUM(PageviewCount),0) FROM dbo.Fact_Session)
     UNION ALL SELECT 32, 'B6 SUM(IsBounce)',            211640,     (SELECT ISNULL(SUM(IsBounce),0) FROM dbo.Fact_Session)
     UNION ALL SELECT 33, 'B6 SUM(IsOrder)',             32313,      (SELECT ISNULL(SUM(IsOrder),0) FROM dbo.Fact_Session)

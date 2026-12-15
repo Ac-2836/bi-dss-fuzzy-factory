@@ -16,7 +16,7 @@
 
 | # | Yêu cầu | Cách nhóm thực hiện |
 |---|---|---|
-| 1 | SSIS: quá trình chọn và nạp dữ liệu vào kho | 1 package: staging → tổng hợp 1,19 triệu pageview về từng session → các dim (snowflake nạp từ cha xuống con) → fact |
+| 1 | SSIS: quá trình chọn và nạp dữ liệu vào kho | Python chuẩn bị dữ liệu (gom 1,19 triệu pageview, phân kênh, gán khóa, tự đối soát) → 1 package SSIS chỉ nạp 10 file sạch: các dim (snowflake nạp từ cha xuống con) → fact. Không staging, không Lookup (yêu cầu của giảng viên) |
 | 2a | Schema star/snowflake, dựng cube | **Snowflake**, 1 fact, cube SSAS Multidimensional |
 | 2b | Phân tích thủ công bằng SSAS + Power BI (10 câu hỏi) | Cube Browser trong VS + Power BI kết nối Live tới cube |
 | 2c | MDX | 10 file `.mdx` |
@@ -40,7 +40,7 @@
 ### Kiến trúc
 
 ```
-CSV (2_Dataset) ──SSIS──► SQL Server: FuzzyFactoryDW ──► SSAS cube: FuzzyFactory ──┬─► Cube Browser / MDX
+CSV (2_Dataset) ──Python──► CSV sạch ──SSIS──► SQL Server: FuzzyFactoryDW ──► SSAS cube: FuzzyFactory ──┬─► Cube Browser / MDX
                                     │                                               ├─► Pivot Excel
                                     │                                               └─► Power BI (Live)
                                     └──► Python notebook (Linear Regression, SARIMA) ──► dự báo doanh thu
@@ -98,7 +98,7 @@ Phương án phân lớp (dự đoán session có mua không) đã thử và b�
 ```
 ├─ 1_Report/        Báo cáo docx/pdf · images/ (hình chụp) · drafts/ (bản nháp từng chương)
 ├─ 2_Dataset/       7 CSV gốc (chỉ đọc)
-├─ 3_SSIS/          Solution SSIS · sql/ (DDL, script kiểm tra, đặc tả thiết kế)
+├─ 3_SSIS/          Solution SSIS · prep/ (Python chuẩn bị dữ liệu) · sql/ (DDL, script kiểm tra, đặc tả thiết kế)
 ├─ 4_SSAS/          Project SSAS · mdx/ (Q01–Q10, expected/) · Excel/ · PowerBI/
 ├─ 5_DataMining/    Notebook dự báo · outputs/
 ├─ 6_Videos/        Video demo (chỉ lưu trên Google Drive, không đưa lên Git)
@@ -116,7 +116,7 @@ Phương án phân lớp (dự đoán session có mua không) đã thử và b�
 | | **Khải Hưng (A): Kho dữ liệu & OLAP** | **Phạm Minh Quân (B): Phân tích, Data mining & Báo cáo** |
 |---|---|---|
 | Thiết kế | Đặc tả cột, hình schema (B1b) | Đáp án chuẩn 10 câu bằng pandas (B1c) |
-| ETL | DDL (B2), SSIS (B3–B6) | Dựng lại DW trên máy mình ở mốc S1 |
+| ETL | DDL (B2), Python chuẩn bị dữ liệu (B3), SSIS (B4–B6) | Dựng lại DW trên máy mình ở mốc S1 |
 | OLAP | Cube SSAS + kiểm chứng (B7–B8) | Deploy lại cube trên máy mình ở mốc S2 |
 | 10 câu hỏi | Cube Browser + MDX (B9a) | Pivot Excel (B9b), Power BI (B10) |
 | Data mining | — | Notebook LR + SARIMA (B11), **bắt đầu ngay từ CSV** |
@@ -166,14 +166,14 @@ Trạng thái thực tế của từng bước xem ở [`TIEN_DO.md`](TIEN_DO.md
 | Trong khi làm | Chỉ sửa thư mục của mình. **Chụp hình ngay** theo quy ước tên. Kiểm tra kết quả bằng số đối soát |
 | Kết thúc | Thêm 1 mục nhật ký vào `TIEN_DO.md` → commit → `git push` |
 
-**Quy ước commit:** `[A] B3: nạp staging`, `[B] B11: thêm mô hình SARIMA`.
+**Quy ước commit:** `[A] B5: nạp các dim`, `[B] B11: thêm mô hình SARIMA`.
 
 **Tránh xung đột:**
 - Mỗi thư mục có một chủ sở hữu (`AGENTS.md` mục 5).
 - Các file `.dtsx`, `.pbix`, `.xlsx`, `.docx` **không merge được**, nên không bao giờ để 2 người cùng sửa một file loại này.
 - Với `TIEN_DO.md`, chỉ **thêm** mục mới, không sửa mục của người kia.
 
-**Đường dẫn:** thư mục gốc trên 2 máy khác nhau, nên đường dẫn tới CSV trong SSIS (Flat File Connection) phải sửa lại theo máy sau khi pull.
+**Đường dẫn:** thư mục gốc trên 2 máy khác nhau, nên đường dẫn tới CSV trong SSIS (Flat File Connection) (trỏ tới `3_SSIS/prep/output/`) phải sửa lại theo máy sau khi pull.
 
 ### Khi làm việc với agent (Claude, Codex, Cursor…)
 
@@ -194,8 +194,9 @@ Trạng thái thực tế của từng bước xem ở [`TIEN_DO.md`](TIEN_DO.md
 
 > Phần này sẽ hoàn thiện ở bước B13.
 
-1. Tạo database `FuzzyFactoryDW` trên SQL Server.
-2. Mở solution trong `3_SSIS/`, sửa đường dẫn Flat File tới `2_Dataset/`, chạy package `Load_FuzzyFactoryDW.dtsx`.
-3. Mở project trong `4_SSAS/`, Deploy tới `localhost`.
-4. Mở `4_SSAS/Excel/*.xlsx` và `4_SSAS/PowerBI/*.pbix`. Hai file này kết nối Live tới cube vừa deploy.
-5. Chạy notebook trong `5_DataMining/` (`pip install pyodbc` trước).
+1. Tạo database `FuzzyFactoryDW` trên SQL Server, chạy `3_SSIS/sql/02_create_all.sql`.
+2. Chạy `python 3_SSIS/prep/prepare_dw.py` (cần pandas) để tạo 10 file sạch trong `3_SSIS/prep/output/`.
+3. Mở solution trong `3_SSIS/`, sửa đường dẫn Flat File tới `3_SSIS/prep/output/`, chạy package `Load_FuzzyFactoryDW.dtsx`. Kiểm tra bằng `3_SSIS/sql/03_checks.sql`.
+4. Mở project trong `4_SSAS/`, Deploy tới `localhost`.
+5. Mở `4_SSAS/Excel/*.xlsx` và `4_SSAS/PowerBI/*.pbix`. Hai file này kết nối Live tới cube vừa deploy.
+6. Chạy notebook trong `5_DataMining/` (`pip install pyodbc` trước).

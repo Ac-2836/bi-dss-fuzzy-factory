@@ -16,7 +16,8 @@
 | B1b | Đặc tả cột chính thức `3_SSIS/sql/00_design.md` + hình schema | A | B1a | ✅ |
 | B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ✅ |
 | B2 | Tạo DB và bảng (DDL) | A | B1b | ✅ (còn chụp 2 hình) |
-| B3–B6 | SSIS: staging → tổng hợp pageview → dim → fact | A | B2 | ⬜ |
+| B3 | Python chuẩn bị dữ liệu: `3_SSIS/prep/prepare_dw.py` → 10 CSV sạch | A | B2 | ✅ |
+| B4–B6 | SSIS: chỉ nạp 10 CSV sạch (dim cha → con → fact) | A | B3 | ⬜ |
 | B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | 🟨 (xong trên CSV, chờ S1 để chạy với DW) |
 | B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ⬜ |
 | **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ⬜ |
@@ -57,6 +58,14 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-15 · A · D9 + B3: luật ETL của giảng viên, chuẩn bị dữ liệu bằng Python
+- **Luật mới từ giảng viên (D9):** không bảng tạm/staging, không drop/create bảng trong package, không Lookup, SSIS xử lý càng ít càng tốt; chuẩn bị dữ liệu trước bằng Python.
+- **Đã làm:** viết `3_SSIS/prep/prepare_dw.py` (gom pageview, phân kênh, gán khóa thay thế, ghép đơn hàng, tự đối soát) ghi 10 CSV sạch vào `3_SSIS/prep/output/` (không commit, chạy lại ~10 giây). Bỏ 8 bảng `stg_*` và IDENTITY khỏi DDL. Viết lại `00_design.md` mục 1–2 và LO_TRINH Bước 2–6.
+- **Kiểm tra:** script in 22/22 PASS. Thử nạp 10 file bằng bcp vào DW: `03_checks.sql` 22/22 PASS, 0 dòng fact mồ côi. Sau đó đã xóa và tạo lại bảng rỗng để chờ SSIS nạp.
+- **File đã đổi:** `3_SSIS/prep/*`, `3_SSIS/sql/*`, AGENTS (D9, mục 3, mục 8), LO_TRINH, README, `.gitignore`.
+- **Còn dở / rủi ro:** chưa dựng package SSIS (B4–B6). Tên bảng, cột, measure **không đổi**, nên B1c không bị ảnh hưởng.
+- **Cần người kia làm:** B đọc D9 trong AGENTS.md. Khi dựng lại DW ở mốc S1: chạy `02_create_all.sql` → `prepare_dw.py` → package SSIS.
 
 ### 2026-12-15 · B · B1c đáp án chuẩn + B11 notebook dự báo
 - **Đã làm:** viết `4_SSAS/mdx/expected/build_expected.py`: dựng lại Fact_Session bằng pandas theo đúng `00_design.md`, đối soát, rồi xuất 21 file đáp án `Q01`…`Q10` kèm `README.md` tóm tắt số cần đối chiếu. Viết `5_DataMining/FuzzyFactory_Forecast.ipynb` (EDA, phân rã, ADF, ACF/PACF, LR, SARIMA chọn bằng AIC trên 72 cấu hình, Ljung-Box, so với 2 mốc ngây thơ, dự báo 12 tuần). Notebook tự đọc DW nếu kết nối được, không thì đọc CSV (`DATA_SOURCE = "auto"`).

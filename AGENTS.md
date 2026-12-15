@@ -25,6 +25,7 @@
 | D5 | Quy tắc phân kênh: có `utm_source` → Paid Search (gsearch/bsearch) hoặc Paid Social (socialbook). `utm_source` NULL nhưng có `http_referer` → Organic Search. Cả hai NULL → Direct Type-in | Quy tắc nghiệp vụ do nhóm đặt, phải trình bày trong báo cáo |
 | D6 | Tỷ lệ (conversion, bounce…) luôn là **calculated member** = tổng/tổng | Không bao giờ dùng Avg/Sum trên cột tỷ lệ |
 | D7 | Data mining: **dự báo doanh thu theo tuần**, so sánh **Linear Regression** và **SARIMA**. Train đến 31/08/2014, test 28 tuần. Độ chính xác = 1 − MAPE (thử nhanh: SARIMA khoảng 83,5%, LR khoảng 75%) | Phân lớp đã thử và bị loại (AUC 0,61, lift 1,4 lần). Không dùng đặc trưng gây rò rỉ nhãn |
+| D9 | **Luật ETL của giảng viên:** SSIS xử lý càng ít càng tốt. Không bảng tạm/staging, không drop/create bảng trong package, không Lookup. Mọi xử lý làm trước bằng Python (`3_SSIS/prep/prepare_dw.py` ghi 10 CSV sạch, khóa thay thế gán sẵn), SSIS chỉ nạp Flat File → OLE DB Destination theo thứ tự cha→con. Bảng tạo 1 lần bằng `02_create_all.sql` trong SSMS | Yêu cầu của giảng viên, lớp đã được thông báo (15/12/2026) |
 | D8 | **10 câu hỏi đã chốt** ở mục B2 của `LO_TRINH_DO_AN.md`. **Bỏ `Dim_Hour`** (câu theo giờ không có insight) | Mỗi câu đã kiểm chứng trên dữ liệu thật và đều dẫn tới một quyết định (chốt 15/12/2026) |
 
 Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Đặc tả cột chính thức: **`3_SSIS/sql/00_design.md`**. **Đây là "hợp đồng" giữa 2 người.** Tên bảng, cột, measure trong file đó không được tự ý đổi.
@@ -36,7 +37,7 @@ Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Đặc tả 
 - Visual Studio 2026 (SSIS + SSAS projects), SSMS 22, Power BI Desktop (kết nối **Live** tới cube), Excel 365, Python 3.11 (pandas, scikit-learn, statsmodels; cần cài `pyodbc`).
 - Driver kết nối: **Microsoft OLE DB Driver for SQL Server (v18)**. Nếu lỗi chứng chỉ thì đặt `Trust Server Certificate = True`.
 - SSAS đọc DW: Impersonation = *Use the service account* + cấp login `NT Service\MSSQLServerOLAPService` quyền `db_datareader`.
-- Mỗi máy chạy SQL Server và SSAS riêng. DW được dựng lại bằng cách chạy package SSIS, cube bằng cách Deploy project SSAS. **Không** copy file database giữa 2 máy.
+- Mỗi máy chạy SQL Server và SSAS riêng. DW được dựng lại bằng `02_create_all.sql` (bảng rỗng) → `python 3_SSIS/prep/prepare_dw.py` → chạy package SSIS, cube bằng cách Deploy project SSAS. **Không** copy file database giữa 2 máy.
 - **Đồng bộ giữa 2 máy:** repo GitHub **public** `https://github.com/Ac-2836/bi-dss-fuzzy-factory`, nhánh `main`. Repo chứa mọi thứ (cả dataset và hình), **trừ video** (video chia sẻ qua Google Drive) và file build (`bin/`, `obj/`, `.vs/`).
   - **Đầu phiên:** chạy `git pull`.
   - **Cuối phiên:** commit với message có tiền tố `[A]` hoặc `[B]` + bước, ví dụ `[A] B3: nạp staging`, rồi `git push`.
@@ -94,6 +95,8 @@ Năm 2015 chỉ có 2,5 tháng, so sánh năm phải chú thích.
 
 ## 8. Cạm bẫy đã biết
 
+- Flat File Connection phải đặt **Locale = English (United States)**, nếu không máy để vùng Việt Nam sẽ đọc sai dấu chấm thập phân. Source của `Dim_Product` phải tick *Retain null values*.
+- `bcp` không mở được đường dẫn có dấu tiếng Việt. Chỉ dùng để thử nhanh, copy file ra thư mục không dấu trước.
 - OLE DB Driver 19 bắt mã hóa, dễ gây lỗi chứng chỉ, nên dùng v18.
 - File `website_sessions.csv` ghi giá trị rỗng bằng chữ `"NULL"`. File `website_pageviews.csv` để `created_at` trong dấu ngoặc kép, nên Flat File phải đặt Text qualifier `"`.
 - Tên campaign `brand`/`nonbrand` có ở cả gsearch lẫn bsearch, nên trong SSAS phải dùng KeyColumns là khóa, không dùng tên.

@@ -1,114 +1,24 @@
--- 02_create_all.sql : tao toan bo bang cua FuzzyFactoryDW theo 00_design.md.
--- Dung trong Execute SQL Task "CREATE ALL TABLES" (chay sau 01_drop_all.sql). Khong dung GO.
-
--------------------- STAGING (giong CSV) --------------------
-CREATE TABLE dbo.stg_website_sessions (
-    website_session_id INT          NOT NULL PRIMARY KEY,
-    created_at         DATETIME     NOT NULL,
-    user_id            INT          NOT NULL,
-    is_repeat_session  INT          NOT NULL,
-    utm_source         VARCHAR(50)  NULL,   -- giu nguyen chuoi 'NULL' tu CSV
-    utm_campaign       VARCHAR(50)  NULL,
-    utm_content        VARCHAR(50)  NULL,
-    device_type        VARCHAR(20)  NULL,
-    http_referer       VARCHAR(100) NULL
-);
-
-CREATE TABLE dbo.stg_website_pageviews (
-    website_pageview_id INT          NOT NULL PRIMARY KEY,
-    created_at          DATETIME     NOT NULL,
-    website_session_id  INT          NOT NULL,
-    pageview_url        VARCHAR(100) NOT NULL
-);
-
-CREATE TABLE dbo.stg_orders (
-    order_id           INT           NOT NULL PRIMARY KEY,
-    created_at         DATETIME      NOT NULL,
-    website_session_id INT           NOT NULL,
-    user_id            INT           NOT NULL,
-    primary_product_id INT           NOT NULL,
-    items_purchased    INT           NOT NULL,
-    price_usd          DECIMAL(10,2) NOT NULL,
-    cogs_usd           DECIMAL(10,2) NOT NULL
-);
-
-CREATE TABLE dbo.stg_order_items (
-    order_item_id   INT           NOT NULL PRIMARY KEY,
-    created_at      DATETIME      NOT NULL,
-    order_id        INT           NOT NULL,
-    product_id      INT           NOT NULL,
-    is_primary_item INT           NOT NULL,
-    price_usd       DECIMAL(10,2) NOT NULL,
-    cogs_usd        DECIMAL(10,2) NOT NULL
-);
-
-CREATE TABLE dbo.stg_order_item_refunds (
-    order_item_refund_id INT           NOT NULL PRIMARY KEY,
-    created_at           DATETIME      NOT NULL,
-    order_item_id        INT           NOT NULL,
-    order_id             INT           NOT NULL,
-    refund_amount_usd    DECIMAL(10,2) NOT NULL
-);
-
-CREATE TABLE dbo.stg_products (
-    product_id   INT          NOT NULL PRIMARY KEY,
-    created_at   DATETIME     NOT NULL,
-    product_name VARCHAR(100) NOT NULL
-);
-
--------------------- TRUNG GIAN (1 dong / session) --------------------
-CREATE TABLE dbo.stg_session_pv (
-    website_session_id   INT          NOT NULL PRIMARY KEY,
-    pageview_count       INT          NOT NULL,
-    first_pv_id          INT          NOT NULL,
-    landing_url          VARCHAR(100) NOT NULL,
-    is_bounce            INT          NOT NULL,
-    reached_products     INT          NOT NULL,
-    reached_product_page INT          NOT NULL,
-    reached_cart         INT          NOT NULL,
-    reached_shipping     INT          NOT NULL,
-    reached_billing      INT          NOT NULL
-);
-
-CREATE TABLE dbo.stg_session_clean (
-    website_session_id   INT          NOT NULL PRIMARY KEY,
-    created_at           DATETIME     NOT NULL,
-    user_id              INT          NOT NULL,
-    date_key             INT          NOT NULL,
-    device_type          VARCHAR(20)  NOT NULL,
-    visitor_type         VARCHAR(10)  NOT NULL,
-    channel_group        VARCHAR(30)  NOT NULL,
-    source_name          VARCHAR(30)  NOT NULL,
-    campaign_name        VARCHAR(50)  NOT NULL,
-    ad_content           VARCHAR(50)  NOT NULL,
-    channel_code         VARCHAR(120) NOT NULL,
-    landing_url          VARCHAR(100) NOT NULL,
-    pageview_count       INT          NOT NULL,
-    is_bounce            INT          NOT NULL,
-    reached_products     INT          NOT NULL,
-    reached_product_page INT          NOT NULL,
-    reached_cart         INT          NOT NULL,
-    reached_shipping     INT          NOT NULL,
-    reached_billing      INT          NOT NULL
-);
+-- 02_create_all.sql : tao 10 bang cua FuzzyFactoryDW theo 00_design.md.
+-- Chay MOT LAN trong SSMS khi dung kho (khong dua vao package SSIS).
+-- Khoa thay the do script Python gan san, nen khong dung IDENTITY.
 
 -------------------- DIMENSION --------------------
 -- Nhanh snowflake 1: Campaign -> Source -> ChannelGroup
 CREATE TABLE dbo.Dim_ChannelGroup (
-    ChannelGroupKey  INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    ChannelGroupKey  INT NOT NULL PRIMARY KEY,
     ChannelGroupName VARCHAR(30) NOT NULL UNIQUE,
     IsPaid           BIT         NOT NULL
 );
 
 CREATE TABLE dbo.Dim_Source (
-    SourceKey       INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    SourceKey       INT NOT NULL PRIMARY KEY,
     SourceName      VARCHAR(30) NOT NULL,
     ChannelGroupKey INT NOT NULL REFERENCES dbo.Dim_ChannelGroup(ChannelGroupKey),
     CONSTRAINT UQ_Dim_Source UNIQUE (ChannelGroupKey, SourceName)
 );
 
 CREATE TABLE dbo.Dim_Campaign (
-    CampaignKey  INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    CampaignKey  INT NOT NULL PRIMARY KEY,
     CampaignName VARCHAR(50)  NOT NULL,
     AdContent    VARCHAR(50)  NOT NULL,
     ChannelCode  VARCHAR(120) NOT NULL UNIQUE,
@@ -151,17 +61,17 @@ CREATE TABLE dbo.Dim_Date (
 );
 
 CREATE TABLE dbo.Dim_Device (
-    DeviceKey  INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    DeviceKey  INT NOT NULL PRIMARY KEY,
     DeviceType VARCHAR(20) NOT NULL UNIQUE
 );
 
 CREATE TABLE dbo.Dim_VisitorType (
-    VisitorTypeKey INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    VisitorTypeKey INT NOT NULL PRIMARY KEY,
     VisitorType    VARCHAR(10) NOT NULL UNIQUE
 );
 
 CREATE TABLE dbo.Dim_LandingPage (
-    LandingPageKey INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    LandingPageKey INT NOT NULL PRIMARY KEY,
     LandingUrl     VARCHAR(100) NOT NULL UNIQUE,
     PageType       VARCHAR(20)  NOT NULL
 );
