@@ -11,8 +11,8 @@
 | Bước | Nội dung | Người | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
 | B0 | Dựng cấu trúc thư mục, đổi `Dataset` → `2_Dataset` | A | — | ✅ |
-| B0' | Kiểm tra máy B (`check_env.ps1`), ghi kết quả vào nhật ký | B | — | ⬜ |
-| B1a | Chốt 10 câu hỏi | **A + B cùng ngồi** | B0 | ✅ (A chốt, chờ B xác nhận) |
+| B0' | Kiểm tra máy B (`check_env.ps1`), ghi kết quả vào nhật ký | B | — | ✅ |
+| B1a | Chốt 10 câu hỏi | **A + B cùng ngồi** | B0 | ✅ (A chốt, chờ B xác nhận) | ✅ |
 | B1b | Đặc tả cột chính thức `3_SSIS/sql/00_design.md` + hình schema | A | B1a | ✅ |
 | B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ✅ |
 | B2 | Tạo DB và bảng (DDL) | A | B1b | ✅ (còn chụp 2 hình) |
@@ -45,7 +45,7 @@
 |---|---|---|---|
 | Q1 | A | Chốt cách đồng bộ: Git + Drive hay chỉ Drive? | **Đóng.** Dùng GitHub repo, video qua Drive |
 | Q3 | A | Cần username GitHub của Quân để mời vào repo | **Đóng.** `Quan06-12` đã là cộng tác viên |
-| Q2 | A | Máy B có đủ SQL Server 2022 + SSAS Multidimensional chưa? (chờ B0') | Mở |
+| Q2 | A | Máy B có đủ SQL Server 2022 + SSAS Multidimensional chưa? (chờ B0') | Đóng |
 
 ## 4. Nhật ký (mới nhất ở trên)
 
@@ -94,3 +94,10 @@
 - **File đã đổi:** 4 file .md, `check_env.ps1` ở thư mục gốc.
 - **Còn dở / rủi ro:** chưa làm B0. 10 câu hỏi còn là bản nháp.
 - **Cần người kia làm:** B chạy `check_env.ps1` trên máy mình, ghi kết quả vào nhật ký. Đọc AGENTS.md và LO_TRINH_DO_AN.md trước buổi chốt câu hỏi (B1a).
+
+### 2026-12-15 · B · B0' kiểm tra máy + B1a xác nhận 10 câu
+- **Đã làm:** chạy check_env.ps1 trên máy B. Đọc và đồng ý 10 câu ở LO_TRINH mục B2.
+- **Kiểm tra:** SSAS Multidimensional 16.0, VS SSIS/SSAS True/True, Python 3.14.8, đủ pandas/sklearn/statsmodels/matplotlib/pyodbc.
+- **File đã đổi:** TIEN_DO.md.
+- **Còn dở / rủi ro:** không.
+- **Cần người kia làm:** A xem đề xuất sửa câu chữ Q2 ở mục 3.
