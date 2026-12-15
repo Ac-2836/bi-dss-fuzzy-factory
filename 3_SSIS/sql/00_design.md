@@ -6,14 +6,15 @@
 
 ## 1. Luồng dữ liệu (quyết định D9)
 
-Theo yêu cầu của giảng viên: **SSIS xử lý càng ít càng tốt**. Không dùng bảng tạm/staging, không drop/create bảng trong package, không dùng Lookup. Mọi bước chuẩn bị làm trước bằng Python.
+Theo yêu cầu của giảng viên: **SSIS xử lý càng ít càng tốt** và chỉ dùng các khối trong bài lab (**Multicast, Sort**). Không dùng bảng tạm/staging, không drop/create bảng trong package, không dùng Lookup. Mọi bước chuẩn bị làm trước bằng Python.
 
 ```
 2_Dataset/*.csv (6 file gốc)
-   │  python 3_SSIS/prep/prepare_dw.py   (~10 giây, tự đối soát, sai là dừng)
+   │  python 3_SSIS/prep/prepare_dw.py   (~15 giây, tự đối soát, sai là dừng)
    ▼
-3_SSIS/prep/output/*.csv (10 file sạch, mỗi file khớp đúng 1 bảng: cùng tên, cùng thứ tự cột)
-   │  SSIS: Flat File Source ──► OLE DB Destination (fast load), nạp cha trước con sau
+3_SSIS/prep/output/FuzzyFactory_Clean.csv
+   (1 file phẳng, 472.871 dòng × 59 cột: mỗi dòng là 1 session, có khóa + thuộc tính của mọi Dim + measure)
+   │  SSIS: Flat File Source ──► Multicast ──► Sort (bỏ dòng trùng theo khóa) ──► OLE DB Destination
    ▼
 FuzzyFactoryDW: 9 Dim + Fact_Session  (bảng tạo sẵn 1 lần bằng 02_create_all.sql trong SSMS)
 ```
@@ -29,9 +30,10 @@ Bảng được tạo **một lần** khi dựng kho. Package chỉ nạp vào b
 | 3 | Tạo 9 bảng Dim, **gán khóa thay thế cố định** (sắp theo tên, đánh số từ 1). Thêm dòng `0 = No Order` cho Dim_Product và Dim_OrderMix | 9 file Dim |
 | 4 | Gom order_items và refunds về từng đơn: doanh thu món chính / mua kèm, số món hoàn theo vai trò, `OrderMixKey` | 1 dòng/đơn |
 | 5 | Ghép session + pageview + đơn hàng (left join), thay khóa tự nhiên bằng khóa thay thế, thay NULL bằng 0 | Fact_Session.csv |
-| 6 | Tự đối soát 22 chỉ số với `AGENTS.md` mục 4. Có chỉ số sai thì dừng, không ghi file | 22 PASS |
+| 6 | Tự đối soát 22 chỉ số với `AGENTS.md` mục 4 | 22 PASS |
+| 7 | Ghép fact với 9 Dim thành 1 file phẳng. Kiểm tra mỗi khóa Dim chỉ có đúng 1 bộ thuộc tính, để Sort bỏ trùng theo khóa cho ra đúng bảng Dim. Có chỉ số sai thì dừng, không ghi file | 19 PASS, 1 file |
 
-Định dạng file ra: UTF-8, dấu phẩy, có dòng tiêu đề, xuống dòng CRLF, số thập phân dùng dấu chấm, ngày dạng `yyyy-mm-dd`. Ô rỗng là NULL (chỉ có `Dim_Product.LaunchDate` của dòng No Order).
+Định dạng file ra: UTF-8, dấu phẩy, có dòng tiêu đề, xuống dòng CRLF, số thập phân dùng dấu chấm, ngày dạng `yyyy-mm-dd`. Ô rỗng là NULL (chỉ có `LaunchDate` của dòng No Order). Thứ tự cột: 26 cột của `Fact_Session` đứng đầu, sau đó là thuộc tính các Dim.
 
 ### 2.1. Quy tắc phân kênh (quyết định D5)
 
@@ -53,6 +55,23 @@ Kết quả có đúng **9 giá trị `ChannelCode`** (`ChannelGroupName|SourceN
 | ReachedCart | `/cart` |
 | ReachedShipping | `/shipping` |
 | ReachedBilling | `/billing` hoặc `/billing-2` |
+
+## 3. Package SSIS `Load_FuzzyFactoryDW.dtsx`
+
+Cả 4 Data Flow cùng đọc `FuzzyFactory_Clean.csv` qua 1 Flat File Connection `FF_Clean`. Tách 4 Data Flow vì có FK: bảng cha phải nạp xong trước bảng con.
+
+```
+Control Flow:  LOAD DIM LEVEL 1 ──► LOAD DIM LEVEL 2 ──► LOAD DIM LEVEL 3 ──► LOAD FACT
+```
+
+| Data Flow | Bên trong | Nhánh Sort (khóa sắp xếp, tick *Remove rows with duplicate sort values*) → bảng đích |
+|---|---|---|
+| LOAD DIM LEVEL 1 | Flat File Source → **Multicast** → 6 nhánh | `DateKey` → Dim_Date · `DeviceKey` → Dim_Device · `VisitorTypeKey` → Dim_VisitorType · `LandingPageKey` → Dim_LandingPage · `ChannelGroupKey` → Dim_ChannelGroup · `PrimaryProductKey` → Dim_Product (map vào cột `ProductKey`) |
+| LOAD DIM LEVEL 2 | Flat File Source → **Multicast** → 2 nhánh | `SourceKey` → Dim_Source · `OrderMixKey` → Dim_OrderMix |
+| LOAD DIM LEVEL 3 | Flat File Source → **Sort** | `CampaignKey` → Dim_Campaign |
+| LOAD FACT | Flat File Source → OLE DB Destination | 26 cột đầu → Fact_Session |
+
+Ở mỗi Sort chỉ để *Pass Through* các cột của bảng đích (bỏ tick cột khác) để Sort tốn ít RAM. Mọi OLE DB Destination dùng *Table or view – fast load*, tick *Check constraints*.
 
 ## 4. Bảng Dimension
 

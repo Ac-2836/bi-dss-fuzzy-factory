@@ -16,8 +16,8 @@
 | B1b | Đặc tả cột chính thức `3_SSIS/sql/00_design.md` + hình schema | A | B1a | ✅ |
 | B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ✅ |
 | B2 | Tạo DB và bảng (DDL) | A | B1b | ✅ (còn chụp 2 hình) |
-| B3 | Python chuẩn bị dữ liệu: `3_SSIS/prep/prepare_dw.py` → 10 CSV sạch | A | B2 | ✅ |
-| B4–B6 | SSIS: chỉ nạp 10 CSV sạch (dim cha → con → fact) | A | B3 | ⬜ |
+| B3 | Python chuẩn bị dữ liệu: `3_SSIS/prep/prepare_dw.py` → 1 file phẳng `FuzzyFactory_Clean.csv` | A | B2 | ✅ |
+| B4–B6 | SSIS: Multicast + Sort tách file phẳng ra từng Dim (cha → con), rồi nạp Fact | A | B3 | ⬜ |
 | B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | 🟨 (xong trên CSV, chờ S1 để chạy với DW) |
 | B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ⬜ |
 | **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ⬜ |
@@ -58,6 +58,13 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-15 · A · B3 (sửa): 1 file phẳng cho Multicast + Sort
+- **Lý do:** giảng viên chỉ cho dùng các khối trong bài lab (Multicast, Sort). Bản trước (10 file, SSIS chỉ Source → Destination) không dùng 2 khối này.
+- **Đã làm:** `prepare_dw.py` giờ ghi 1 file phẳng `FuzzyFactory_Clean.csv` (472.871 dòng × 59 cột). Thêm 19 kiểm tra: mỗi khóa Dim có đúng 1 bộ thuộc tính, để Sort bỏ trùng theo khóa ra đúng bảng. Viết thiết kế package ở `00_design.md` mục 3, viết lại LO_TRINH Bước 4–6.
+- **Kiểm tra:** script toàn PASS. Giả lập Multicast + Sort bằng pandas, nạp bằng bcp có bật CHECK_CONSTRAINTS: `03_checks.sql` 22/22 PASS, mọi FK trusted. Đã trả DW về bảng rỗng.
+- **File đã đổi:** `3_SSIS/prep/prepare_dw.py`, `3_SSIS/sql/00_design.md`, AGENTS (D9), LO_TRINH, README.
+- **Cần người kia làm:** không có. Tên bảng, cột không đổi.
 
 ### 2026-12-15 · A · D9 + B3: luật ETL của giảng viên, chuẩn bị dữ liệu bằng Python
 - **Luật mới từ giảng viên (D9):** không bảng tạm/staging, không drop/create bảng trong package, không Lookup, SSIS xử lý càng ít càng tốt; chuẩn bị dữ liệu trước bằng Python.

@@ -16,7 +16,7 @@
 
 | # | Yêu cầu | Cách nhóm thực hiện |
 |---|---|---|
-| 1 | SSIS: quá trình chọn và nạp dữ liệu vào kho | Python chuẩn bị dữ liệu (gom 1,19 triệu pageview, phân kênh, gán khóa, tự đối soát) → 1 package SSIS chỉ nạp 10 file sạch: các dim (snowflake nạp từ cha xuống con) → fact. Không staging, không Lookup (yêu cầu của giảng viên) |
+| 1 | SSIS: quá trình chọn và nạp dữ liệu vào kho | Python chuẩn bị dữ liệu (gom 1,19 triệu pageview, phân kênh, gán khóa, tự đối soát) → 1 file phẳng → package SSIS dùng Multicast + Sort tách ra từng dim (snowflake nạp từ cha xuống con) → fact. Không staging, không Lookup (yêu cầu của giảng viên) |
 | 2a | Schema star/snowflake, dựng cube | **Snowflake**, 1 fact, cube SSAS Multidimensional |
 | 2b | Phân tích thủ công bằng SSAS + Power BI (10 câu hỏi) | Cube Browser trong VS + Power BI kết nối Live tới cube |
 | 2c | MDX | 10 file `.mdx` |
@@ -195,7 +195,7 @@ Trạng thái thực tế của từng bước xem ở [`TIEN_DO.md`](TIEN_DO.md
 > Phần này sẽ hoàn thiện ở bước B13.
 
 1. Tạo database `FuzzyFactoryDW` trên SQL Server, chạy `3_SSIS/sql/02_create_all.sql`.
-2. Chạy `python 3_SSIS/prep/prepare_dw.py` (cần pandas) để tạo 10 file sạch trong `3_SSIS/prep/output/`.
+2. Chạy `python 3_SSIS/prep/prepare_dw.py` (cần pandas) để tạo file sạch `3_SSIS/prep/output/FuzzyFactory_Clean.csv`.
 3. Mở solution trong `3_SSIS/`, sửa đường dẫn Flat File tới `3_SSIS/prep/output/`, chạy package `Load_FuzzyFactoryDW.dtsx`. Kiểm tra bằng `3_SSIS/sql/03_checks.sql`.
 4. Mở project trong `4_SSAS/`, Deploy tới `localhost`.
 5. Mở `4_SSAS/Excel/*.xlsx` và `4_SSAS/PowerBI/*.pbix`. Hai file này kết nối Live tới cube vừa deploy.

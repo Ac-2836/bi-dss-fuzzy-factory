@@ -58,7 +58,7 @@
 
 | Yêu cầu | Làm được? | Mức hoàn thiện dự kiến | Lý do |
 |---|---|---|---|
-| 1. SSIS | Có | **9/10** | Theo yêu cầu giảng viên (D9): xử lý trước bằng Python (gom 1,19 triệu pageview, phân kênh, gán khóa, tự đối soát), SSIS chỉ nạp 10 file sạch theo thứ tự cha→con. |
+| 1. SSIS | Có | **9/10** | Theo yêu cầu giảng viên (D9): xử lý trước bằng Python (gom 1,19 triệu pageview, phân kênh, gán khóa, tự đối soát), SSIS dùng Multicast + Sort tách 1 file phẳng ra từng Dim, nạp theo thứ tự cha→con. |
 | 2a. Schema + cube | Có | **9/10** | Snowflake có 2 nhánh thật (Kênh 3 tầng; Tổ hợp đơn → Sản phẩm). Cube có hierarchy, measure dạng distinct count, khoảng 12 calculated measure (tỷ lệ). |
 | 2b. SSAS Browser + Power BI (10 câu) | Có | **9/10** | Câu hỏi gắn với quyết định thật (ngân sách kênh, bid theo thiết bị, A/B landing, phễu). Có số liệu thật để nhận xét. |
 | 2c. MDX | Có | **9/10** | Dùng được TOPCOUNT, WITH MEMBER, WHERE slicer, CROSSJOIN, DESCENDANTS (drill-down), PARALLELPERIOD (tăng trưởng YoY), FILTER. |
@@ -237,54 +237,54 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 
 ### BƯỚC 3 — Chuẩn bị dữ liệu bằng Python (~10 giây chạy) ✅
 
-**Tổng quan:** theo yêu cầu của giảng viên, mọi xử lý (làm sạch, gom 1,19 triệu pageview, phân kênh, gán khóa thay thế, ghép đơn hàng) làm **trước SSIS** bằng `3_SSIS/prep/prepare_dw.py`. Script ghi ra 10 file CSV sạch, mỗi file khớp đúng một bảng của DW. Chi tiết ở `00_design.md` mục 2.
-**Mục tiêu:** `3_SSIS/prep/output/` có 10 file CSV. Script in 22 dòng `PASS`.
+**Tổng quan:** theo yêu cầu của giảng viên, mọi xử lý (làm sạch, gom 1,19 triệu pageview, phân kênh, gán khóa thay thế, ghép đơn hàng) làm **trước SSIS** bằng `3_SSIS/prep/prepare_dw.py`. Script ghi ra **1 file phẳng** `FuzzyFactory_Clean.csv` (mỗi dòng là 1 session, có khóa + thuộc tính của mọi Dim + measure). Chi tiết ở `00_design.md` mục 2.
+**Mục tiêu:** có file `3_SSIS/prep/output/FuzzyFactory_Clean.csv`. Script in toàn `PASS` (22 chỉ số đối soát + 19 kiểm tra cho các nhánh Sort).
 **Kiểm tra:** script tự đối soát với số ở A2. Có chỉ số sai thì dừng và không ghi file.
 
 1. [Bạn] Mở terminal ở thư mục gốc repo → `python 3_SSIS/prep/prepare_dw.py`.
-2. [Bạn] Chụp màn hình kết quả có 22 dòng PASS.
+2. [Bạn] Chụp màn hình kết quả có toàn PASS.
 
 **Checklist hình:** `C2_03_python_prep.png` (kết quả chạy), 1–2 đoạn code tiêu biểu (gom pageview, phân kênh) để đưa vào báo cáo.
 
 ---
 
-### BƯỚC 4 — SSIS (1): Project và kết nối (~1 giờ)
+### BƯỚC 4 — SSIS (1): Project và kết nối (~30 phút)
 
-**Tổng quan:** tạo project SSIS với 1 kết nối OLE DB tới DW và 10 Flat File Connection tới 10 file sạch.
-**Mục tiêu:** mỗi Flat File Connection có kiểu cột khớp với bảng đích.
+**Tổng quan:** tạo project SSIS với 1 kết nối OLE DB tới DW và **1** Flat File Connection tới file phẳng.
+**Mục tiêu:** Flat File Connection có kiểu cột khớp với bảng đích.
 
 1. [Bạn] Mở **Visual Studio 2026** → Create a new project → **Integration Services Project** → Name `FuzzyFactory_SSIS`, Location `...\Project\3_SSIS` → Create.
 2. [Bạn] Solution Explorer → chuột phải project → Properties → Configuration Properties → General → **TargetServerVersion = SQL Server 2022**.
 3. [Bạn] Đổi tên `Package.dtsx` → `Load_FuzzyFactoryDW.dtsx`.
 4. [Bạn] Connection Managers → New OLE DB Connection → Provider **Microsoft OLE DB Driver for SQL Server** → Server `localhost` → Windows Auth → Database `FuzzyFactoryDW` → Test Connection. Nếu lỗi chứng chỉ thì vào All → `Trust Server Certificate = True`.
-5. [Bạn] Tạo 10 **Flat File Connection**, tên `FF_<tên bảng>` (ví dụ `FF_Dim_Date`), trỏ tới `3_SSIS/prep/output/<tên bảng>.csv`:
+5. [Bạn] New Flat File Connection `FF_Clean` → `3_SSIS/prep/output/FuzzyFactory_Clean.csv`:
    - General: **Locale = English (United States)** (để đọc đúng dấu chấm thập phân), Code page **65001 (UTF-8)**, tick *Column names in the first data row*.
-   - Advanced: khóa và số nguyên `DT_I4`; tiền `DT_NUMERIC` (precision 10, scale 2); ngày `DT_DBDATE`; chữ `DT_STR` cùng độ dài với bảng; cờ `IsPaid`, `IsWeekend` dùng `DT_BOOL` hoặc `DT_I4`.
+   - Advanced: khóa và số nguyên `DT_I4`; tiền `DT_NUMERIC` (precision 10, scale 2); `FullDate`, `WeekStart`, `LaunchDate` là `DT_DBDATE`; chữ `DT_STR` cùng độ dài với bảng; `IsPaid`, `IsWeekend` là `DT_I4`. (Claude soạn sẵn bảng kiểu cho 59 cột.)
 
-**Checklist hình:** Connection Managers, 1 hình Flat File General, 1 hình Flat File Advanced.
+**Checklist hình:** Connection Managers, Flat File General, Flat File Advanced.
 
 ---
 
-### BƯỚC 5 — SSIS (2): Nạp các Dimension (~1 giờ)
+### BƯỚC 5 — SSIS (2): Nạp các Dimension bằng Multicast + Sort (~1,5 giờ)
 
-**Tổng quan:** nạp 9 bảng Dim. Mỗi bảng là một cặp *Flat File Source → OLE DB Destination*. Nhánh snowflake phải nạp **từ cha xuống con** vì có FK.
-**Mục tiêu:** số dòng đúng như bảng ở `03_checks.sql` (4 / 6 / 9 / 1.096 / 2 / 2 / 6 / 5 / 17).
+**Tổng quan:** đây là phần SSIS chính để trình bày. Từ 1 file phẳng, **Multicast** nhân luồng ra nhiều nhánh. Mỗi nhánh có 1 **Sort** bỏ dòng trùng theo khóa, cho ra đúng 1 bảng Dim. Nhánh snowflake nạp **từ cha xuống con** vì có FK. Sơ đồ đầy đủ ở `00_design.md` mục 3.
+**Mục tiêu:** số dòng đúng như `03_checks.sql` (4 / 6 / 9 / 1.096 / 2 / 2 / 6 / 5 / 17).
 
-1. [Bạn] Data Flow `LOAD DIM LEVEL 1`: 6 cặp Flat File Source → OLE DB Destination (*Table or view – fast load*) cho `Dim_ChannelGroup`, `Dim_Product`, `Dim_Date`, `Dim_Device`, `Dim_VisitorType`, `Dim_LandingPage`. Ở Source của `Dim_Product` tick **Retain null values** (dòng No Order có LaunchDate rỗng).
-2. [Bạn] Data Flow `LOAD DIM LEVEL 2`: `Dim_Source`, `Dim_OrderMix`.
-3. [Bạn] Data Flow `LOAD DIM LEVEL 3`: `Dim_Campaign`.
+1. [Bạn] Data Flow `LOAD DIM LEVEL 1`: Flat File Source (`FF_Clean`) → **Multicast** → 6 nhánh, mỗi nhánh: **Sort** (tick cột khóa làm sort key, tick *Remove rows with duplicate sort values*, chỉ để Pass Through các cột của bảng đích) → OLE DB Destination (fast load). Các nhánh: Dim_Date, Dim_Device, Dim_VisitorType, Dim_LandingPage, Dim_ChannelGroup, Dim_Product (map `PrimaryProductKey` → `ProductKey`). Ở Flat File Source tick **Retain null values** (dòng No Order có LaunchDate rỗng).
+2. [Bạn] Data Flow `LOAD DIM LEVEL 2`: Flat File Source → **Multicast** → Sort → Dim_Source; Sort → Dim_OrderMix.
+3. [Bạn] Data Flow `LOAD DIM LEVEL 3`: Flat File Source → **Sort** → Dim_Campaign.
 4. [Bạn] Nối mũi tên xanh LEVEL 1 → LEVEL 2 → LEVEL 3. Chạy, chụp hình, chạy phần B5 của `03_checks.sql`.
 
-**Checklist hình:** Data Flow LEVEL 1 sau khi chạy (có số dòng), 1 hình Mappings, kết quả kiểm tra.
+**Checklist hình:** Data Flow LEVEL 1 sau khi chạy (Multicast + 6 Sort, có số dòng), Sort Transformation Editor, 1 hình Mappings, kết quả kiểm tra.
 
 ---
 
-### BƯỚC 6 — SSIS (3): Nạp Fact_Session và hoàn thiện package (~1 giờ)
+### BƯỚC 6 — SSIS (3): Nạp Fact_Session và hoàn thiện package (~30 phút)
 
-**Tổng quan:** nạp `Fact_Session.csv` (472.871 dòng) vào fact sau khi đủ các Dim.
+**Tổng quan:** nạp 472.871 dòng fact sau khi đủ các Dim.
 **Mục tiêu:** chạy toàn bộ `03_checks.sql`, mọi dòng đều `PASS`.
 
-1. [Bạn] Data Flow `LOAD FACT`: Flat File Source `FF_Fact_Session` → OLE DB Destination `Fact_Session` (fast load, tick *Check constraints* để FK được kiểm tra).
+1. [Bạn] Data Flow `LOAD FACT`: Flat File Source (`FF_Clean`) → OLE DB Destination `Fact_Session` (fast load, tick *Check constraints*). Mappings chỉ lấy 26 cột đầu.
 2. [Bạn] Control Flow hoàn chỉnh: `LOAD DIM LEVEL 1 → LEVEL 2 → LEVEL 3 → LOAD FACT`.
 3. [Bạn] Chạy package (F5) trên bảng rỗng. Muốn chạy lại thì trước đó chạy tay `01_drop_all.sql` + `02_create_all.sql` trong SSMS.
 4. [Bạn] Chụp Control Flow (tích xanh hết), Data Flow fact có số dòng, và kết quả `03_checks.sql`.

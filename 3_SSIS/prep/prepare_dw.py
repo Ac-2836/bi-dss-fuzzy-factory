@@ -1,10 +1,12 @@
 """Chuan bi du lieu cho FuzzyFactoryDW (Buoc 3).
 
 Doc 6 CSV goc trong 2_Dataset/, lam sach, tong hop, gan khoa thay the,
-roi ghi 10 file CSV sach (9 Dim + Fact_Session) vao 3_SSIS/prep/output/.
-SSIS chi con viec doc cac file nay va nap thang vao bang cung ten.
+roi ghi MOT file CSV phang 3_SSIS/prep/output/FuzzyFactory_Clean.csv:
+moi dong la 1 session, co du khoa thay the + thuoc tinh cua moi Dim + measure cua Fact.
+SSIS doc file nay: Multicast tach thanh nhieu nhanh, moi nhanh Sort (bo dong trung theo khoa)
+ra 1 bang Dim; nhanh Fact lay cot khoa + measure (xem 00_design.md muc 3).
 
-Chay:  python 3_SSIS/prep/prepare_dw.py      (tu thu muc goc cua repo, ~30 giay)
+Chay:  python 3_SSIS/prep/prepare_dw.py      (tu thu muc goc cua repo, ~20 giay)
 Cuoi script co phan tu kiem tra voi so doi soat (AGENTS.md muc 4); sai la dung lai.
 """
 from pathlib import Path
@@ -205,12 +207,43 @@ results = [
 if not all(results):
     raise SystemExit("Co chi so FAIL, khong ghi file.")
 
-# ---------- 8. Ghi CSV (UTF-8, dau phay, CRLF, so thap phan dung dau cham) ----------
+# ---------- 8. Ghep thanh 1 file phang ----------
+wide = (fact
+        .merge(dim_date, on="DateKey")
+        .merge(dim_campaign, on="CampaignKey")
+        .merge(dim_source, on="SourceKey")
+        .merge(dim_group, on="ChannelGroupKey")
+        .merge(dim_device, on="DeviceKey")
+        .merge(dim_visitor, on="VisitorTypeKey")
+        .merge(dim_landing, on="LandingPageKey")
+        .merge(dim_ordermix, on="OrderMixKey")
+        .merge(dim_product.rename(columns={"ProductKey": "PrimaryProductKey"}), on="PrimaryProductKey")
+        .sort_values("SessionID"))
+
+# Moi nhanh Sort trong SSIS: khoa sap xep -> cac cot di kem -> bang dich (cot PrimaryProductKey nap vao ProductKey)
+BRANCHES = {
+    "Dim_Date":         ("DateKey", list(dim_date.columns), 1096),
+    "Dim_Device":       ("DeviceKey", list(dim_device.columns), 2),
+    "Dim_VisitorType":  ("VisitorTypeKey", list(dim_visitor.columns), 2),
+    "Dim_LandingPage":  ("LandingPageKey", list(dim_landing.columns), 6),
+    "Dim_ChannelGroup": ("ChannelGroupKey", list(dim_group.columns), 4),
+    "Dim_Product":      ("PrimaryProductKey", ["PrimaryProductKey"] + list(dim_product.columns[1:]), 5),
+    "Dim_Source":       ("SourceKey", list(dim_source.columns), 6),
+    "Dim_OrderMix":     ("OrderMixKey", list(dim_ordermix.columns), 17),
+    "Dim_Campaign":     ("CampaignKey", list(dim_campaign.columns), 9),
+}
+results = [check("Wide rows", len(wide), 472871)]
+for name, (key, cols, n) in BRANCHES.items():
+    # Sort bo trung theo khoa chi dung khi moi khoa co dung 1 bo thuoc tinh
+    results.append(check(f"{name}: Sort distinct {key}", wide[key].nunique(), n))
+    results.append(check(f"{name}: 1 khoa = 1 bo thuoc tinh", len(wide[cols].drop_duplicates()), n))
+if not all(results):
+    raise SystemExit("Co chi so FAIL, khong ghi file.")
+
+ORDER = FACT_COLS + [c for c in wide.columns if c not in FACT_COLS]
 OUT.mkdir(exist_ok=True)
-tables = {"Dim_ChannelGroup": dim_group, "Dim_Source": dim_source, "Dim_Campaign": dim_campaign,
-          "Dim_Date": dim_date, "Dim_Device": dim_device, "Dim_VisitorType": dim_visitor,
-          "Dim_LandingPage": dim_landing, "Dim_Product": dim_product, "Dim_OrderMix": dim_ordermix,
-          "Fact_Session": fact}
-for name, df in tables.items():
-    df.to_csv(OUT / f"{name}.csv", index=False, lineterminator="\r\n", float_format="%.2f")
-    print(f"wrote {name}.csv  ({len(df):,} rows)")
+for old in OUT.glob("*.csv"):
+    old.unlink()
+# UTF-8, dau phay, CRLF, so thap phan dung dau cham, o rong = NULL (chi LaunchDate cua dong No Order)
+wide[ORDER].to_csv(OUT / "FuzzyFactory_Clean.csv", index=False, lineterminator="\r\n", float_format="%.2f")
+print(f"wrote FuzzyFactory_Clean.csv  ({len(wide):,} rows, {len(ORDER)} columns)")
