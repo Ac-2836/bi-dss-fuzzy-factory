@@ -1,0 +1,10 @@
+﻿ChannelGroup,Source,Campaign,SessionCount,IsOrder,ConversionRate,RevenuePerSession,BounceRate,Revenue
+Organic Search,bsearch,organic,8209,743,0.0905,5.458,0.3561,44804.72
+Paid Search,bsearch,brand,7914,701,0.0886,5.4472,0.358,43109.02
+Paid Search,gsearch,brand,33329,2511,0.0753,4.5525,0.4018,151730.68
+Organic Search,gsearch,organic,35202,2519,0.0716,4.3181,0.4007,152004.47
+Direct Type-in,direct,direct,39917,2856,0.0715,4.3747,0.4063,174623.84
+Paid Search,bsearch,nonbrand,54909,3818,0.0695,4.108,0.4916,225563.48
+Paid Search,gsearch,nonbrand,282706,18822,0.0666,3.9773,0.4488,1124414.21
+Paid Social,socialbook,desktop_targeted,5590,288,0.0515,3.3124,0.6903,18516.1
+Paid Social,socialbook,pilot,5095,55,0.0108,0.7347,0.8707,3743.23

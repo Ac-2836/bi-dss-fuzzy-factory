@@ -1,0 +1,8 @@
+﻿VisitorType,ChannelGroup,SessionCount,ShareWithinVisitorType,IsOrder,ConversionRate
+New,Direct Type-in,14700,0.0373,972,0.0661
+New,Organic Search,16299,0.0413,1138,0.0698
+New,Paid Search,352634,0.8943,23711,0.0672
+New,Paid Social,10685,0.0271,343,0.0321
+Repeat,Direct Type-in,25217,0.321,1884,0.0747
+Repeat,Organic Search,27112,0.3451,2124,0.0783
+Repeat,Paid Search,26224,0.3338,2141,0.0816
