@@ -26,7 +26,7 @@
 | B9a | 10 câu: Cube Browser + MDX | A | S2 | 🟨 MDX ✅, Browser ⬜ |
 | B9b | 10 câu: Pivot Excel | B | S2 | ⬜ |
 | B10 | Power BI (4 trang) | B | S2 | ⬜ |
-| B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | ⬜ |
+| B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | 🟨 nháp xong, còn hình [CẦN CHỤP] |
 | B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | ⬜ |
 | B12d | Duyệt chéo: A đọc phần của B và ngược lại | A + B | B12c | ⬜ |
 | B13 | Video: A quay SSIS/SSAS/MDX, B quay Excel/Power BI/notebook. Đóng gói và nộp Drive | A + B | B12d | ⬜ |
@@ -62,7 +62,7 @@
 ### 2026-12-19 · A · B7–B9a: cube SSAS + 10 câu MDX, mốc S2
 - **Đã làm:** project `4_SSAS/FuzzyFactory_SSAS/` (mở `FuzzyFactory_SSAS.slnx`): 6 dimension (Date, Channel, Device, Visitor Type, Landing Page, Order Mix), 2 measure group (18 measure Sum + Unique Users Distinct Count), 18 calculated measure trong `4_SSAS/mdx/00_calculations.mdx` (đúng `00_design.md` mục 6). Deploy bằng VS: 0 lỗi, 0 cảnh báo. 10 file `4_SSAS/mdx/Q01.mdx` … `Q10.mdx`, chạy và chụp trong SSMS (`C4_Qxx_c_mdx.png`). Hình Ch.3: `C3_02`–`C3_06`.
 - **Kiểm tra:** tổng trên cube khớp mục 4 AGENTS.md (Sessions 472.871, Pageviews 1.188.124, Bounce 211.640, Orders 32.313, Items 40.025, Revenue 1.938.509,75, COGS 722.370,25, Refund 1.731 / 85.338,69, Conversion 6,83%). 10 câu MDX so với `4_SSAS/mdx/expected/`: **10/10 PASS**.
-- **Còn dở:** hình Cube Browser (`C4_Qxx_a_browser.png`) chưa chụp.
+- **Còn dở:** hình Cube Browser (`C4_Qxx_a_browser.png`) chưa chụp. Bản nháp `1_Report/drafts/Ch2_SSIS.md`, `Ch3_Cube.md`, `Ch4_Browser_MDX.md` đã viết; các hình còn thiếu được đánh dấu **[CẦN CHỤP]** trong bản nháp (C2_01, C2_03, C2_06, C2_07, C2_08, C3_01, 10 hình Browser).
 - **Cần người kia làm (S2):** pull → trong SSMS cấp quyền đọc DW cho tài khoản SSAS (`NT Service\MSSQLServerOLAPService`, `db_datareader` trên `FuzzyFactoryDW`) → mở `4_SSAS/FuzzyFactory_SSAS/FuzzyFactory_SSAS.slnx` → Start (Deploy + Process) → làm Excel/Power BI. Tên measure/hierarchy dùng đúng như trong cube (ví dụ `[Channel].[Channel Hierarchy]`, `[Order Mix].[Primary Product]`).
 
 ### 2026-12-19 · A · B4–B6: package SSIS, mốc S1
