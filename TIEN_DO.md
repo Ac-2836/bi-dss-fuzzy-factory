@@ -17,10 +17,10 @@
 | B1c | Đáp án chuẩn 10 câu bằng pandas (`4_SSAS/mdx/expected/`) | B | B1b | ✅ |
 | B2 | Tạo DB và bảng (DDL) | A | B1b | ✅ (còn chụp 2 hình) |
 | B3 | Python chuẩn bị dữ liệu: `3_SSIS/prep/prepare_dw.py` → 1 file phẳng `FuzzyFactory_Clean.csv` | A | B2 | ✅ |
-| B4–B6 | SSIS: Multicast + Sort tách file phẳng ra từng Dim (cha → con), rồi nạp Fact | A | B3 | ⬜ |
+| B4–B6 | SSIS: Multicast + Sort tách file phẳng ra từng Dim (cha → con), rồi nạp Fact | A | B3 | ✅ |
 | B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | 🟨 (xong trên CSV, chờ S1 để chạy với DW) |
 | B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ⬜ |
-| **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ⬜ |
+| **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ✅ (A xong, B chạy lại) |
 | B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ⬜ |
 | **S2** | **Mốc đồng bộ 2: cube khớp đáp án chuẩn.** A bàn giao project SSAS. B Deploy trên máy mình | A → B | B8 | ⬜ |
 | B9a | 10 câu: Cube Browser + MDX | A | S2 | ⬜ |
@@ -58,6 +58,11 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-19 · A · B4–B6: package SSIS, mốc S1
+- **Đã làm:** project `3_SSIS/FuzzyFactory_SSIS/` (mở bằng `FuzzyFactory_SSIS.slnx`), package `Load_FuzzyFactoryDW.dtsx`: 4 Data Flow `LOAD DIM LEVEL 1 → 2 → 3 → LOAD FACT`, mỗi luồng Flat File Source → Multicast → Sort (bỏ trùng theo khóa) → OLE DB Destination (fast load, CHECK_CONSTRAINTS). Không Lookup, không Execute SQL Task.
+- **Kiểm tra:** chạy trong VS (Start) thành công, `03_checks.sql` **22/22 PASS**, 0 FK untrusted.
+- **Cần người kia làm (S1):** pull → SSMS: `CREATE DATABASE FuzzyFactoryDW` + chạy `02_create_all.sql` → `python 3_SSIS/prep/prepare_dw.py` → mở `.slnx`, sửa đường dẫn của connection `FF_Clean` theo máy mình → Start → chạy `03_checks.sql`.
 
 ### 2026-12-15 · A · B3 (sửa): 1 file phẳng cho Multicast + Sort
 - **Lý do:** giảng viên chỉ cho dùng các khối trong bài lab (Multicast, Sort). Bản trước (10 file, SSIS chỉ Source → Destination) không dùng 2 khối này.
