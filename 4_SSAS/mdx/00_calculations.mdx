@@ -1,0 +1,75 @@
+/* MDX Script cua cube FuzzyFactory: 18 calculated measure (quyet dinh D6: ty le = tong/tong). */
+CALCULATE;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Conversion Rate] AS
+    IIF([Measures].[Session Count] = 0, NULL, [Measures].[Is Order] / [Measures].[Session Count]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Bounce Rate] AS
+    IIF([Measures].[Session Count] = 0, NULL, [Measures].[Is Bounce] / [Measures].[Session Count]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Pages per Session] AS
+    IIF([Measures].[Session Count] = 0, NULL, [Measures].[Pageview Count] / [Measures].[Session Count]),
+    FORMAT_STRING = "#,##0.00", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Revenue per Session] AS
+    IIF([Measures].[Session Count] = 0, NULL, [Measures].[Revenue] / [Measures].[Session Count]),
+    FORMAT_STRING = "Currency", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[AOV] AS
+    IIF([Measures].[Is Order] = 0, NULL, [Measures].[Revenue] / [Measures].[Is Order]),
+    FORMAT_STRING = "Currency", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Gross Profit] AS
+    [Measures].[Revenue] - [Measures].[COGS],
+    FORMAT_STRING = "Currency", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Gross Margin %] AS
+    IIF([Measures].[Revenue] = 0, NULL, ([Measures].[Revenue] - [Measures].[COGS]) / [Measures].[Revenue]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Items per Order] AS
+    IIF([Measures].[Is Order] = 0, NULL, [Measures].[Items Purchased] / [Measures].[Is Order]),
+    FORMAT_STRING = "#,##0.00", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Cross-sell Rate] AS
+    IIF([Measures].[Is Order] = 0, NULL, ([Measures].[Items Purchased] - [Measures].[Is Order]) / [Measures].[Is Order]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Refund Rate] AS
+    IIF([Measures].[Items Purchased] = 0, NULL, [Measures].[Refund Items] / [Measures].[Items Purchased]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Primary Refund Rate] AS
+    IIF([Measures].[Is Order] = 0, NULL, [Measures].[Primary Refund Items] / [Measures].[Is Order]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Session Share] AS
+    IIF(([Measures].[Session Count], [Channel].[Channel Hierarchy].[All]) = 0, NULL,
+        [Measures].[Session Count] / ([Measures].[Session Count], [Channel].[Channel Hierarchy].[All])),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Step: Products Rate] AS
+    IIF([Measures].[Session Count] = 0, NULL, [Measures].[Reached Products] / [Measures].[Session Count]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Step: Product Page Rate] AS
+    IIF([Measures].[Reached Products] = 0, NULL, [Measures].[Reached Product Page] / [Measures].[Reached Products]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Step: Cart Rate] AS
+    IIF([Measures].[Reached Product Page] = 0, NULL, [Measures].[Reached Cart] / [Measures].[Reached Product Page]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Step: Shipping Rate] AS
+    IIF([Measures].[Reached Cart] = 0, NULL, [Measures].[Reached Shipping] / [Measures].[Reached Cart]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Step: Billing Rate] AS
+    IIF([Measures].[Reached Shipping] = 0, NULL, [Measures].[Reached Billing] / [Measures].[Reached Shipping]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Step: Order Rate] AS
+    IIF([Measures].[Reached Billing] = 0, NULL, [Measures].[Is Order] / [Measures].[Reached Billing]),
+    FORMAT_STRING = "Percent", VISIBLE = 1;

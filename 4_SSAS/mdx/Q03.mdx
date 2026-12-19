@@ -1,0 +1,9 @@
+/* Q3. Voi kenh lon nhat (gsearch nonbrand), conversion cua desktop va mobile chenh lech the nao qua cac quy?
+   Ky thuat: WHERE slicer theo campaign, CROSSJOIN measure x thiet bi tren cot.
+   Doi chieu: expected/Q03_gsearch_nonbrand_device_quarter.csv */
+SELECT
+    CROSSJOIN( { [Measures].[Session Count], [Measures].[Is Order], [Measures].[Conversion Rate] },
+               [Device].[Device Type].[Device Type].Members ) ON COLUMNS,
+    [Date].[Calendar].[Quarter].Members ON ROWS
+FROM [FuzzyFactory]
+WHERE ( [Channel].[Channel Hierarchy].[Paid Search].[gsearch].[nonbrand] )

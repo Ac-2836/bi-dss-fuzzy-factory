@@ -1,0 +1,9 @@
+/* Q7. Ty le hoan tien cua tung san pham bien dong the nao theo quy? Quy nao bat thuong (> 8%)?
+   Ky thuat: FILTER tren CROSSJOIN san pham x quy.
+   Doi chieu: expected/Q07_quarters_over_8pct.csv (toan bo chuoi: Q07_primary_refund_quarter.csv) */
+SELECT
+    { [Measures].[Is Order], [Measures].[Primary Refund Items], [Measures].[Primary Refund Rate] } ON COLUMNS,
+    FILTER( CROSSJOIN( [Order Mix].[Primary Product].[Primary Product].Members,
+                       [Date].[Calendar].[Quarter].Members ),
+            [Measures].[Primary Refund Rate] > 0.08 ) ON ROWS
+FROM [FuzzyFactory]

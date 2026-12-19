@@ -1,0 +1,12 @@
+/* Q2. Kenh nao hieu qua nhat khi drill Channel Group -> Source -> Campaign?
+   Ky thuat: DESCENDANTS xuong cap Campaign, ORDER giam dan theo Conversion Rate (BDESC: bo qua cap cha).
+   Doi chieu: expected/Q02_campaign.csv */
+WITH MEMBER [Measures].[Source] AS [Channel].[Channel Hierarchy].CurrentMember.Parent.Name
+     MEMBER [Measures].[Channel Group] AS [Channel].[Channel Hierarchy].CurrentMember.Parent.Parent.Name
+SELECT
+    { [Measures].[Session Count], [Measures].[Is Order], [Measures].[Conversion Rate],
+      [Measures].[Revenue per Session], [Measures].[Bounce Rate], [Measures].[Revenue],
+      [Measures].[Source], [Measures].[Channel Group] } ON COLUMNS,
+    ORDER( DESCENDANTS([Channel].[Channel Hierarchy].[All], [Channel].[Channel Hierarchy].[Campaign]),
+           [Measures].[Conversion Rate], BDESC ) ON ROWS
+FROM [FuzzyFactory]

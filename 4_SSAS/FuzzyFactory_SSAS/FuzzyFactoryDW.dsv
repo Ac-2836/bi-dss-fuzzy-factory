@@ -1,0 +1,293 @@
+﻿<DataSourceView xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>FuzzyFactoryDW</ID>
+  <Name>FuzzyFactoryDW</Name>
+  <DataSourceID>FuzzyFactoryDW</DataSourceID>
+  <Schema>
+    <xs:schema id="FuzzyFactoryDW" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop">
+      <xs:element name="FuzzyFactoryDW" msdata:IsDataSet="true" msdata:UseCurrentLocale="true">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="dbo_Fact_Session" msprop:DbTableName="Fact_Session" msprop:FriendlyName="Fact_Session" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="SessionID" msprop:DbColumnName="SessionID" type="xs:int" />
+                  <xs:element name="UserID" msprop:DbColumnName="UserID" type="xs:int" />
+                  <xs:element name="DateKey" msprop:DbColumnName="DateKey" type="xs:int" />
+                  <xs:element name="CampaignKey" msprop:DbColumnName="CampaignKey" type="xs:int" />
+                  <xs:element name="DeviceKey" msprop:DbColumnName="DeviceKey" type="xs:int" />
+                  <xs:element name="VisitorTypeKey" msprop:DbColumnName="VisitorTypeKey" type="xs:int" />
+                  <xs:element name="LandingPageKey" msprop:DbColumnName="LandingPageKey" type="xs:int" />
+                  <xs:element name="OrderMixKey" msprop:DbColumnName="OrderMixKey" type="xs:int" />
+                  <xs:element name="SessionCount" msprop:DbColumnName="SessionCount" type="xs:int" />
+                  <xs:element name="PageviewCount" msprop:DbColumnName="PageviewCount" type="xs:int" />
+                  <xs:element name="IsBounce" msprop:DbColumnName="IsBounce" type="xs:int" />
+                  <xs:element name="ReachedProducts" msprop:DbColumnName="ReachedProducts" type="xs:int" />
+                  <xs:element name="ReachedProductPage" msprop:DbColumnName="ReachedProductPage" type="xs:int" />
+                  <xs:element name="ReachedCart" msprop:DbColumnName="ReachedCart" type="xs:int" />
+                  <xs:element name="ReachedShipping" msprop:DbColumnName="ReachedShipping" type="xs:int" />
+                  <xs:element name="ReachedBilling" msprop:DbColumnName="ReachedBilling" type="xs:int" />
+                  <xs:element name="IsOrder" msprop:DbColumnName="IsOrder" type="xs:int" />
+                  <xs:element name="ItemsPurchased" msprop:DbColumnName="ItemsPurchased" type="xs:int" />
+                  <xs:element name="Revenue" msprop:DbColumnName="Revenue" type="xs:decimal" />
+                  <xs:element name="COGS" msprop:DbColumnName="COGS" type="xs:decimal" />
+                  <xs:element name="PrimaryRevenue" msprop:DbColumnName="PrimaryRevenue" type="xs:decimal" />
+                  <xs:element name="CrossSellRevenue" msprop:DbColumnName="CrossSellRevenue" type="xs:decimal" />
+                  <xs:element name="RefundItems" msprop:DbColumnName="RefundItems" type="xs:int" />
+                  <xs:element name="PrimaryRefundItems" msprop:DbColumnName="PrimaryRefundItems" type="xs:int" />
+                  <xs:element name="CrossSellRefundItems" msprop:DbColumnName="CrossSellRefundItems" type="xs:int" />
+                  <xs:element name="RefundAmount" msprop:DbColumnName="RefundAmount" type="xs:decimal" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_Date" msprop:DbTableName="Dim_Date" msprop:FriendlyName="Dim_Date" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="DateKey" msprop:DbColumnName="DateKey" type="xs:int" />
+                  <xs:element name="FullDate" msprop:DbColumnName="FullDate" type="xs:dateTime" />
+                  <xs:element name="DayOfMonth" msprop:DbColumnName="DayOfMonth" type="xs:int" />
+                  <xs:element name="Month" msprop:DbColumnName="Month" type="xs:int" />
+                  <xs:element name="MonthName" msprop:DbColumnName="MonthName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="MonthLabel" msprop:DbColumnName="MonthLabel">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="7" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Quarter" msprop:DbColumnName="Quarter" type="xs:int" />
+                  <xs:element name="QuarterLabel" msprop:DbColumnName="QuarterLabel">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="7" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Year" msprop:DbColumnName="Year" type="xs:int" />
+                  <xs:element name="DayOfWeek" msprop:DbColumnName="DayOfWeek" type="xs:int" />
+                  <xs:element name="DayName" msprop:DbColumnName="DayName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="IsWeekend" msprop:DbColumnName="IsWeekend" type="xs:boolean" />
+                  <xs:element name="WeekStart" msprop:DbColumnName="WeekStart" type="xs:dateTime" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_Campaign" msprop:DbTableName="Dim_Campaign" msprop:FriendlyName="Dim_Campaign" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="CampaignKey" msprop:DbColumnName="CampaignKey" type="xs:int" />
+                  <xs:element name="CampaignName" msprop:DbColumnName="CampaignName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="50" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="AdContent" msprop:DbColumnName="AdContent">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="50" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="ChannelCode" msprop:DbColumnName="ChannelCode">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="120" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="SourceKey" msprop:DbColumnName="SourceKey" type="xs:int" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_Source" msprop:DbTableName="Dim_Source" msprop:FriendlyName="Dim_Source" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="SourceKey" msprop:DbColumnName="SourceKey" type="xs:int" />
+                  <xs:element name="SourceName" msprop:DbColumnName="SourceName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="30" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="ChannelGroupKey" msprop:DbColumnName="ChannelGroupKey" type="xs:int" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_ChannelGroup" msprop:DbTableName="Dim_ChannelGroup" msprop:FriendlyName="Dim_ChannelGroup" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="ChannelGroupKey" msprop:DbColumnName="ChannelGroupKey" type="xs:int" />
+                  <xs:element name="ChannelGroupName" msprop:DbColumnName="ChannelGroupName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="30" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="IsPaid" msprop:DbColumnName="IsPaid" type="xs:boolean" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_Device" msprop:DbTableName="Dim_Device" msprop:FriendlyName="Dim_Device" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="DeviceKey" msprop:DbColumnName="DeviceKey" type="xs:int" />
+                  <xs:element name="DeviceType" msprop:DbColumnName="DeviceType">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="20" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_VisitorType" msprop:DbTableName="Dim_VisitorType" msprop:FriendlyName="Dim_VisitorType" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="VisitorTypeKey" msprop:DbColumnName="VisitorTypeKey" type="xs:int" />
+                  <xs:element name="VisitorType" msprop:DbColumnName="VisitorType">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_LandingPage" msprop:DbTableName="Dim_LandingPage" msprop:FriendlyName="Dim_LandingPage" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="LandingPageKey" msprop:DbColumnName="LandingPageKey" type="xs:int" />
+                  <xs:element name="LandingUrl" msprop:DbColumnName="LandingUrl">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="PageType" msprop:DbColumnName="PageType">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="20" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_OrderMix" msprop:DbTableName="Dim_OrderMix" msprop:FriendlyName="Dim_OrderMix" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="OrderMixKey" msprop:DbColumnName="OrderMixKey" type="xs:int" />
+                  <xs:element name="PrimaryProductKey" msprop:DbColumnName="PrimaryProductKey" type="xs:int" />
+                  <xs:element name="CrossSellProductKey" msprop:DbColumnName="CrossSellProductKey" type="xs:int" />
+                  <xs:element name="CrossSellProductName" msprop:DbColumnName="CrossSellProductName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="ItemCount" msprop:DbColumnName="ItemCount" type="xs:int" />
+                  <xs:element name="MixName" msprop:DbColumnName="MixName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="150" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_Dim_Product" msprop:DbTableName="Dim_Product" msprop:FriendlyName="Dim_Product" msprop:TableType="Table" msprop:DbSchemaName="dbo">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="ProductKey" msprop:DbColumnName="ProductKey" type="xs:int" />
+                  <xs:element name="ProductName" msprop:DbColumnName="ProductName">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="LaunchDate" msprop:DbColumnName="LaunchDate" type="xs:dateTime" minOccurs="0" />
+                  <xs:element name="PriceUSD" msprop:DbColumnName="PriceUSD" type="xs:decimal" />
+                  <xs:element name="CogsUSD" msprop:DbColumnName="CogsUSD" type="xs:decimal" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+          </xs:choice>
+        </xs:complexType>
+        <xs:unique name="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Fact_Session" />
+          <xs:field xpath="SessionID" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_Date_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_Date" />
+          <xs:field xpath="DateKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_Campaign_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_Campaign" />
+          <xs:field xpath="CampaignKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_Source_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_Source" />
+          <xs:field xpath="SourceKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_ChannelGroup_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_ChannelGroup" />
+          <xs:field xpath="ChannelGroupKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_Device_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_Device" />
+          <xs:field xpath="DeviceKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_VisitorType_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_VisitorType" />
+          <xs:field xpath="VisitorTypeKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_LandingPage_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_LandingPage" />
+          <xs:field xpath="LandingPageKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_OrderMix_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_OrderMix" />
+          <xs:field xpath="OrderMixKey" />
+        </xs:unique>
+        <xs:unique name="dbo_Dim_Product_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_Dim_Product" />
+          <xs:field xpath="ProductKey" />
+        </xs:unique>
+      </xs:element>
+      <xs:annotation>
+        <xs:appinfo>
+          <msdata:Relationship name="Fact_Session_Dim_Date" msdata:parent="dbo_Dim_Date" msdata:child="dbo_Fact_Session" msdata:parentkey="DateKey" msdata:childkey="DateKey" />
+          <msdata:Relationship name="Fact_Session_Dim_Campaign" msdata:parent="dbo_Dim_Campaign" msdata:child="dbo_Fact_Session" msdata:parentkey="CampaignKey" msdata:childkey="CampaignKey" />
+          <msdata:Relationship name="Fact_Session_Dim_Device" msdata:parent="dbo_Dim_Device" msdata:child="dbo_Fact_Session" msdata:parentkey="DeviceKey" msdata:childkey="DeviceKey" />
+          <msdata:Relationship name="Fact_Session_Dim_VisitorType" msdata:parent="dbo_Dim_VisitorType" msdata:child="dbo_Fact_Session" msdata:parentkey="VisitorTypeKey" msdata:childkey="VisitorTypeKey" />
+          <msdata:Relationship name="Fact_Session_Dim_LandingPage" msdata:parent="dbo_Dim_LandingPage" msdata:child="dbo_Fact_Session" msdata:parentkey="LandingPageKey" msdata:childkey="LandingPageKey" />
+          <msdata:Relationship name="Fact_Session_Dim_OrderMix" msdata:parent="dbo_Dim_OrderMix" msdata:child="dbo_Fact_Session" msdata:parentkey="OrderMixKey" msdata:childkey="OrderMixKey" />
+          <msdata:Relationship name="Dim_Campaign_Dim_Source" msdata:parent="dbo_Dim_Source" msdata:child="dbo_Dim_Campaign" msdata:parentkey="SourceKey" msdata:childkey="SourceKey" />
+          <msdata:Relationship name="Dim_Source_Dim_ChannelGroup" msdata:parent="dbo_Dim_ChannelGroup" msdata:child="dbo_Dim_Source" msdata:parentkey="ChannelGroupKey" msdata:childkey="ChannelGroupKey" />
+          <msdata:Relationship name="Dim_OrderMix_Dim_Product" msdata:parent="dbo_Dim_Product" msdata:child="dbo_Dim_OrderMix" msdata:parentkey="ProductKey" msdata:childkey="PrimaryProductKey" />
+        </xs:appinfo>
+      </xs:annotation>
+    </xs:schema>
+    <FuzzyFactoryDW xmlns="" />
+  </Schema>
+</DataSourceView>

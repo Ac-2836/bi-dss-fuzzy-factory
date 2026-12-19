@@ -1,0 +1,14 @@
+/* Q1. Luu luong, don hang, ty le chuyen doi va doanh thu tang truong the nao theo Nam -> Quy?
+   Ky thuat: hierarchy Calendar, PARALLELPERIOD (cung quy nam truoc).
+   Doi chieu: expected/Q01_quarter.csv */
+WITH MEMBER [Measures].[Revenue YoY] AS
+    IIF( (PARALLELPERIOD([Date].[Calendar].[Year], 1, [Date].[Calendar].CurrentMember), [Measures].[Revenue]) = 0,
+         NULL,
+         [Measures].[Revenue]
+           / (PARALLELPERIOD([Date].[Calendar].[Year], 1, [Date].[Calendar].CurrentMember), [Measures].[Revenue]) - 1 ),
+    FORMAT_STRING = "Percent"
+SELECT
+    { [Measures].[Session Count], [Measures].[Is Order], [Measures].[Conversion Rate],
+      [Measures].[Revenue], [Measures].[Revenue YoY] } ON COLUMNS,
+    [Date].[Calendar].[Quarter].Members ON ROWS
+FROM [FuzzyFactory]

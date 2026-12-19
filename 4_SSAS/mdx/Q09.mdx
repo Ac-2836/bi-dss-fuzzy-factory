@@ -1,0 +1,12 @@
+/* Q9. Doanh nghiep co dang giam phu thuoc vao quang cao tra phi? Co cau kenh thay doi the nao theo quy?
+   Ky thuat: ty trong so voi tong ([Channel].[All]), them calculated member "Free" tren chieu Channel.
+   Doi chieu: expected/Q09_channel_share_quarter.csv */
+WITH MEMBER [Channel].[Channel Hierarchy].[All].[Free (Organic + Direct)] AS
+    [Channel].[Channel Hierarchy].[Organic Search] + [Channel].[Channel Hierarchy].[Direct Type-in]
+SELECT
+    { [Channel].[Channel Hierarchy].[Direct Type-in], [Channel].[Channel Hierarchy].[Organic Search],
+      [Channel].[Channel Hierarchy].[Paid Search], [Channel].[Channel Hierarchy].[Paid Social],
+      [Channel].[Channel Hierarchy].[All].[Free (Organic + Direct)] } ON COLUMNS,
+    [Date].[Calendar].[Quarter].Members ON ROWS
+FROM [FuzzyFactory]
+WHERE ( [Measures].[Session Share] )

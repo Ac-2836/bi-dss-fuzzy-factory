@@ -1,0 +1,10 @@
+/* Q5. Pheu mua hang roi rung nhieu nhat o buoc nao, desktop va mobile khac nhau ra sao?
+   Ky thuat: calculated member ty le tung buoc (Step: ...) dinh nghia trong MDX Script cua cube.
+   Doi chieu: expected/Q05_funnel_device.csv */
+SELECT
+    { [Measures].[Session Count], [Measures].[Reached Products], [Measures].[Reached Product Page],
+      [Measures].[Reached Cart], [Measures].[Reached Shipping], [Measures].[Reached Billing], [Measures].[Is Order],
+      [Measures].[Step: Products Rate], [Measures].[Step: Product Page Rate], [Measures].[Step: Cart Rate],
+      [Measures].[Step: Shipping Rate], [Measures].[Step: Billing Rate], [Measures].[Step: Order Rate] } ON COLUMNS,
+    [Device].[Device Type].[Device Type].Members ON ROWS
+FROM [FuzzyFactory]

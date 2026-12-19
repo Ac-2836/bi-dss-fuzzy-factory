@@ -21,9 +21,9 @@
 | B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | 🟨 (xong trên CSV, chờ S1 để chạy với DW) |
 | B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ⬜ |
 | **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ✅ (A xong, B chạy lại) |
-| B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ⬜ |
-| **S2** | **Mốc đồng bộ 2: cube khớp đáp án chuẩn.** A bàn giao project SSAS. B Deploy trên máy mình | A → B | B8 | ⬜ |
-| B9a | 10 câu: Cube Browser + MDX | A | S2 | ⬜ |
+| B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ✅ |
+| **S2** | **Mốc đồng bộ 2: cube khớp đáp án chuẩn.** A bàn giao project SSAS. B Deploy trên máy mình | A → B | B8 | ✅ (A xong, B deploy) |
+| B9a | 10 câu: Cube Browser + MDX | A | S2 | 🟨 MDX ✅, Browser ⬜ |
 | B9b | 10 câu: Pivot Excel | B | S2 | ⬜ |
 | B10 | Power BI (4 trang) | B | S2 | ⬜ |
 | B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | ⬜ |
@@ -58,6 +58,12 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-19 · A · B7–B9a: cube SSAS + 10 câu MDX, mốc S2
+- **Đã làm:** project `4_SSAS/FuzzyFactory_SSAS/` (mở `FuzzyFactory_SSAS.slnx`): 6 dimension (Date, Channel, Device, Visitor Type, Landing Page, Order Mix), 2 measure group (18 measure Sum + Unique Users Distinct Count), 18 calculated measure trong `4_SSAS/mdx/00_calculations.mdx` (đúng `00_design.md` mục 6). Deploy bằng VS: 0 lỗi, 0 cảnh báo. 10 file `4_SSAS/mdx/Q01.mdx` … `Q10.mdx`, chạy và chụp trong SSMS (`C4_Qxx_c_mdx.png`). Hình Ch.3: `C3_02`–`C3_06`.
+- **Kiểm tra:** tổng trên cube khớp mục 4 AGENTS.md (Sessions 472.871, Pageviews 1.188.124, Bounce 211.640, Orders 32.313, Items 40.025, Revenue 1.938.509,75, COGS 722.370,25, Refund 1.731 / 85.338,69, Conversion 6,83%). 10 câu MDX so với `4_SSAS/mdx/expected/`: **10/10 PASS**.
+- **Còn dở:** hình Cube Browser (`C4_Qxx_a_browser.png`) chưa chụp.
+- **Cần người kia làm (S2):** pull → trong SSMS cấp quyền đọc DW cho tài khoản SSAS (`NT Service\MSSQLServerOLAPService`, `db_datareader` trên `FuzzyFactoryDW`) → mở `4_SSAS/FuzzyFactory_SSAS/FuzzyFactory_SSAS.slnx` → Start (Deploy + Process) → làm Excel/Power BI. Tên measure/hierarchy dùng đúng như trong cube (ví dụ `[Channel].[Channel Hierarchy]`, `[Order Mix].[Primary Product]`).
 
 ### 2026-12-19 · A · B4–B6: package SSIS, mốc S1
 - **Đã làm:** project `3_SSIS/FuzzyFactory_SSIS/` (mở bằng `FuzzyFactory_SSIS.slnx`), package `Load_FuzzyFactoryDW.dtsx`: 4 Data Flow `LOAD DIM LEVEL 1 → 2 → 3 → LOAD FACT`, mỗi luồng Flat File Source → Multicast → Sort (bỏ trùng theo khóa) → OLE DB Destination (fast load, CHECK_CONSTRAINTS). Không Lookup, không Execute SQL Task.
