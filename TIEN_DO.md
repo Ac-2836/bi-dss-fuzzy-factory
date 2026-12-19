@@ -23,10 +23,10 @@
 | **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ✅ (A xong, B chạy lại) |
 | B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ✅ |
 | **S2** | **Mốc đồng bộ 2: cube khớp đáp án chuẩn.** A bàn giao project SSAS. B Deploy trên máy mình | A → B | B8 | ✅ (A xong, B deploy) |
-| B9a | 10 câu: Cube Browser + MDX | A | S2 | 🟨 MDX ✅, Browser ⬜ |
+| B9a | 10 câu: Cube Browser + MDX | A | S2 | ✅ MDX (Browser bỏ, A quyết định 19/12) |
 | B9b | 10 câu: Pivot Excel | B | S2 | ⬜ |
 | B10 | Power BI (4 trang) | B | S2 | ⬜ |
-| B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | 🟨 nháp xong, đủ hình Ch.2–3; còn 10 hình Browser |
+| B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | ✅ nháp + đủ hình |
 | B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | ⬜ |
 | B12d | Duyệt chéo: A đọc phần của B và ngược lại | A + B | B12c | ⬜ |
 | B13 | Video: A quay SSIS/SSAS/MDX, B quay Excel/Power BI/notebook. Đóng gói và nộp Drive | A + B | B12d | ⬜ |
@@ -58,6 +58,11 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-19 · A · B9a/B12b: bỏ hình Cube Browser
+- **Đã làm:** A quyết định không chụp 10 hình Cube Browser (`C4_Qxx_a_browser.png`), vì Browser của VS phải kéo thả bằng tay. Đã gỡ mục a) Browser và các chỗ chờ hình khỏi `1_Report/drafts/Ch4_Browser_MDX.md`. Phần SSAS của mỗi câu là MDX chạy trên cube (hình `C4_Qxx_c_mdx.png`).
+- **Kiểm tra:** nháp Ch.2, Ch.3, Ch.4 không còn chỗ **[CẦN CHỤP]**.
+- **Cần người kia làm:** khi ráp Ch.4, mỗi câu gồm b) Power BI, c) MDX, d) Excel; không có mục a). Không cần chờ hình Browser.
 
 ### 2026-12-19 · A · B12b: bổ sung hình Ch.2, Ch.3
 - **Đã làm:** chụp trong VS/SSMS: `C2_03` (Flat File Connection, trang General + Advanced), `C2_06` (Sort editor), `C2_07` (Data Flow LEVEL 2, LEVEL 3, LOAD FACT), `C2_08` (kết quả `03_checks.sql`). Vẽ bằng Python: `C2_01_etl_flow.png` (luồng CSV → file phẳng → DW) và `C3_01_snowflake.png` (lược đồ snowflake). Bỏ hình "Database Diagram" riêng của Ch.2 vì trùng Hình 3.1, đánh lại số Hình 2.1–2.7. Ch.2 và Ch.3 không còn chỗ **[CẦN CHỤP]**.

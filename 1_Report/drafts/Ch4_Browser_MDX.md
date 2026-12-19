@@ -1,14 +1,8 @@
-# CHƯƠNG 4 (phần của A). PHÂN TÍCH 10 CÂU HỎI: CUBE BROWSER VÀ MDX
+# CHƯƠNG 4 (phần của A). PHÂN TÍCH 10 CÂU HỎI BẰNG MDX
 
-> Bản nháp của A (Khải Hưng) cho mục **a) Browser** và **c) MDX** của từng câu. B ghép thêm Power BI, Excel và phần nhận xét quyết định. Mỗi câu MDX nằm trong `4_SSAS/mdx/Qxx.mdx`, chạy trong SSMS trên cube `FuzzyFactory`. Kết quả cả 10 câu đã được so với đáp án chuẩn `4_SSAS/mdx/expected/`: **10/10 khớp**.
-
-> Hình Browser (`C4_Qxx_a_browser.png`) **chưa chụp**: Browser của Visual Studio cần kéo thả field. Cách bố trí cho từng câu ghi ở dòng *Browser* bên dưới.
+> Bản nháp của A (Khải Hưng) cho mục **c) MDX** của từng câu. B ghép thêm Power BI, Excel và phần nhận xét quyết định. Mỗi câu MDX nằm trong `4_SSAS/mdx/Qxx.mdx`, chạy trong SSMS trên cube `FuzzyFactory`. Kết quả cả 10 câu đã được so với đáp án chuẩn `4_SSAS/mdx/expected/`: **10/10 khớp**.
 
 ## Câu 1. Lưu lượng, đơn hàng, tỷ lệ chuyển đổi và doanh thu tăng trưởng thế nào theo thời gian?
-
-**a) Browser** — Rows: Date › Calendar (Year → Quarter). Data: Session Count, Is Order, Conversion Rate, Revenue.
-
-*Hình 4.1a. Cube Browser cho câu 1.* **[CẦN CHỤP: C4_Q01_a_browser.png]**
 
 **c) MDX**
 
@@ -39,10 +33,6 @@ FROM [FuzzyFactory]
 
 ## Câu 2. Kênh nào hiệu quả nhất khi drill Channel Group → Source → Campaign?
 
-**a) Browser** — Rows: Channel › Channel Hierarchy (drill tới Campaign). Data: Session Count, Is Order, Conversion Rate, Revenue per Session, Bounce Rate, Revenue.
-
-*Hình 4.2a. Cube Browser cho câu 2.* **[CẦN CHỤP: C4_Q02_a_browser.png]**
-
 **c) MDX**
 
 ```sql
@@ -70,10 +60,6 @@ FROM [FuzzyFactory]
 
 ## Câu 3. Với kênh lớn nhất (gsearch nonbrand), tỷ lệ chuyển đổi của desktop và mobile chênh lệch thế nào qua các quý?
 
-**a) Browser** — Filter: Channel = Paid Search › gsearch › nonbrand. Rows: Quarter. Columns: Device Type. Data: Session Count, Is Order, Conversion Rate.
-
-*Hình 4.3a. Cube Browser cho câu 3.* **[CẦN CHỤP: C4_Q03_a_browser.png]**
-
 **c) MDX**
 
 ```sql
@@ -97,10 +83,6 @@ WHERE ( [Channel].[Channel Hierarchy].[Paid Search].[gsearch].[nonbrand] )
 *Kết quả chính:* Desktop tăng từ 4,43% (2012-Q1) lên 10,68% (2015-Q1), còn mobile chỉ từ 1,38% lên 3,74%. Khoảng cách nới rộng từ 3,1 lên 6,9 điểm phần trăm, nên nên đặt giá thầu riêng theo thiết bị.
 
 ## Câu 4. Trong cùng kênh, cùng thiết bị và cùng giai đoạn, landing page nào thắng trong các đợt A/B test?
-
-**a) Browser** — Filter: Channel = gsearch nonbrand. Rows: Quarter × Device Type × Landing Url. Data: Session Count, Bounce Rate, Conversion Rate.
-
-*Hình 4.4a. Cube Browser cho câu 4.* **[CẦN CHỤP: C4_Q04_a_browser.png]**
 
 **c) MDX**
 
@@ -131,10 +113,6 @@ WHERE ( [Channel].[Channel Hierarchy].[Paid Search].[gsearch].[nonbrand] )
 
 ## Câu 5. Phễu mua hàng rơi rụng nhiều nhất ở bước nào, desktop và mobile khác nhau ra sao?
 
-**a) Browser** — Rows: Device Type. Data: 7 measure Reached… và 6 measure Step: … Rate.
-
-*Hình 4.5a. Cube Browser cho câu 5.* **[CẦN CHỤP: C4_Q05_a_browser.png]**
-
 **c) MDX**
 
 ```sql
@@ -159,10 +137,6 @@ FROM [FuzzyFactory]
 *Kết quả chính:* Bước rơi nhiều nhất ở cả hai thiết bị là từ trang sản phẩm sang giỏ hàng (desktop 46,05%, mobile 42,12%). Mobile thua desktop ở mọi bước, chênh nhiều nhất ở bước vào trang sản phẩm (68,21% so với 84,86%).
 
 ## Câu 6. Sản phẩm chính nào dẫn doanh thu, lợi nhuận gộp và biên lợi nhuận?
-
-**a) Browser** — Rows: Order Mix › Primary Product. Data: Is Order, Revenue, Gross Profit, Gross Margin %.
-
-*Hình 4.6a. Cube Browser cho câu 6.* **[CẦN CHỤP: C4_Q06_a_browser.png]**
 
 **c) MDX**
 
@@ -190,10 +164,6 @@ FROM [FuzzyFactory]
 
 ## Câu 7. Tỷ lệ hoàn tiền của từng sản phẩm biến động thế nào theo quý? Quý nào bất thường?
 
-**a) Browser** — Rows: Primary Product × Quarter. Data: Is Order, Primary Refund Items, Primary Refund Rate. Filter: Primary Refund Rate > 8%.
-
-*Hình 4.7a. Cube Browser cho câu 7.* **[CẦN CHỤP: C4_Q07_a_browser.png]**
-
 **c) MDX**
 
 ```sql
@@ -218,10 +188,6 @@ FROM [FuzzyFactory]
 
 ## Câu 8. Khách quay lại đến từ kênh nào, và họ chuyển đổi tốt hơn khách mới bao nhiêu?
 
-**a) Browser** — Rows: Visitor Type × Channel Group. Data: Session Count, Session Share, Is Order, Conversion Rate.
-
-*Hình 4.8a. Cube Browser cho câu 8.* **[CẦN CHỤP: C4_Q08_a_browser.png]**
-
 **c) MDX**
 
 ```sql
@@ -244,10 +210,6 @@ FROM [FuzzyFactory]
 *Kết quả chính:* Khách mới đến chủ yếu từ quảng cáo (Paid Search 89,43%). Khách quay lại thì 66,6% đến từ kênh miễn phí (Organic 34,51%, Direct 32,10%). Conversion của khách quay lại cao hơn ở mọi kênh, ví dụ Paid Search 8,16% so với 6,72%.
 
 ## Câu 9. Doanh nghiệp có đang giảm phụ thuộc vào quảng cáo trả phí không?
-
-**a) Browser** — Rows: Quarter. Columns: Channel Group. Data: Session Share.
-
-*Hình 4.9a. Cube Browser cho câu 9.* **[CẦN CHỤP: C4_Q09_a_browser.png]**
 
 **c) MDX**
 
@@ -275,10 +237,6 @@ WHERE ( [Measures].[Session Share] )
 *Kết quả chính:* Paid Search giảm từ 99,10% (2012-Q1) xuống 76,77% (2015-Q1). Kênh miễn phí tăng từ 0,90% lên 23,23%.
 
 ## Câu 10. Sản phẩm chính nào kéo được món mua kèm nào?
-
-**a) Browser** — Rows: Primary Product. Columns: Cross Sell Product. Data: Is Order.
-
-*Hình 4.10a. Cube Browser cho câu 10.* **[CẦN CHỤP: C4_Q10_a_browser.png]**
 
 **c) MDX**
 
