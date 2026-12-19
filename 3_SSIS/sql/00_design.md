@@ -19,7 +19,7 @@ Theo yêu cầu của giảng viên: **SSIS xử lý càng ít càng tốt** và
 FuzzyFactoryDW: 9 Dim + Fact_Session  (bảng tạo sẵn 1 lần bằng 02_create_all.sql trong SSMS)
 ```
 
-Bảng được tạo **một lần** khi dựng kho. Package chỉ nạp vào bảng rỗng. Muốn nạp lại từ đầu thì chạy tay `01_drop_all.sql` rồi `02_create_all.sql` trong SSMS, không làm trong SSIS.
+Bảng được tạo **một lần** khi dựng kho. Package không drop/create bảng. Khối đầu tiên `CLEAR TABLES` (Execute SQL Task) chỉ `DELETE` dữ liệu cũ, bảng con trước bảng cha, nên package chạy lại được nhiều lần (để demo). `01_drop_all.sql` chỉ dùng khi đổi cấu trúc bảng.
 
 ## 2. Việc script Python làm
 
@@ -61,7 +61,7 @@ Kết quả có đúng **9 giá trị `ChannelCode`** (`ChannelGroupName|SourceN
 Cả 4 Data Flow cùng đọc `FuzzyFactory_Clean.csv` qua 1 Flat File Connection `FF_Clean`. Tách 4 Data Flow vì có FK: bảng cha phải nạp xong trước bảng con.
 
 ```
-Control Flow:  LOAD DIM LEVEL 1 ──► LOAD DIM LEVEL 2 ──► LOAD DIM LEVEL 3 ──► LOAD FACT
+Control Flow:  CLEAR TABLES ──► LOAD DIM LEVEL 1 ──► LOAD DIM LEVEL 2 ──► LOAD DIM LEVEL 3 ──► LOAD FACT
 ```
 
 | Data Flow | Bên trong | Nhánh Sort (khóa sắp xếp, tick *Remove rows with duplicate sort values*) → bảng đích |

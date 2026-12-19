@@ -7,7 +7,7 @@
 Nhóm làm theo yêu cầu của giảng viên về ETL:
 
 1. **SSIS xử lý càng ít càng tốt.** Dữ liệu thực tế rất lớn, nên mỗi bước biến đổi đặt trong package đều tốn tài nguyên khi chạy lại. Mọi bước làm sạch, gom nhóm, phân kênh và gán khóa được làm **trước** bằng Python.
-2. **Không dùng bảng tạm (staging)** và **không drop/create bảng trong package.** Kho được tạo **một lần** bằng script `3_SSIS/sql/02_create_all.sql` chạy trong SSMS. Package chỉ nạp dữ liệu vào bảng rỗng có sẵn.
+2. **Không dùng bảng tạm (staging)** và **không drop/create bảng trong package.** Kho được tạo **một lần** bằng script `3_SSIS/sql/02_create_all.sql` chạy trong SSMS. Package không tạo, không xóa bảng. Khối đầu tiên của package chỉ xóa **dữ liệu** cũ (lệnh `DELETE`) để chạy lại được nhiều lần.
 3. **Không dùng Lookup.** Package chỉ dùng các khối có trong bài lab: **Flat File Source, Multicast, Sort, OLE DB Destination**.
 
 Luồng dữ liệu tổng thể:
@@ -112,17 +112,19 @@ Project: `3_SSIS/FuzzyFactory_SSIS/` (mở `FuzzyFactory_SSIS.slnx`), Target Ser
 
 ### 2.5.2. Control Flow
 
-Control Flow có 4 Data Flow Task nối bằng ràng buộc Success:
+Control Flow gồm 1 Execute SQL Task và 4 Data Flow Task, nối bằng ràng buộc Success:
 
 ```
-LOAD DIM LEVEL 1 → LOAD DIM LEVEL 2 → LOAD DIM LEVEL 3 → LOAD FACT
+CLEAR TABLES → LOAD DIM LEVEL 1 → LOAD DIM LEVEL 2 → LOAD DIM LEVEL 3 → LOAD FACT
 ```
 
-Phải tách thành 4 bước vì kho có khóa ngoại: bảng cha phải có dữ liệu trước bảng con. Level 1 gồm các Dim không phụ thuộc bảng nào, Level 2 gồm Dim_Source (cần Dim_ChannelGroup) và Dim_OrderMix (cần Dim_Product), Level 3 là Dim_Campaign (cần Dim_Source), cuối cùng là Fact_Session (cần mọi Dim). Control Flow **không có Execute SQL Task** nào: package không tạo, không xóa bảng.
+**CLEAR TABLES** là Execute SQL Task chạy các lệnh `DELETE FROM` trên 10 bảng. Bảng con xóa trước bảng cha (Fact_Session, rồi Dim_Campaign, Dim_Source, Dim_OrderMix, cuối cùng là các Dim còn lại) để không vi phạm khóa ngoại. Khối này chỉ xóa dữ liệu, không xóa hay tạo lại bảng, nên cấu trúc kho vẫn là cấu trúc tạo một lần bằng `02_create_all.sql`. Nhờ khối này, package chạy lại bao nhiêu lần cũng ra cùng một kết quả. Không có khối này thì lần chạy thứ hai sẽ lỗi trùng khóa chính.
+
+Phải tách thành 4 Data Flow vì kho có khóa ngoại: bảng cha phải có dữ liệu trước bảng con. Level 1 gồm các Dim không phụ thuộc bảng nào, Level 2 gồm Dim_Source (cần Dim_ChannelGroup) và Dim_OrderMix (cần Dim_Product), Level 3 là Dim_Campaign (cần Dim_Source), cuối cùng là Fact_Session (cần mọi Dim).
 
 ![Control Flow](../images/C2_04_control_flow.png)
 
-*Hình 2.3. Control Flow của package.*
+*Hình 2.3. Control Flow của package sau khi chạy: cả 5 khối đều xanh.*
 
 ### 2.5.3. Data Flow
 
@@ -163,7 +165,7 @@ Thứ tự dựng kho trên một máy mới:
 3. Mở project SSIS trong Visual Studio, sửa đường dẫn `FF_Clean` theo máy, bấm **Start**.
 4. SSMS: chạy `3_SSIS/sql/03_checks.sql`.
 
-Kết quả chạy: package báo *Package execution completed with success*, cả 4 Data Flow đều xanh. Output ghi `Fact_Session wrote 472871 rows`.
+Kết quả chạy: package báo *Package execution completed with success*, khối CLEAR TABLES và cả 4 Data Flow đều xanh. Output ghi `Fact_Session wrote 472871 rows`.
 
 `03_checks.sql` so sánh kho với các số tính độc lập từ CSV gốc. Kết quả **22/22 PASS**, và không có khóa ngoại nào ở trạng thái untrusted:
 
@@ -191,4 +193,4 @@ Kết quả chạy: package báo *Package execution completed with success*, c�
 
 - Đẩy toàn bộ phần biến đổi sang Python giúp package rất gọn: chỉ còn đọc file, tách nhánh, bỏ trùng và ghi bảng. Logic nghiệp vụ (phân kênh, phễu, Order Mix) nằm ở một chỗ, có kiểm tra tự động.
 - Đổi lại, Sort phải đọc toàn bộ 472.871 dòng ở mỗi nhánh để tạo những bảng Dim chỉ vài dòng. Với dữ liệu lớn hơn nhiều, nên tách file Dim riêng thay vì dùng một file phẳng.
-- Package nạp vào bảng rỗng. Muốn nạp lại thì chạy tay `01_drop_all.sql` và `02_create_all.sql` trong SSMS. Nạp tăng dần (incremental) nằm ngoài phạm vi đồ án.
+- Mỗi lần chạy, package xóa dữ liệu cũ rồi nạp lại toàn bộ (full reload). Với 472.871 dòng, một lần chạy mất khoảng 30 giây. Nạp tăng dần (incremental) nằm ngoài phạm vi đồ án.

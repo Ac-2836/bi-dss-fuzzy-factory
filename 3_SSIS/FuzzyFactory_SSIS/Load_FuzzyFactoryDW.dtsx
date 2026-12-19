@@ -1,24 +1,24 @@
 <?xml version="1.0"?>
 <DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
   DTS:refId="Package"
-  DTS:CreationDate="12/19/2026 7:28:32 PM"
+  DTS:CreationDate="12/19/2026 9:28:16 PM"
   DTS:CreationName="Microsoft.Package"
   DTS:CreatorComputerName="DRGACE"
   DTS:CreatorName="DRGACE\Admin"
-  DTS:DTSID="{7E9A16F8-638D-4B44-9872-99D38D848E7B}"
+  DTS:DTSID="{9483768A-7480-4D6E-898F-04C964B721BC}"
   DTS:ExecutableType="Microsoft.Package"
   DTS:LastModifiedProductVersion="16.0.1000.6"
   DTS:LocaleID="1033"
   DTS:ObjectName="Load_FuzzyFactoryDW"
   DTS:ProtectionLevel="0"
-  DTS:VersionGUID="{CD32D813-8263-422C-B494-8F0FE30BB6FD}">
+  DTS:VersionGUID="{137F2479-B7F4-4D4E-A157-0A345A9BE35F}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
     <DTS:ConnectionManager
       DTS:refId="Package.ConnectionManagers[FF_Clean]"
       DTS:CreationName="FLATFILE"
-      DTS:DTSID="{B7C14843-13C5-4E3E-BCD3-85CAEC8815B4}"
+      DTS:DTSID="{ACFCA31F-11A9-4021-A735-38CE75763C1E}"
       DTS:ObjectName="FF_Clean">
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -36,126 +36,126 @@
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="SessionID"
-              DTS:DTSID="{DBF56EC5-FE6D-437E-B625-897D0D65BF1B}"
+              DTS:DTSID="{2D5D099F-9636-4FEE-9D22-C1E546C4BCE4}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="UserID"
-              DTS:DTSID="{7CAB1FBC-9947-4B57-B70F-0181AB18D735}"
+              DTS:DTSID="{035402A9-4183-40C7-96DF-38EC003E4D3C}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="DateKey"
-              DTS:DTSID="{12D136A2-537A-49AA-AC57-601CB34B2A36}"
+              DTS:DTSID="{2BC093F6-F2E0-4C38-B029-EA595139821B}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="CampaignKey"
-              DTS:DTSID="{7CCD1EA3-022A-4FD1-8B35-1A95C1F697FB}"
+              DTS:DTSID="{B3CAE7BC-5BA9-4694-961D-A410F722ED12}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="DeviceKey"
-              DTS:DTSID="{996FC5F3-3540-4E20-AEEB-FA150F6E85DA}"
+              DTS:DTSID="{0E73461C-10E1-495E-9234-23F5145D35F0}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="VisitorTypeKey"
-              DTS:DTSID="{B8A37D15-2B0A-464D-ADA9-0692C4AF17E5}"
+              DTS:DTSID="{5A060012-FB20-4619-82A1-9FF045C2A42A}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="LandingPageKey"
-              DTS:DTSID="{C2F2123F-9EF1-41FD-B007-F5972CE64BA3}"
+              DTS:DTSID="{90EC1237-48B8-4C30-AF89-521A237A8D16}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="OrderMixKey"
-              DTS:DTSID="{7E0E6552-8D12-43CE-BE26-30763CEF0B37}"
+              DTS:DTSID="{B884DCE6-3236-4BC1-A392-B6ED7CE7B502}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="SessionCount"
-              DTS:DTSID="{68821799-65F0-4736-8546-933B6731DFCA}"
+              DTS:DTSID="{C9A57184-F829-4ED3-A4D7-97FDBE6BB542}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="PageviewCount"
-              DTS:DTSID="{9FB3720D-6EF4-460F-B6D0-E3E528445CF3}"
+              DTS:DTSID="{EFBF294A-DF11-458C-995B-4BF926D7797B}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="IsBounce"
-              DTS:DTSID="{D2A6303A-A32F-4DE7-89A5-773F6A7ECDC5}"
+              DTS:DTSID="{4BFAFF68-ED1D-48D7-875E-0AC01F8C9190}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ReachedProducts"
-              DTS:DTSID="{DF2EE11B-A892-49A7-9164-73991C46C60A}"
+              DTS:DTSID="{FDA6C627-372E-421E-9F0D-0E57DFBCCCB8}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ReachedProductPage"
-              DTS:DTSID="{327E4A1E-0835-4268-9870-6D7CDB14B088}"
+              DTS:DTSID="{DBF8FCA7-9006-4D8E-9C87-4070469ADA8F}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ReachedCart"
-              DTS:DTSID="{602FE6CC-956B-4C2C-B1BB-BBBA637ED467}"
+              DTS:DTSID="{22C404EE-7BEE-4D4D-B919-9F08F9E5C2BA}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ReachedShipping"
-              DTS:DTSID="{4392EEAD-6CD9-461A-A2B7-FA4FAD0E3236}"
+              DTS:DTSID="{19AD59CD-BBF1-40FB-873D-CE283343C903}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ReachedBilling"
-              DTS:DTSID="{C12FB8E1-701C-4188-84F4-D1A7F3F96473}"
+              DTS:DTSID="{229F3C36-F964-46C1-9F83-E75D6A55F280}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="IsOrder"
-              DTS:DTSID="{2584E520-0D2F-4A00-8920-72947C39B94B}"
+              DTS:DTSID="{6B9A3473-41AE-4A20-BD4A-CD9125DAC5D0}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ItemsPurchased"
-              DTS:DTSID="{800E84D5-F780-43F0-AA88-A251083D8E9B}"
+              DTS:DTSID="{8EC3C1A8-EA7E-488A-8A06-4AB9F40631E5}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -164,7 +164,7 @@
               DTS:DataPrecision="10"
               DTS:DataScale="2"
               DTS:ObjectName="Revenue"
-              DTS:DTSID="{89F4FC40-E373-4D1B-937A-0B07F377489B}"
+              DTS:DTSID="{260EDF98-D6E1-4347-8347-FCB863C23235}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -173,7 +173,7 @@
               DTS:DataPrecision="10"
               DTS:DataScale="2"
               DTS:ObjectName="COGS"
-              DTS:DTSID="{4EC08F0A-F052-4A8C-997E-2C92316555AA}"
+              DTS:DTSID="{A1AB0C7C-8860-4E4E-8170-36B81741C3C4}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -182,7 +182,7 @@
               DTS:DataPrecision="10"
               DTS:DataScale="2"
               DTS:ObjectName="PrimaryRevenue"
-              DTS:DTSID="{D34C3DF4-9438-4962-B310-A3158A34E74A}"
+              DTS:DTSID="{9256D82C-F939-4361-96AB-9AB530EBBD58}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -191,28 +191,28 @@
               DTS:DataPrecision="10"
               DTS:DataScale="2"
               DTS:ObjectName="CrossSellRevenue"
-              DTS:DTSID="{DA02CA2D-9C21-4E80-B18E-E26AFDEB34B0}"
+              DTS:DTSID="{20CD335A-D2E9-4FB3-A1FA-6514B3EA2578}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="RefundItems"
-              DTS:DTSID="{64563F2D-8FA2-40AE-95F1-D782DF92D434}"
+              DTS:DTSID="{53991F27-BF04-42DA-ADDC-341102C06F0A}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="PrimaryRefundItems"
-              DTS:DTSID="{983F2618-775D-423D-8C48-9DCD699C2C2A}"
+              DTS:DTSID="{C240B569-490A-4287-B8D7-9AC77A5A6540}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="CrossSellRefundItems"
-              DTS:DTSID="{16E09940-77D5-4513-87DC-E0B9F03C165D}"
+              DTS:DTSID="{9B42B571-2A99-45B4-AD98-C8F65AC1A301}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -221,28 +221,28 @@
               DTS:DataPrecision="10"
               DTS:DataScale="2"
               DTS:ObjectName="RefundAmount"
-              DTS:DTSID="{17398AAD-D844-4497-8445-0EE179B0C81B}"
+              DTS:DTSID="{C465A5AB-4CB3-4736-A071-D67D6D4B0F66}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="133"
               DTS:ObjectName="FullDate"
-              DTS:DTSID="{3B49AE9B-8BC2-4DD3-9928-ABC16C044807}"
+              DTS:DTSID="{E466DC17-D63D-4045-BC30-FC8531BC551A}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="DayOfMonth"
-              DTS:DTSID="{A0A9C370-A87D-452B-948B-26FCA77718BF}"
+              DTS:DTSID="{FA98F181-18D3-4F30-9D98-C0CB60EF9564}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="Month"
-              DTS:DTSID="{E4FF6DAA-CBAF-4181-AF1D-38F83A02E42D}"
+              DTS:DTSID="{2EA4902F-5F99-48E7-A5F2-6D9EF80B909D}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -250,7 +250,7 @@
               DTS:MaximumWidth="10"
               DTS:DataType="129"
               DTS:ObjectName="MonthName"
-              DTS:DTSID="{92DD8A7A-31C2-4474-8760-FA416C918EB5}"
+              DTS:DTSID="{509D8918-2B53-47D2-979E-9014A06F493C}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -258,14 +258,14 @@
               DTS:MaximumWidth="7"
               DTS:DataType="129"
               DTS:ObjectName="MonthLabel"
-              DTS:DTSID="{B73D9C1D-3A85-4F64-9B9E-F40C88CC3C12}"
+              DTS:DTSID="{716708CE-8AA2-47F6-B075-A2050F3FF508}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="Quarter"
-              DTS:DTSID="{C9AF68B9-154F-4595-89B6-0D332B9CA814}"
+              DTS:DTSID="{4D9E4AF5-BBB6-479C-9E15-A6285FA8EED3}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -273,21 +273,21 @@
               DTS:MaximumWidth="7"
               DTS:DataType="129"
               DTS:ObjectName="QuarterLabel"
-              DTS:DTSID="{F6C10434-E045-4F49-AC02-64928A58CA4E}"
+              DTS:DTSID="{FEA92B5F-66F5-4531-B8B6-A501FCAD576F}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="Year"
-              DTS:DTSID="{554C0083-73F9-40B5-8E90-11BFF7DA62A8}"
+              DTS:DTSID="{71A9E8D8-2E2E-4B38-BAA1-12713625925E}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="DayOfWeek"
-              DTS:DTSID="{30C943C3-D729-41CF-ABE9-9D327BD36B17}"
+              DTS:DTSID="{421CB5DE-7168-4B87-B61D-EC87FD51E758}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -295,21 +295,21 @@
               DTS:MaximumWidth="10"
               DTS:DataType="129"
               DTS:ObjectName="DayName"
-              DTS:DTSID="{3D2829BD-2C22-46C9-9448-BB06A2D47EF2}"
+              DTS:DTSID="{B6EB30C1-8912-4CEF-9DCD-30E7CC1B7BA8}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="IsWeekend"
-              DTS:DTSID="{A64D85A1-F4F9-4C6F-AF87-E0640B31EB38}"
+              DTS:DTSID="{D24FEE86-9FD4-4EB0-AAD9-8EF0F212C7F1}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="133"
               DTS:ObjectName="WeekStart"
-              DTS:DTSID="{295A46DF-0558-4292-BA34-5AA2C69FE14F}"
+              DTS:DTSID="{6B076038-DAD9-4B28-97B2-B3F8D500DC7D}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -317,7 +317,7 @@
               DTS:MaximumWidth="50"
               DTS:DataType="129"
               DTS:ObjectName="CampaignName"
-              DTS:DTSID="{BE76E23E-3F11-41B3-909E-42F4785CC359}"
+              DTS:DTSID="{112A06FC-91DA-4F47-A12E-F81CF7E78F8E}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -325,7 +325,7 @@
               DTS:MaximumWidth="50"
               DTS:DataType="129"
               DTS:ObjectName="AdContent"
-              DTS:DTSID="{7119E7E3-7A8D-4A93-8932-DA32561E2F0D}"
+              DTS:DTSID="{DE1CBA64-6DBE-42CD-AF41-8A3BC9BC520B}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -333,14 +333,14 @@
               DTS:MaximumWidth="120"
               DTS:DataType="129"
               DTS:ObjectName="ChannelCode"
-              DTS:DTSID="{EBDBE801-EFC1-45F6-9D83-A8ACBFA2A6B8}"
+              DTS:DTSID="{B15C9952-95D0-45F0-8314-E660C337007A}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="SourceKey"
-              DTS:DTSID="{E70F1D7F-35D9-4A90-A6EF-46B21923A50C}"
+              DTS:DTSID="{039AD20C-7E6A-4DB6-80F0-0C30C9BB176A}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -348,14 +348,14 @@
               DTS:MaximumWidth="30"
               DTS:DataType="129"
               DTS:ObjectName="SourceName"
-              DTS:DTSID="{A10B8B23-9383-420D-AAC3-D6697E766358}"
+              DTS:DTSID="{7AFEFE8B-772B-4845-AF63-AB553EAF1563}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ChannelGroupKey"
-              DTS:DTSID="{0F9846E0-5BC4-4B65-B2EA-CFCD328E7E34}"
+              DTS:DTSID="{6A8B55A1-8D24-4A67-8715-EE5309C3B0E0}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -363,14 +363,14 @@
               DTS:MaximumWidth="30"
               DTS:DataType="129"
               DTS:ObjectName="ChannelGroupName"
-              DTS:DTSID="{F30B10A8-D0AF-4A3F-A087-2B56582BECDF}"
+              DTS:DTSID="{955F2723-71E9-4EB4-A3CE-BF1137E95442}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="IsPaid"
-              DTS:DTSID="{35561B43-FC26-4B89-9515-BBF502495D2F}"
+              DTS:DTSID="{D3E8F3E8-C49C-4622-B64A-4930B002E741}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -378,7 +378,7 @@
               DTS:MaximumWidth="20"
               DTS:DataType="129"
               DTS:ObjectName="DeviceType"
-              DTS:DTSID="{C5A93982-F58A-445D-AC11-018C0C4058C9}"
+              DTS:DTSID="{63E57C04-DC2A-44F9-99E0-04AB02FE4D1E}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -386,7 +386,7 @@
               DTS:MaximumWidth="10"
               DTS:DataType="129"
               DTS:ObjectName="VisitorType"
-              DTS:DTSID="{BAD77F27-460A-411B-A37C-0B61B3D1D4B8}"
+              DTS:DTSID="{876676FB-3F49-465A-9C08-E55D8110A87B}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -394,7 +394,7 @@
               DTS:MaximumWidth="100"
               DTS:DataType="129"
               DTS:ObjectName="LandingUrl"
-              DTS:DTSID="{54C58519-DD90-486F-A87B-D884765B554D}"
+              DTS:DTSID="{456FD8AD-AFF3-4B3D-AE1F-A6020DA35E6F}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -402,21 +402,21 @@
               DTS:MaximumWidth="20"
               DTS:DataType="129"
               DTS:ObjectName="PageType"
-              DTS:DTSID="{38094C57-2E7C-4923-B03A-68603C228998}"
+              DTS:DTSID="{3A66D31A-BB2D-4DF5-B648-6F88BED8DAEB}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="PrimaryProductKey"
-              DTS:DTSID="{44920B72-66AD-4DC0-AD52-50229B24A3B0}"
+              DTS:DTSID="{E287FEC0-62F4-441A-8D61-C99C15BFAA15}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="CrossSellProductKey"
-              DTS:DTSID="{A898269B-688C-4A61-8434-23B29FD594CE}"
+              DTS:DTSID="{6D5E46F7-3277-49F7-8BBB-9373688C6DA6}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -424,14 +424,14 @@
               DTS:MaximumWidth="100"
               DTS:DataType="129"
               DTS:ObjectName="CrossSellProductName"
-              DTS:DTSID="{BB819FEF-7C7B-418F-A63F-7F87B76FA126}"
+              DTS:DTSID="{B826E292-64DF-4E7D-BCF5-EC545BC09B01}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="3"
               DTS:ObjectName="ItemCount"
-              DTS:DTSID="{0397F889-9BBC-4751-AF89-7B5729D511CF}"
+              DTS:DTSID="{86532654-F3B5-451F-98BE-FC6FA01C707F}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -439,7 +439,7 @@
               DTS:MaximumWidth="150"
               DTS:DataType="129"
               DTS:ObjectName="MixName"
-              DTS:DTSID="{870BEF08-48F3-4DE1-B09B-0E4006B7F6ED}"
+              DTS:DTSID="{5BEF6402-9E79-4286-AA6E-357A72DBF6F2}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -447,14 +447,14 @@
               DTS:MaximumWidth="100"
               DTS:DataType="129"
               DTS:ObjectName="ProductName"
-              DTS:DTSID="{C1575FF4-F9A7-4E3B-844D-84540D8E64A3}"
+              DTS:DTSID="{30EED79F-1A12-44C3-8BAA-67A88A49DCC5}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
               DTS:ColumnDelimiter="_x002C_"
               DTS:DataType="133"
               DTS:ObjectName="LaunchDate"
-              DTS:DTSID="{C1F32499-2DEE-420A-BBA9-01072F5448BF}"
+              DTS:DTSID="{AF5C0C35-9A02-4EDB-80FA-EDC17E49325D}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -463,7 +463,7 @@
               DTS:DataPrecision="10"
               DTS:DataScale="2"
               DTS:ObjectName="PriceUSD"
-              DTS:DTSID="{22485EF7-9A70-45CC-978D-3F446009B01A}"
+              DTS:DTSID="{5BCA7166-ABC7-4C3C-B32A-78F82812AB1E}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -472,7 +472,7 @@
               DTS:DataPrecision="10"
               DTS:DataScale="2"
               DTS:ObjectName="CogsUSD"
-              DTS:DTSID="{7E38FD22-7FD7-4130-B4B7-459C8A1A9335}"
+              DTS:DTSID="{625AC977-9664-4F71-B7EF-4A21DF681019}"
               DTS:CreationName="" />
           </DTS:FlatFileColumns>
         </DTS:ConnectionManager>
@@ -481,7 +481,7 @@
     <DTS:ConnectionManager
       DTS:refId="Package.ConnectionManagers[OLEDB_FuzzyFactoryDW]"
       DTS:CreationName="OLEDB"
-      DTS:DTSID="{6A5BA4E6-CFF7-4B87-9152-4AB5E484DC8A}"
+      DTS:DTSID="{9E187B26-CADB-4751-B467-A27257F12249}"
       DTS:ObjectName="OLEDB_FuzzyFactoryDW">
       <DTS:ObjectData>
         <DTS:ConnectionManager
@@ -494,9 +494,24 @@
   <DTS:Variables />
   <DTS:Executables>
     <DTS:Executable
+      DTS:refId="Package\CLEAR TABLES"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:DTSID="{68BFBD40-7175-4FE2-AFD6-34C55B53B102}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="CLEAR TABLES"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{9E187B26-CADB-4751-B467-A27257F12249}"
+          SQLTask:SqlStatementSource="DELETE FROM dbo.Fact_Session;&#xA;DELETE FROM dbo.Dim_Campaign;&#xA;DELETE FROM dbo.Dim_Source;&#xA;DELETE FROM dbo.Dim_OrderMix;&#xA;DELETE FROM dbo.Dim_ChannelGroup;&#xA;DELETE FROM dbo.Dim_Product;&#xA;DELETE FROM dbo.Dim_Date;&#xA;DELETE FROM dbo.Dim_Device;&#xA;DELETE FROM dbo.Dim_VisitorType;&#xA;DELETE FROM dbo.Dim_LandingPage;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
       DTS:refId="Package\LOAD DIM LEVEL 1"
       DTS:CreationName="Microsoft.Pipeline"
-      DTS:DTSID="{52E1E788-01B1-47EB-8A86-C56EAE909AD7}"
+      DTS:DTSID="{F03E54E0-E993-4DE7-8075-26E86A294B29}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="LOAD DIM LEVEL 1"
@@ -4265,7 +4280,7 @@
     <DTS:Executable
       DTS:refId="Package\LOAD DIM LEVEL 2"
       DTS:CreationName="Microsoft.Pipeline"
-      DTS:DTSID="{86397EC7-6231-45E4-A75B-5B8316895281}"
+      DTS:DTSID="{0A1B4657-9CDB-44C8-9ED5-6BD0877F2DD5}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="LOAD DIM LEVEL 2"
@@ -6581,7 +6596,7 @@
     <DTS:Executable
       DTS:refId="Package\LOAD DIM LEVEL 3"
       DTS:CreationName="Microsoft.Pipeline"
-      DTS:DTSID="{62445366-BDB1-41C5-96DF-2BBE770514B7}"
+      DTS:DTSID="{9853BEA3-8CB6-471B-BC5E-E065DC61445D}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="LOAD DIM LEVEL 3"
@@ -8545,7 +8560,7 @@
     <DTS:Executable
       DTS:refId="Package\LOAD FACT"
       DTS:CreationName="Microsoft.Pipeline"
-      DTS:DTSID="{8DC1F2AC-FC59-4665-A448-2C780E6979E8}"
+      DTS:DTSID="{47FE3046-F2A1-4193-8D4F-AA71EE900500}"
       DTS:ExecutableType="Microsoft.Pipeline"
       DTS:LocaleID="-1"
       DTS:ObjectName="LOAD FACT"
@@ -10525,28 +10540,36 @@
   </DTS:Executables>
   <DTS:PrecedenceConstraints>
     <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{16FF4D6C-4637-4B78-86A2-F7A43D109CFC\}]"
+      DTS:refId="Package.PrecedenceConstraints[{5EE03560-D1B9-4DED-9E31-22BA67941509\}]"
       DTS:CreationName=""
-      DTS:DTSID="{16FF4D6C-4637-4B78-86A2-F7A43D109CFC}"
+      DTS:DTSID="{5EE03560-D1B9-4DED-9E31-22BA67941509}"
       DTS:From="Package\LOAD DIM LEVEL 3"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="{16FF4D6C-4637-4B78-86A2-F7A43D109CFC}"
+      DTS:ObjectName="{5EE03560-D1B9-4DED-9E31-22BA67941509}"
       DTS:To="Package\LOAD FACT" />
     <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{18A4297F-57B7-4AD1-B872-EEB66B57AAC9\}]"
+      DTS:refId="Package.PrecedenceConstraints[{96F24787-85D9-453B-B924-696627370BC7\}]"
       DTS:CreationName=""
-      DTS:DTSID="{18A4297F-57B7-4AD1-B872-EEB66B57AAC9}"
+      DTS:DTSID="{96F24787-85D9-453B-B924-696627370BC7}"
       DTS:From="Package\LOAD DIM LEVEL 1"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="{18A4297F-57B7-4AD1-B872-EEB66B57AAC9}"
+      DTS:ObjectName="{96F24787-85D9-453B-B924-696627370BC7}"
       DTS:To="Package\LOAD DIM LEVEL 2" />
     <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{E7B916D7-D2DF-4F4E-B647-2053DEB92F7E\}]"
+      DTS:refId="Package.PrecedenceConstraints[{BC755457-AD6F-4E04-950F-41148038B88A\}]"
       DTS:CreationName=""
-      DTS:DTSID="{E7B916D7-D2DF-4F4E-B647-2053DEB92F7E}"
+      DTS:DTSID="{BC755457-AD6F-4E04-950F-41148038B88A}"
+      DTS:From="Package\CLEAR TABLES"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{BC755457-AD6F-4E04-950F-41148038B88A}"
+      DTS:To="Package\LOAD DIM LEVEL 1" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{DBD825B2-82CA-4DBF-AD4F-34CC71A43CD0\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{DBD825B2-82CA-4DBF-AD4F-34CC71A43CD0}"
       DTS:From="Package\LOAD DIM LEVEL 2"
       DTS:LogicalAnd="True"
-      DTS:ObjectName="{E7B916D7-D2DF-4F4E-B647-2053DEB92F7E}"
+      DTS:ObjectName="{DBD825B2-82CA-4DBF-AD4F-34CC71A43CD0}"
       DTS:To="Package\LOAD DIM LEVEL 3" />
   </DTS:PrecedenceConstraints>
 </DTS:Executable>

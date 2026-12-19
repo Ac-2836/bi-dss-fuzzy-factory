@@ -47,6 +47,7 @@
 | Q1 | A | Chốt cách đồng bộ: Git + Drive hay chỉ Drive? | **Đóng.** Dùng GitHub repo, video qua Drive |
 | Q3 | A | Cần username GitHub của Quân để mời vào repo | **Đóng.** `Quan06-12` đã là cộng tác viên |
 | Q2 | A | Máy B có đủ SQL Server 2022 + SSAS Multidimensional chưa? (chờ B0') | Đóng |
+| Q4 | A | **Đổi D7:** data mining chuyển sang **2 thuật toán phân cụm session**, gồm K-Means (cô đã dạy) và Agglomerative Hierarchical (Ward, có biểu đồ dendrogram). KNN không dùng được vì là thuật toán phân lớp, cần nhãn; thử dự đoán session có mua hàng thì AUC chỉ 0,578, accuracy 0,933 bằng đúng mức đoán "không mua" cho mọi session. Thử với 6 đặc trưng (log số trang, độ sâu phễu 0–6, mobile, khách quay lại, kênh trả phí, trang lander), k = 4, trên cùng mẫu 8.000 session: silhouette K-Means 0,469 · GMM 0,455 · Agglomerative 0,453 · BIRCH 0,437. Lý do: góp ý từ nhóm đã bảo vệ cho thấy cô hỏi theo khung phân cụm/phân lớp, nhãn và biểu đồ đặc trưng. Phần dự báo LR + SARIMA có thể giữ làm phụ lục. Script thử nghiệm A sẽ gửi cho B | **Mở**, chờ B đồng ý |
 
 ## 4. Nhật ký (mới nhất ở trên)
 
@@ -58,6 +59,12 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-19 · A · SSIS: thêm khối CLEAR TABLES để chạy lại được
+- **Đã làm:** thêm Execute SQL Task `CLEAR TABLES` đứng đầu Control Flow. Khối này chạy `DELETE FROM` trên 10 bảng, bảng con trước bảng cha (Fact → Campaign → Source → OrderMix → các Dim còn lại), không drop/create bảng. Mục đích là chạy lại package để demo trước cô mà không lỗi trùng khóa (nhóm đã bảo vệ đạt cũng có khối này). Đã sửa `00_design.md` mục 1 và 3, nháp Ch.2 (mục 2.5.2) và hình `C2_04_control_flow.png`.
+- **Kiểm tra:** chạy package trong VS lúc kho **đang có sẵn dữ liệu**: cả 5 khối xanh, "Package execution completed with success". Chạy lại `03_checks.sql`: **22/22 PASS**.
+- **Đề xuất:** đổi data mining sang 2 thuật toán phân cụm (xem mục 3, Q4).
+- **Cần người kia làm:** pull, mở `.slnx`, Start để thấy khối mới. Sau khi chạy lại SSIS thì Process lại cube. Trả lời Q4. Lưu ý: `LO_TRINH_DO_AN.md` dòng 289 ("chạy tay `01_drop_all` + `02_create_all` trước khi chạy lại") giờ không cần nữa; file này của cả hai nên A chưa sửa.
 
 ### 2026-12-19 · A · B9a/B12b: bỏ hình Cube Browser
 - **Đã làm:** A quyết định không chụp 10 hình Cube Browser (`C4_Qxx_a_browser.png`), vì Browser của VS phải kéo thả bằng tay. Đã gỡ mục a) Browser và các chỗ chờ hình khỏi `1_Report/drafts/Ch4_Browser_MDX.md`. Phần SSAS của mỗi câu là MDX chạy trên cube (hình `C4_Qxx_c_mdx.png`).
