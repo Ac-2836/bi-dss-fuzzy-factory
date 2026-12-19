@@ -1,6 +1,6 @@
 # CHƯƠNG 3. LƯỢC ĐỒ SNOWFLAKE VÀ QUÁ TRÌNH DỰNG CUBE
 
-> Bản nháp của A (Khải Hưng). B ráp vào docx. Hình ghi **[CẦN CHỤP]** là hình chưa có.
+> Bản nháp của A (Khải Hưng). B ráp vào docx.
 
 ## 3.1. Lược đồ snowflake
 
@@ -11,7 +11,9 @@ Kho có **một bảng fact** `Fact_Session` (mỗi dòng là 1 session) và 9 b
 
 Bốn Dim còn lại để phẳng: `Dim_Date`, `Dim_Device`, `Dim_VisitorType`, `Dim_LandingPage`.
 
-*Hình 3.1. Lược đồ snowflake của kho FuzzyFactoryDW.* **[CẦN VẼ: C3_01_snowflake.png, có thể dùng Database Diagram của SSMS]**
+![Snowflake](../images/C3_01_snowflake.png)
+
+*Hình 3.1. Lược đồ snowflake của kho FuzzyFactoryDW (mũi tên đi từ khóa ngoại tới khóa chính).*
 
 ## 3.2. Project SSAS
 

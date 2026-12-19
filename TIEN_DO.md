@@ -26,7 +26,7 @@
 | B9a | 10 câu: Cube Browser + MDX | A | S2 | 🟨 MDX ✅, Browser ⬜ |
 | B9b | 10 câu: Pivot Excel | B | S2 | ⬜ |
 | B10 | Power BI (4 trang) | B | S2 | ⬜ |
-| B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | 🟨 nháp xong, còn hình [CẦN CHỤP] |
+| B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | 🟨 nháp xong, đủ hình Ch.2–3; còn 10 hình Browser |
 | B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | ⬜ |
 | B12d | Duyệt chéo: A đọc phần của B và ngược lại | A + B | B12c | ⬜ |
 | B13 | Video: A quay SSIS/SSAS/MDX, B quay Excel/Power BI/notebook. Đóng gói và nộp Drive | A + B | B12d | ⬜ |
@@ -58,6 +58,13 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-19 · A · B12b: bổ sung hình Ch.2, Ch.3
+- **Đã làm:** chụp trong VS/SSMS: `C2_03` (Flat File Connection, trang General + Advanced), `C2_06` (Sort editor), `C2_07` (Data Flow LEVEL 2, LEVEL 3, LOAD FACT), `C2_08` (kết quả `03_checks.sql`). Vẽ bằng Python: `C2_01_etl_flow.png` (luồng CSV → file phẳng → DW) và `C3_01_snowflake.png` (lược đồ snowflake). Bỏ hình "Database Diagram" riêng của Ch.2 vì trùng Hình 3.1, đánh lại số Hình 2.1–2.7. Ch.2 và Ch.3 không còn chỗ **[CẦN CHỤP]**.
+- **Kiểm tra:** `03_checks.sql` chạy lại trên localhost: **22/22 PASS**.
+- **Lưu ý:** sơ đồ DSV tự động trong VS vẽ đường Fact → Dim_Device chồng lên Dim_Date nên dễ hiểu nhầm, vì vậy Hình 3.1 được vẽ lại bằng code (không lưu thay đổi bố cục DSV).
+- **Còn dở:** 10 hình Cube Browser (`C4_Qxx_a_browser.png`) phải kéo thả bằng tay trong tab Browser của VS.
+- **Cần người kia làm:** không có.
 
 ### 2026-12-19 · A · B7–B9a: cube SSAS + 10 câu MDX, mốc S2
 - **Đã làm:** project `4_SSAS/FuzzyFactory_SSAS/` (mở `FuzzyFactory_SSAS.slnx`): 6 dimension (Date, Channel, Device, Visitor Type, Landing Page, Order Mix), 2 measure group (18 measure Sum + Unique Users Distinct Count), 18 calculated measure trong `4_SSAS/mdx/00_calculations.mdx` (đúng `00_design.md` mục 6). Deploy bằng VS: 0 lỗi, 0 cảnh báo. 10 file `4_SSAS/mdx/Q01.mdx` … `Q10.mdx`, chạy và chụp trong SSMS (`C4_Qxx_c_mdx.png`). Hình Ch.3: `C3_02`–`C3_06`.

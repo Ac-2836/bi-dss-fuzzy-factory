@@ -1,6 +1,6 @@
 # CHƯƠNG 2. CHỌN VÀ NẠP DỮ LIỆU VÀO KHO BẰNG SSIS
 
-> Bản nháp của A (Khải Hưng). B ráp vào docx. Hình nằm trong `1_Report/images/`. Hình ghi **[CẦN CHỤP]** là hình chưa có.
+> Bản nháp của A (Khải Hưng). B ráp vào docx. Hình nằm trong `1_Report/images/`.
 
 ## 2.1. Nguyên tắc ETL của nhóm
 
@@ -12,17 +12,9 @@ Nhóm làm theo yêu cầu của giảng viên về ETL:
 
 Luồng dữ liệu tổng thể:
 
-```
-2_Dataset/*.csv (6 file gốc)
-   │  Python: 3_SSIS/prep/prepare_dw.py   (khoảng 15 giây, tự đối soát, sai thì dừng)
-   ▼
-FuzzyFactory_Clean.csv  (1 file phẳng: 472.871 dòng × 59 cột, mỗi dòng là 1 session)
-   │  SSIS: Flat File Source → Multicast → Sort (bỏ trùng theo khóa) → OLE DB Destination
-   ▼
-FuzzyFactoryDW: 9 bảng Dim + Fact_Session
-```
+![Luồng ETL](../images/C2_01_etl_flow.png)
 
-*Hình 2.1. Luồng dữ liệu từ CSV gốc tới kho.* **[CẦN VẼ: có thể dùng sơ đồ trên]**
+*Hình 2.1. Luồng dữ liệu từ CSV gốc tới kho.*
 
 ## 2.2. Chọn dữ liệu
 
@@ -99,7 +91,7 @@ Kho `FuzzyFactoryDW` gồm 10 bảng, 9 khóa ngoại, tạo **một lần** b�
 | Dim_OrderMix | OrderMixKey | PrimaryProductKey → Dim_Product | 17 |
 | Fact_Session | SessionID | DateKey, CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey | 472.871 |
 
-*Hình 2.2. Sơ đồ quan hệ kho FuzzyFactoryDW (Database Diagram trong SSMS).* **[CẦN CHỤP: C2_01_dw_diagram.png]**
+Sơ đồ quan hệ giữa các bảng được vẽ ở Hình 3.1 (Chương 3).
 
 ## 2.5. Package SSIS `Load_FuzzyFactoryDW.dtsx`
 
@@ -114,7 +106,9 @@ Project: `3_SSIS/FuzzyFactory_SSIS/` (mở `FuzzyFactory_SSIS.slnx`), Target Ser
 
 Đường dẫn file của `FF_Clean` là đường dẫn tuyệt đối, khi chạy trên máy khác phải sửa lại.
 
-*Hình 2.3. Cấu hình Flat File Connection `FF_Clean`.* **[CẦN CHỤP: C2_03_flatfile_connection.png]**
+![Flat File Connection](../images/C2_03_flatfile_connection.png)
+
+*Hình 2.2. Cấu hình Flat File Connection `FF_Clean`: trang General (Locale English (United States), có dòng tiêu đề) và trang Advanced (kiểu dữ liệu từng cột).*
 
 ### 2.5.2. Control Flow
 
@@ -128,7 +122,7 @@ Phải tách thành 4 bước vì kho có khóa ngoại: bảng cha phải có d
 
 ![Control Flow](../images/C2_04_control_flow.png)
 
-*Hình 2.4. Control Flow của package.*
+*Hình 2.3. Control Flow của package.*
 
 ### 2.5.3. Data Flow
 
@@ -150,11 +144,15 @@ Vai trò từng khối:
 
 ![Data Flow LOAD DIM LEVEL 1](../images/C2_05_dft_dim_level1.png)
 
-*Hình 2.5. Data Flow LOAD DIM LEVEL 1 khi chạy: 472.871 dòng qua Multicast, mỗi nhánh Sort ra đúng số dòng của Dim (5, 4, 6, 2, 2, 1.096).*
+*Hình 2.4. Data Flow LOAD DIM LEVEL 1 khi chạy: 472.871 dòng qua Multicast, mỗi nhánh Sort ra đúng số dòng của Dim (5, 4, 6, 2, 2, 1.096).*
 
-*Hình 2.6. Cấu hình Sort Transformation (khóa sắp xếp, Remove rows with duplicate sort values).* **[CẦN CHỤP: C2_06_sort_editor.png]**
+![Sort editor](../images/C2_06_sort_editor.png)
 
-*Hình 2.7. Data Flow LOAD DIM LEVEL 2, LEVEL 3 và LOAD FACT.* **[CẦN CHỤP: C2_07_dft_level2_3_fact.png]**
+*Hình 2.5. Cấu hình Sort Transformation (khóa sắp xếp, Remove rows with duplicate sort values).*
+
+![Data Flow LEVEL 2, LEVEL 3, FACT](../images/C2_07_dft_level2_3_fact.png)
+
+*Hình 2.6. Data Flow LOAD DIM LEVEL 2, LEVEL 3 và LOAD FACT.*
 
 ## 2.6. Chạy package và kiểm tra
 
@@ -185,7 +183,9 @@ Kết quả chạy: package báo *Package execution completed with success*, c�
 | Device / VisitorType / LandingPage | 2 / 2 / 6 | PASS |
 | Conversion tổng | 6,83% | PASS |
 
-*Hình 2.8. Kết quả `03_checks.sql` trong SSMS.* **[CẦN CHỤP: C2_08_checks.png]**
+![03_checks](../images/C2_08_checks.png)
+
+*Hình 2.7. Kết quả `03_checks.sql` trong SSMS: 22/22 PASS.*
 
 ## 2.7. Nhận xét
 
