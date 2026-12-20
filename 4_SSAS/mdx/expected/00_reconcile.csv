@@ -1,4 +1,4 @@
-﻿Chỉ số,Tính được,Mong đợi,Kết quả
+﻿Metric,Computed,Expected,Result
 Sessions,472871.0,472871.0,PASS
 Pageviews,1188124.0,1188124.0,PASS
 Bounce sessions,211640.0,211640.0,PASS
@@ -12,5 +12,5 @@ Days,1096.0,1096.0,PASS
 ChannelGroup,4.0,4.0,PASS
 "Source (group, name)",6.0,6.0,PASS
 Campaign (channel_code),9.0,9.0,PASS
-OrderMix (kể cả 0),17.0,17.0,PASS
-Conversion % (2 số lẻ),6.83,6.83,PASS
+OrderMix (incl. 0),17.0,17.0,PASS
+Conversion % (2 decimals),6.83,6.83,PASS

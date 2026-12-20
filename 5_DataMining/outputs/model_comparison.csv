@@ -1,4 +1,4 @@
-﻿,MAE,RMSE,MAPE (%),Độ chính xác = 1 − MAPE (%)
+﻿,MAE,RMSE,MAPE (%),Accuracy = 1 − MAPE (%)
 "SARIMA(0, 1, 1)x(0, 1, 0)",5053.31,6705.42,16.96,83.04
 Linear Regression,7569.38,8825.23,24.94,75.06
 Naive,8782.77,10623.15,28.14,71.86
