@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-20 · B · Hướng dẫn Excel/Power BI, nháp Ch.1, nhận xét Ch.4
+- **Đã làm:** viết `4_SSAS/Excel/HUONG_DAN_EXCEL.md` và `4_SSAS/PowerBI/HUONG_DAN_POWERBI.md` (bố trí từng câu theo đúng tên measure/hierarchy trong cube, kèm số đối chiếu). Viết nháp `1_Report/drafts/Ch1_TongQuan.md` và `1_Report/drafts/Ch4_NhanXet.md` (nhận xét + quyết định cho 10 câu).
+- **Kiểm tra:** mọi số trong 3 file lấy từ `4_SSAS/mdx/expected/` (đã khớp cube 10/10). Giá, giá vốn sản phẩm và ngày bắt đầu mua kèm (25/09/2013) đo lại trên CSV.
+- **File đã đổi:** 4 file trên, TIEN_DO.md.
+- **Còn dở / rủi ro:** chưa làm file Excel và .pbix (cần cube trên máy B). Chương 5 chờ chốt Q4. Chưa viết Ch.6.
+- **Cần người kia làm:** không có.
+
 ### 2026-12-20 · A · Q4: chốt thuật toán phân cụm thứ hai
 - **Đã làm:** chọn **Agglomerative (Ward)** làm thuật toán thứ hai bên cạnh K-Means (xem mục 3, Q4). Chạy so khớp hai thuật toán và vẽ dendrogram.
 - **Kiểm tra:** cùng mẫu 8.000 session, k = 4: silhouette K-Means 0,469, Agglomerative 0,455; ARI giữa hai cách chia 0,754; K-Means chạy trên mẫu và trên toàn bộ dữ liệu cho cùng kết quả (ARI 1,000).
