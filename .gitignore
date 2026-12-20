@@ -20,3 +20,4 @@ __pycache__/
 !6_Videos/.gitkeep
 # CSV sach do prepare_dw.py sinh ra, chay lai la co
 3_SSIS/prep/output/
+check_env_B.txt
