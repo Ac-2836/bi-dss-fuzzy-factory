@@ -361,6 +361,8 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 
 ### BƯỚC 11 — Data mining (~5–6 giờ)
 
+> **Đã đổi theo Q4 (chốt 20/12/2026, xem D7):** Chương 5 là phân cụm session bằng K-Means và Agglomerative (`5_DataMining/FuzzyFactory_Clustering.ipynb`). Nội dung dự báo dưới đây giữ nguyên và chuyển thành **Phụ lục A** của báo cáo.
+
 **Tổng quan:** dự báo **doanh thu theo tuần** bằng 2 thuật toán, **Linear Regression** và **SARIMA**, rồi so sánh để chọn mô hình dùng lập kế hoạch. Notebook đọc dữ liệu **từ DW** (Fact_Session + Dim_Date) để thể hiện kho dữ liệu được tái sử dụng. Không tạo fact mới.
 **Mục tiêu:** `5_DataMining/FuzzyFactory_Forecast.ipynb` chạy được từ đầu đến cuối. Có so sánh 2 thuật toán bằng MAE, RMSE, MAPE trên 28 tuần test, có dự báo 12 tuần sau 03/2015 kèm khoảng tin cậy, và có diễn giải kinh doanh.
 **Kiểm tra:** Restart & Run All không lỗi. Tổng doanh thu đọc từ DW = 1.938.509,75. SARIMA tốt hơn Linear Regression (kỳ vọng MAPE khoảng 16–17% so với khoảng 25%). Có biểu đồ thực tế so với dự báo của cả 2 mô hình trên cùng một trục.

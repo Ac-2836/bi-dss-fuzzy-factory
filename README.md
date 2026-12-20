@@ -21,7 +21,7 @@
 | 2b | Phân tích thủ công bằng SSAS + Power BI (10 câu hỏi) | Cube Browser trong VS + Power BI kết nối Live tới cube |
 | 2c | MDX | 10 file `.mdx` |
 | 2d | Pivot table Excel | 1 file Excel, mỗi câu 1 sheet |
-| 3 | Data mining, 2 thuật toán | Dự báo doanh thu theo tuần: **Linear Regression** và **SARIMA** |
+| 3 | Data mining, 2 thuật toán | Phân cụm session: **K-Means** và **Agglomerative (Ward)**. Phụ lục: dự báo doanh thu tuần (LR, SARIMA) |
 | — | Báo cáo | Tối đa 100 trang, docx + pdf, tiếng Việt |
 
 ### Dữ liệu
@@ -43,7 +43,7 @@
 CSV (2_Dataset) ──Python──► CSV sạch ──SSIS──► SQL Server: FuzzyFactoryDW ──► SSAS cube: FuzzyFactory ──┬─► Cube Browser / MDX
                                     │                                               ├─► Pivot Excel
                                     │                                               └─► Power BI (Live)
-                                    └──► Python notebook (Linear Regression, SARIMA) ──► dự báo doanh thu
+                                    └──► Python notebook (K-Means, Agglomerative) ──► 4 nhóm khách
 ```
 
 ### Snowflake schema
@@ -82,14 +82,15 @@ Chi tiết kèm phát hiện đã kiểm chứng: `LO_TRINH_DO_AN.md` mục B2.
 
 ### Data mining
 
-Dự báo **doanh thu theo tuần** cho 28 tuần (train đến 08/2014, test 09/2014 → 03/2015).
+Phân cụm 472.871 session thành 4 nhóm hành vi (k = 4) bằng 2 thuật toán:
 
-| Thuật toán | Độ chính xác (1 − MAPE), số thử nhanh |
-|---|---|
-| SARIMA | ≈ 83,5% |
-| Linear Regression | ≈ 75% |
+| Thuật toán | Silhouette (mẫu 8.000) | Ghi chú |
+|---|---|---|
+| K-Means | 0,469 | Chạy trên toàn bộ dữ liệu, chọn để triển khai |
+| Agglomerative (Ward) | 0,455 | Chạy trên mẫu, dùng dendrogram kiểm chứng số cụm |
 
-Phương án phân lớp (dự đoán session có mua không) đã thử và bị loại vì AUC chỉ khoảng 0,61. Lý do chi tiết ở `LO_TRINH_DO_AN.md` mục A4.
+Hai thuật toán thống nhất (ARI 0,754). Nhóm "đi sâu vào phễu" chỉ 15% session nhưng mang 87,5% doanh thu.
+Phụ lục: dự báo doanh thu tuần, SARIMA đạt độ chính xác 83,0%, Linear Regression 75,1%.
 
 ---
 
@@ -100,7 +101,7 @@ Phương án phân lớp (dự đoán session có mua không) đã thử và b�
 ├─ 2_Dataset/       7 CSV gốc (chỉ đọc)
 ├─ 3_SSIS/          Solution SSIS · prep/ (Python chuẩn bị dữ liệu) · sql/ (DDL, script kiểm tra, đặc tả thiết kế)
 ├─ 4_SSAS/          Project SSAS · mdx/ (Q01–Q10, expected/) · Excel/ · PowerBI/
-├─ 5_DataMining/    Notebook dự báo · outputs/
+├─ 5_DataMining/    Notebook phân cụm, notebook dự báo (phụ lục) · outputs/
 ├─ 6_Videos/        Video demo (chỉ lưu trên Google Drive, không đưa lên Git)
 ├─ AGENTS.md        Quyết định đã chốt + quy tắc cho agent
 ├─ CLAUDE.md        Trỏ tới AGENTS.md (để Claude tự nạp)
@@ -119,7 +120,7 @@ Phương án phân lớp (dự đoán session có mua không) đã thử và b�
 | ETL | DDL (B2), Python chuẩn bị dữ liệu (B3), SSIS (B4–B6) | Dựng lại DW trên máy mình ở mốc S1 |
 | OLAP | Cube SSAS + kiểm chứng (B7–B8) | Deploy lại cube trên máy mình ở mốc S2 |
 | 10 câu hỏi | Cube Browser + MDX (B9a) | Pivot Excel (B9b), Power BI (B10) |
-| Data mining | — | Notebook LR + SARIMA (B11), **bắt đầu ngay từ CSV** |
+| Data mining | Đề xuất phân cụm (Q4) | Notebook phân cụm K-Means + Agglomerative (B11), dự báo LR + SARIMA ở phụ lục |
 | Báo cáo | Ch.2 SSIS, Ch.3 Cube, phần Browser/MDX của Ch.4 | Khung báo cáo, Ch.1, Ch.4 (Excel/PBI/nhận xét), Ch.5, Ch.6, ráp và xuất PDF |
 | Video | SSIS, SSAS, MDX | Excel, Power BI, notebook |
 | Ước tính | ≈ 27 giờ | ≈ 25 giờ |
