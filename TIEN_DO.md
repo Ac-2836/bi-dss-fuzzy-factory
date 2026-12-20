@@ -18,8 +18,8 @@
 | B2 | Tạo DB và bảng (DDL) | A | B1b | ✅ (còn chụp 2 hình) |
 | B3 | Python chuẩn bị dữ liệu: `3_SSIS/prep/prepare_dw.py` → 1 file phẳng `FuzzyFactory_Clean.csv` | A | B2 | ✅ |
 | B4–B6 | SSIS: Multicast + Sort tách file phẳng ra từng Dim (cha → con), rồi nạp Fact | A | B3 | ✅ |
-| B11 | Data mining (LR + SARIMA). **Bắt đầu ngay từ CSV**, chuyển sang đọc DW khi có mốc S1 | B | B0 | 🟨 (xong trên CSV, chờ S1 để chạy với DW) |
-| B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ⬜ |
+| B11 | Data mining: phân cụm K-Means + Agglomerative (D7 mới). Dự báo LR + SARIMA ở phụ lục | B | B0 | ✅ (notebook chạy được; chạy lại trên máy B để đọc từ DW) |
+| B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | 🟨 (nháp Ch.1, Ch.6 xong; chưa có docx) |
 | **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ✅ (A xong, B chạy lại) |
 | B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ✅ |
 | **S2** | **Mốc đồng bộ 2: cube khớp đáp án chuẩn.** A bàn giao project SSAS. B Deploy trên máy mình | A → B | B8 | ✅ (A xong, B deploy) |
@@ -27,7 +27,7 @@
 | B9b | 10 câu: Pivot Excel | B | S2 | ⬜ |
 | B10 | Power BI (4 trang) | B | S2 | ⬜ |
 | B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | ✅ nháp + đủ hình |
-| B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | ⬜ |
+| B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | 🟨 (nháp chữ xong, chờ hình Excel/Power BI) |
 | B12d | Duyệt chéo: A đọc phần của B và ngược lại | A + B | B12c | ⬜ |
 | B13 | Video: A quay SSIS/SSAS/MDX, B quay Excel/Power BI/notebook. Đóng gói và nộp Drive | A + B | B12d | ⬜ |
 
@@ -47,7 +47,7 @@
 | Q1 | A | Chốt cách đồng bộ: Git + Drive hay chỉ Drive? | **Đóng.** Dùng GitHub repo, video qua Drive |
 | Q3 | A | Cần username GitHub của Quân để mời vào repo | **Đóng.** `Quan06-12` đã là cộng tác viên |
 | Q2 | A | Máy B có đủ SQL Server 2022 + SSAS Multidimensional chưa? (chờ B0') | Đóng |
-| Q4 | A | **Đổi D7:** data mining chuyển sang **2 thuật toán phân cụm session**, gồm K-Means (cô đã dạy) và Agglomerative Hierarchical (Ward, có biểu đồ dendrogram). KNN không dùng được vì là thuật toán phân lớp, cần nhãn; thử dự đoán session có mua hàng thì AUC chỉ 0,578, accuracy 0,933 bằng đúng mức đoán "không mua" cho mọi session. Thử với 6 đặc trưng (log số trang, độ sâu phễu 0–6, mobile, khách quay lại, kênh trả phí, trang lander), k = 4, trên cùng mẫu 8.000 session: silhouette K-Means 0,469 · GMM 0,455 · Agglomerative 0,453 · BIRCH 0,437. Lý do: góp ý từ nhóm đã bảo vệ cho thấy cô hỏi theo khung phân cụm/phân lớp, nhãn và biểu đồ đặc trưng. Phần dự báo LR + SARIMA có thể giữ làm phụ lục. **A đã chọn Agglomerative (20/12)** vì dễ giải thích hơn GMM (GMM giả định phân phối chuẩn, không hợp với 4 đặc trưng 0/1). Kiểm tra thêm trên mẫu 8.000 session: hai thuật toán ra **cùng 4 nhóm** (ARI = 0,754), gồm mobile trả phí vào lander (conv 0%), desktop trả phí vào lander (0%), khách quay lại/vào trang chủ (≈4%), đi sâu phễu (40–49%). Agglomerative chỉ chạy được trên mẫu (toàn bộ 472.871 session cần ~900 GB RAM cho ma trận khoảng cách). Dendrogram: bước nhảy lớn nhất là 99 → 145 (gợi ý 3 cụm), nhóm chọn 4 cụm vì silhouette K-Means k=4 (0,466) cao hơn k=3 (0,422) và tách được mobile/desktop. Script + dendrogram ở `de_xuat/Q4_phan_cum/` (ngoài `5_DataMining/`, B chuyển vào nếu đồng ý) | **Mở**, chờ B đồng ý |
+| Q4 | A | **Đổi D7:** data mining chuyển sang **2 thuật toán phân cụm session**, gồm K-Means (cô đã dạy) và Agglomerative Hierarchical (Ward, có biểu đồ dendrogram). KNN không dùng được vì là thuật toán phân lớp, cần nhãn; thử dự đoán session có mua hàng thì AUC chỉ 0,578, accuracy 0,933 bằng đúng mức đoán "không mua" cho mọi session. Thử với 6 đặc trưng (log số trang, độ sâu phễu 0–6, mobile, khách quay lại, kênh trả phí, trang lander), k = 4, trên cùng mẫu 8.000 session: silhouette K-Means 0,469 · GMM 0,455 · Agglomerative 0,453 · BIRCH 0,437. Lý do: góp ý từ nhóm đã bảo vệ cho thấy cô hỏi theo khung phân cụm/phân lớp, nhãn và biểu đồ đặc trưng. Phần dự báo LR + SARIMA có thể giữ làm phụ lục. **A đã chọn Agglomerative (20/12)** vì dễ giải thích hơn GMM (GMM giả định phân phối chuẩn, không hợp với 4 đặc trưng 0/1). Kiểm tra thêm trên mẫu 8.000 session: hai thuật toán ra **cùng 4 nhóm** (ARI = 0,754), gồm mobile trả phí vào lander (conv 0%), desktop trả phí vào lander (0%), khách quay lại/vào trang chủ (≈4%), đi sâu phễu (40–49%). Agglomerative chỉ chạy được trên mẫu (toàn bộ 472.871 session cần ~900 GB RAM cho ma trận khoảng cách). Dendrogram: bước nhảy lớn nhất là 99 → 145 (gợi ý 3 cụm), nhóm chọn 4 cụm vì silhouette K-Means k=4 (0,466) cao hơn k=3 (0,422) và tách được mobile/desktop. Script + dendrogram ở `de_xuat/Q4_phan_cum/` (ngoài `5_DataMining/`, B chuyển vào nếu đồng ý) | **Đóng.** B đồng ý 20/12, dự báo LR + SARIMA chuyển xuống phụ lục. Đã sửa D7 |
 
 ## 4. Nhật ký (mới nhất ở trên)
 
@@ -59,6 +59,14 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-20 · B · Q4 chốt: Chương 5 phân cụm, dự báo xuống phụ lục
+- **Đã làm:** B đồng ý Q4. Viết `5_DataMining/FuzzyFactory_Clustering.ipynb` (đọc DW, không có thì đọc `FuzzyFactory_Clean.csv`; 6 đặc trưng như đề xuất của A; chọn k; K-Means trên toàn bộ; Agglomerative Ward trên mẫu 8.000 + dendrogram; so sánh silhouette, Davies-Bouldin, ARI; biểu đồ hồ sơ cụm). Nháp `Ch5_DataMining.md`, `PhuLuc_DuBao.md`, `Ch6_KetLuan.md`. Đổi tên hình dự báo `C5_0x` → `PL_0x`. Sửa D7 và mục 8 trong AGENTS.md, ghi chú ở LO_TRINH Bước 11, cập nhật README. Xóa `de_xuat/` (nội dung đã gộp vào notebook) theo yêu cầu của A.
+- **Kiểm tra:** notebook chạy hết không lỗi (khoảng 40 giây), đọc đủ 472.871 session, 32.313 đơn. Khớp số của A: silhouette K-Means 0,469, Agglomerative 0,455, ARI 0,754, khoảng cách Ward 99 → 145. Davies-Bouldin 0,866 so với 1,021. 4 cụm K-Means: lander desktop 42,6% (conv 0%), trang chủ/quay lại 21,9% (3,9%), lander mobile 20,4% (0%), đi sâu phễu 15,1% (39,8%, 87,5% doanh thu).
+- **Lưu ý:** silhouette tăng tiếp ở k = 6–8 (0,54–0,61) do đặc trưng 0/1; báo cáo đã giải thích lý do vẫn chọn k = 4.
+- **File đã đổi:** `5_DataMining/*`, `1_Report/drafts/{Ch5_DataMining,PhuLuc_DuBao,Ch6_KetLuan}.md`, `1_Report/images/C5_0x`, `PL_0x`, AGENTS.md (D7, mục 8), LO_TRINH (Bước 11), README, TIEN_DO.md, xóa `de_xuat/`.
+- **Còn dở / rủi ro:** Excel, Power BI (cần cube trên máy B), ráp docx.
+- **Cần người kia làm:** A đọc nháp Ch.5 khi duyệt chéo (B12d).
 
 ### 2026-12-20 · B · Hướng dẫn Excel/Power BI, nháp Ch.1, nhận xét Ch.4
 - **Đã làm:** viết `4_SSAS/Excel/HUONG_DAN_EXCEL.md` và `4_SSAS/PowerBI/HUONG_DAN_POWERBI.md` (bố trí từng câu theo đúng tên measure/hierarchy trong cube, kèm số đối chiếu). Viết nháp `1_Report/drafts/Ch1_TongQuan.md` và `1_Report/drafts/Ch4_NhanXet.md` (nhận xét + quyết định cho 10 câu).

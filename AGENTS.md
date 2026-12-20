@@ -24,7 +24,7 @@
 | D4 | Kênh có **3 tầng** (không có tầng Content vì content và campaign là 1:1). `utm_content` là thuộc tính của Campaign | Đã kiểm tra trên dữ liệu |
 | D5 | Quy tắc phân kênh: có `utm_source` → Paid Search (gsearch/bsearch) hoặc Paid Social (socialbook). `utm_source` NULL nhưng có `http_referer` → Organic Search. Cả hai NULL → Direct Type-in | Quy tắc nghiệp vụ do nhóm đặt, phải trình bày trong báo cáo |
 | D6 | Tỷ lệ (conversion, bounce…) luôn là **calculated member** = tổng/tổng | Không bao giờ dùng Avg/Sum trên cột tỷ lệ |
-| D7 | Data mining: **dự báo doanh thu theo tuần**, so sánh **Linear Regression** và **SARIMA**. Train đến 31/08/2014, test 28 tuần. Độ chính xác = 1 − MAPE (thử nhanh: SARIMA khoảng 83,5%, LR khoảng 75%) | Phân lớp đã thử và bị loại (AUC 0,61, lift 1,4 lần). Không dùng đặc trưng gây rò rỉ nhãn |
+| D7 | Data mining (đổi theo Q4, chốt 20/12/2026): **phân cụm session**, so sánh **K-Means** và **Agglomerative (Ward)**, k = 4, 6 đặc trưng (log số trang, độ sâu phễu, mobile, khách quay lại, kênh trả phí, lander). Notebook `5_DataMining/FuzzyFactory_Clustering.ipynb`. Dự báo doanh thu tuần (LR + SARIMA, `FuzzyFactory_Forecast.ipynb`) chuyển xuống **phụ lục** | Giảng viên hỏi theo khung phân cụm/phân lớp. Phân lớp đã thử và bị loại (AUC 0,58–0,61). Hai thuật toán ra cùng 4 nhóm (ARI 0,754) |
 | D9 | **Luật ETL của giảng viên:** SSIS xử lý càng ít càng tốt. Không bảng tạm/staging, không drop/create bảng trong package, không Lookup. Chỉ dùng các khối trong bài lab (**Multicast, Sort**). Mọi xử lý làm trước bằng Python (`3_SSIS/prep/prepare_dw.py` ghi 1 file phẳng `FuzzyFactory_Clean.csv`, khóa thay thế gán sẵn). SSIS: Flat File Source → Multicast → Sort (bỏ trùng theo khóa) → từng Dim, rồi nạp Fact; 4 Data Flow theo thứ tự cha→con (`00_design.md` mục 3). Bảng tạo 1 lần bằng `02_create_all.sql` trong SSMS | Yêu cầu của giảng viên, lớp đã được thông báo (15/12/2026) |
 | D8 | **10 câu hỏi đã chốt** ở mục B2 của `LO_TRINH_DO_AN.md`. **Bỏ `Dim_Hour`** (câu theo giờ không có insight) | Mỗi câu đã kiểm chứng trên dữ liệu thật và đều dẫn tới một quyết định (chốt 15/12/2026) |
 
@@ -102,6 +102,6 @@ Năm 2015 chỉ có 2,5 tháng, so sánh năm phải chú thích.
 - Tên campaign `brand`/`nonbrand` có ở cả gsearch lẫn bsearch, nên trong SSAS phải dùng KeyColumns là khóa, không dùng tên.
 - Hudson Mini Bear chủ yếu được bán theo kiểu mua kèm (581 đơn mua làm sản phẩm chính, nhưng 5.018 món bán ra). Phân tích theo sản phẩm phải tách vai trò chính và mua kèm.
 - Hoàn tiền được gán về ngày của session/đơn hàng, không phải ngày hoàn.
-- Data mining: không dùng pageview hay các cờ phễu làm đặc trưng (rò rỉ nhãn). Nếu chỉ dự báo tuần kế tiếp thì không mô hình nào thắng cách đoán đơn giản, nên phải đặt bài toán ở tầm 28 tuần.
+- Data mining: với bài toán **dự đoán** (phân lớp, dự báo) không dùng pageview hay các cờ phễu làm đặc trưng (rò rỉ nhãn). Phân cụm là mô tả nên được dùng độ sâu phễu. Nếu chỉ dự báo tuần kế tiếp thì không mô hình nào thắng cách đoán đơn giản, nên phải đặt bài toán ở tầm 28 tuần.
 - SSMS 22 không có Cube Browser, phải dùng tab Browser trong VS.
 - File .pbix dùng Live connection, giảng viên không mở được nếu không có SSAS. Báo cáo cần đủ hình, có thêm video demo.
