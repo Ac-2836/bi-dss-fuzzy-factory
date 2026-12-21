@@ -1,6 +1,6 @@
-/* Q3. Voi kenh lon nhat (gsearch nonbrand), conversion cua desktop va mobile chenh lech the nao qua cac quy?
-   Ky thuat: WHERE slicer theo campaign, CROSSJOIN measure x thiet bi tren cot.
-   Doi chieu: expected/Q03_gsearch_nonbrand_device_quarter.csv */
+/* Q3. For the largest channel (gsearch nonbrand), how does the desktop vs mobile conversion gap change by quarter?
+   Technique: WHERE slicer on the campaign, CROSSJOIN of measures x devices on columns.
+   Reference: expected/Q03_gsearch_nonbrand_device_quarter.csv */
 SELECT
     CROSSJOIN( { [Measures].[Session Count], [Measures].[Is Order], [Measures].[Conversion Rate] },
                [Device].[Device Type].[Device Type].Members ) ON COLUMNS,

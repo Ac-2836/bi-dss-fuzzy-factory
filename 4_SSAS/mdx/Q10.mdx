@@ -1,8 +1,8 @@
-/* Q10. San pham chinh nao keo duoc mon mua kem nao? (ma tran so don Primary x Cross-sell)
-   Ky thuat: hai thuoc tinh cung chieu Order Mix tren hai truc, NON EMPTY.
-   Doi chieu: expected/Q10_primary_x_crosssell_orders.csv (Cross-sell Rate, AOV theo quy: Q10_crosssell_quarter.csv) */
+/* Q10. Which primary product pulls which cross-sell product? (order count matrix Primary x Cross-sell)
+   Technique: two attributes of the same Order Mix dimension on two axes, NON EMPTY.
+   Reference: expected/Q10_primary_x_crosssell_orders.csv (Cross-sell Rate, AOV by quarter: Q10_crosssell_quarter.csv) */
 SELECT
     NON EMPTY [Order Mix].[Cross Sell Product].Members ON COLUMNS,
-    EXCEPT( [Order Mix].[Primary Product].Members, { [Order Mix].[Primary Product].&[0] } ) ON ROWS   -- bo dong No Order
+    EXCEPT( [Order Mix].[Primary Product].Members, { [Order Mix].[Primary Product].&[0] } ) ON ROWS   -- drop the No Order row
 FROM [FuzzyFactory]
 WHERE ( [Measures].[Is Order] )

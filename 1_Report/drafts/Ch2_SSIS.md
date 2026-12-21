@@ -1,201 +1,201 @@
-# CHƯƠNG 2. CHỌN VÀ NẠP DỮ LIỆU VÀO KHO BẰNG SSIS
+# CHAPTER 2. SELECTING AND LOADING DATA INTO THE WAREHOUSE WITH SSIS
 
-> Bản nháp của A (Khải Hưng). B ráp vào docx. Hình nằm trong `1_Report/images/`.
+> Draft by A (Khải Hưng). B assembles it into the docx. Figures are in `1_Report/images/`.
 
-## 2.1. Nguyên tắc ETL của nhóm
+## 2.1. ETL principles
 
-Nhóm làm theo yêu cầu của giảng viên về ETL:
+The team follows the lecturer's ETL requirements:
 
-1. **SSIS xử lý càng ít càng tốt.** Dataset đầu vào đã ở dạng phẳng và sạch, nên package chỉ đọc file, tách thành từng bảng và nạp vào kho. Không có bước biến đổi nào trong package.
-2. **Không dùng bảng tạm (staging)** và **không drop/create bảng trong package.** Kho được tạo **một lần** bằng script `3_SSIS/sql/02_create_all.sql` chạy trong SSMS. Package không tạo, không xóa bảng. Khối đầu tiên của package chỉ xóa **dữ liệu** cũ (lệnh `DELETE`) để chạy lại được nhiều lần.
-3. **Không dùng Lookup.** Package chỉ dùng các khối có trong bài lab: **Flat File Source, Multicast, Sort, OLE DB Destination**.
+1. **SSIS does as little processing as possible.** The input dataset is already flat and clean, so the package only reads the file, splits it into tables and loads them into the warehouse. There is no transformation step in the package.
+2. **No staging tables** and **no drop/create of tables inside the package.** The warehouse is created **once** with the script `3_SSIS/sql/02_create_all.sql`, run in SSMS. The package never creates or drops a table. Its first task only deletes the old **data** (`DELETE` statements) so that it can be run again and again.
+3. **No Lookup.** The package only uses the components from the lab sessions: **Flat File Source, Multicast, Sort, OLE DB Destination**.
 
-Luồng dữ liệu tổng thể:
+Overall data flow:
 
-![Luồng dữ liệu](../images/C2_01_etl_flow.png)
+![Data flow](../images/C2_01_etl_flow.png)
 
-*Hình 2.1. Luồng dữ liệu từ dataset tới kho, cube và báo cáo.*
+*Figure 2.1. Data flow from the dataset to the warehouse, the cube and the reports.*
 
-## 2.2. Bộ dữ liệu
+## 2.2. The dataset
 
-Dữ liệu đầu vào của đồ án là **một file phẳng duy nhất** `FuzzyFactory_Clean.csv`, tổng hợp từ bộ dữ liệu bán hàng trực tuyến Maven Fuzzy Factory (cửa hàng gấu bông, 19/03/2012 → 19/03/2015).
+The input of the project is **a single flat file**, `FuzzyFactory_Clean.csv` (section 1.3), compiled from the Maven Fuzzy Factory online sales data (a teddy bear store, 19/03/2012 → 19/03/2015).
 
-| Đặc điểm | Giá trị |
+| Property | Value |
 |---|---|
-| Số dòng | 472.871, mỗi dòng là **1 session** (1 lượt truy cập website) |
-| Số cột | 59: 26 cột đầu là khóa và số đo của session, 33 cột sau là thuộc tính mô tả |
-| Định dạng | CSV, UTF-8, dấu phẩy, có dòng tiêu đề, số thập phân dùng dấu chấm, ngày `yyyy-mm-dd` |
-| Ô rỗng | Chỉ có `LaunchDate` ở các session không có đơn hàng (không gắn với sản phẩm nào) |
+| Rows | 472,871; each row is **1 session** (1 website visit) |
+| Columns | 59: the first 26 are the session's keys and measures, the other 33 are descriptive attributes |
+| Format | CSV, UTF-8, comma-separated, header row, decimal point, dates as `yyyy-mm-dd` |
+| Empty cells | Only `LaunchDate` for sessions without an order (no product attached) |
 
-Nhóm chọn **hạt là session** (bảng `Fact_Session`) để phân tích được cả marketing (kênh, trang đích, thiết bị) lẫn phễu chuyển đổi, thay vì chỉ phân tích doanh số như khi chọn hạt là đơn hàng. 93% session không mua hàng, và chính các session này cho biết khách rời đi ở đâu.
+The team chose **the session as the grain** (table `Fact_Session`) so that both marketing (channel, landing page, device) and the conversion funnel can be analysed, rather than sales alone as with an order grain. 93% of sessions do not buy anything, and these are exactly the sessions that show where visitors leave.
 
-## 2.3. Ý nghĩa các cột
+## 2.3. Column meanings
 
-### 2.3.1. Khóa và số đo của session (26 cột đầu)
+### 2.3.1. Session keys and measures (first 26 columns)
 
-| Cột | Ý nghĩa |
+| Column | Meaning |
 |---|---|
-| SessionID, UserID | Mã session, mã khách |
-| DateKey | Ngày của session, dạng `yyyymmdd` |
-| CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey | Mã kênh quảng cáo, thiết bị, khách mới/quay lại, trang đích, tổ hợp sản phẩm của đơn |
-| SessionCount | Luôn bằng 1, dùng để đếm session |
-| PageviewCount | Số trang đã xem trong session |
-| IsBounce | 1 nếu session chỉ xem 1 trang rồi thoát |
-| ReachedProducts … ReachedBilling | 5 cờ phễu: 1 nếu session đã tới bước đó (mục 2.3.3) |
-| IsOrder, ItemsPurchased | 1 nếu session có đơn; số món trong đơn (0, 1 hoặc 2) |
-| Revenue, COGS | Doanh thu và giá vốn của đơn, **0 nếu không có đơn** |
-| PrimaryRevenue, CrossSellRevenue | Doanh thu tách theo món chính và món mua kèm |
-| RefundItems, PrimaryRefundItems, CrossSellRefundItems, RefundAmount | Số món bị hoàn (tổng và theo vai trò), số tiền hoàn |
+| SessionID, UserID | Session id, visitor id |
+| DateKey | Date of the session, as `yyyymmdd` |
+| CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey | Keys of the ad campaign, device, new/returning visitor, landing page and product mix of the order |
+| SessionCount | Always 1, used to count sessions |
+| PageviewCount | Number of pages viewed in the session |
+| IsBounce | 1 if the session viewed only 1 page and left |
+| ReachedProducts … ReachedBilling | 5 funnel flags: 1 if the session reached that step (section 2.3.3) |
+| IsOrder, ItemsPurchased | 1 if the session placed an order; number of items in the order (0, 1 or 2) |
+| Revenue, COGS | Revenue and cost of goods of the order, **0 if there is no order** |
+| PrimaryRevenue, CrossSellRevenue | Revenue split into the primary item and the cross-sell item |
+| RefundItems, PrimaryRefundItems, CrossSellRefundItems, RefundAmount | Refunded items (total and by role), refunded amount |
 
-Session không mua vẫn có đủ dòng, các cột tiền bằng 0 và `OrderMixKey = 0` (No Order). Nhờ vậy tổng không bị NULL và mọi session đều được đếm khi tính tỷ lệ chuyển đổi.
+Sessions without a purchase still have a full row: the money columns are 0 and `OrderMixKey = 0` (No Order). Totals are therefore never NULL, and every session is counted when computing the conversion rate.
 
-### 2.3.2. Kênh truy cập
+### 2.3.2. Traffic channel
 
-Mỗi session thuộc đúng 1 trong 9 campaign, theo phân cấp 3 tầng **nhóm kênh → nguồn → campaign**:
+Each session belongs to exactly one of 9 campaigns, in a 3-level hierarchy **channel group → source → campaign**:
 
-| Nhóm kênh | Nguồn | Campaign | Ý nghĩa |
+| Channel group | Source | Campaign | Meaning |
 |---|---|---|---|
-| Paid Search | gsearch, bsearch | brand, nonbrand | Quảng cáo trên công cụ tìm kiếm |
-| Paid Social | socialbook | pilot, desktop_targeted | Quảng cáo mạng xã hội |
-| Organic Search | gsearch, bsearch | organic | Khách tự tìm thấy, không qua quảng cáo |
-| Direct Type-in | direct | direct | Khách gõ thẳng địa chỉ website |
+| Paid Search | gsearch, bsearch | brand, nonbrand | Search engine ads |
+| Paid Social | socialbook | pilot, desktop_targeted | Social media ads |
+| Organic Search | gsearch, bsearch | organic | Visitor found the site without an ad |
+| Direct Type-in | direct | direct | Visitor typed the website address |
 
-Có 4 nhóm kênh, 6 nguồn, 9 campaign. Cột `AdContent` là mẫu quảng cáo (ví dụ `g_ad_1`), 1:1 với campaign nên là thuộc tính của Campaign, không phải một tầng riêng. `gsearch` có ở cả Paid Search lẫn Organic Search nên là 2 nguồn khác nhau.
+There are 4 channel groups, 6 sources and 9 campaigns. The `AdContent` column is the ad creative (for example `g_ad_1`). It is 1:1 with the campaign, so it is an attribute of Campaign rather than a separate level. `gsearch` appears under both Paid Search and Organic Search, so these are 2 different sources.
 
-### 2.3.3. Cờ phễu
+### 2.3.3. Funnel flags
 
-| Cột | = 1 nếu session có xem |
+| Column | = 1 if the session viewed |
 |---|---|
 | ReachedProducts | `/products` |
-| ReachedProductPage | 1 trong 4 trang sản phẩm |
+| ReachedProductPage | 1 of the 4 product pages |
 | ReachedCart | `/cart` |
 | ReachedShipping | `/shipping` |
-| ReachedBilling | `/billing` hoặc `/billing-2` |
+| ReachedBilling | `/billing` or `/billing-2` |
 
 ### 2.3.4. Order Mix
 
-Mỗi đơn có tối đa 2 món: 1 món chính và tối đa 1 món mua kèm. `OrderMixKey = sản phẩm chính × 10 + sản phẩm mua kèm` (ví dụ `14` = Mr. Fuzzy + Mini Bear, `0` = không có đơn). Các cột `ProductName`, `CrossSellProductName`, `MixName` là tên món chính, tên món mua kèm và tên cả tổ hợp. Nhờ vậy cube phân tích được cả sản phẩm chính lẫn sản phẩm mua kèm mà vẫn giữ 1 bảng fact.
+Each order has at most 2 items: 1 primary item and at most 1 cross-sell item. `OrderMixKey = primary product × 10 + cross-sell product` (for example `14` = Mr. Fuzzy + Mini Bear, `0` = no order). The columns `ProductName`, `CrossSellProductName` and `MixName` hold the primary item name, the cross-sell item name and the name of the whole combination. This lets the cube analyse both primary and cross-sell products while keeping a single fact table.
 
-### 2.3.5. Điều kiện để Sort tạo đúng bảng Dim
+### 2.3.5. Condition for Sort to build correct dimension tables
 
-Trong dataset, mỗi giá trị khóa Dim luôn đi với đúng **1 bộ thuộc tính** (ví dụ `DeviceKey = 2` luôn là `mobile`). Nhóm đã kiểm tra điều này cho cả 9 khóa. Đây là điều kiện để package chỉ cần **Sort bỏ trùng theo khóa** mà vẫn ra đúng bảng Dim: nếu cùng một khóa có 2 bộ thuộc tính khác nhau thì Sort sẽ giữ ngẫu nhiên 1 dòng và sai dữ liệu.
+In the dataset, each dimension key value always comes with exactly **1 set of attributes** (for example `DeviceKey = 2` is always `mobile`). The team checked this for all 9 keys. It is what allows the package to build each dimension table with **a Sort that removes duplicates by key**: if one key had 2 different sets of attributes, Sort would keep an arbitrary row and the data would be wrong.
 
-## 2.4. Tạo kho dữ liệu
+## 2.4. Creating the warehouse
 
-Kho `FuzzyFactoryDW` gồm 10 bảng, 9 khóa ngoại, tạo **một lần** bằng `3_SSIS/sql/02_create_all.sql` trong SSMS. Khóa chính của Dim không dùng IDENTITY vì khóa đã có sẵn trong dataset. Mọi cột measure dùng `INT` hoặc `DECIMAL(10,2)` (không dùng TINYINT, vì SSAS kế thừa kiểu dữ liệu và dễ tràn số khi cộng dồn).
+The `FuzzyFactoryDW` warehouse has 10 tables and 9 foreign keys, created **once** with `3_SSIS/sql/02_create_all.sql` in SSMS. Dimension primary keys do not use IDENTITY, because the keys already exist in the dataset. Every measure column is `INT` or `DECIMAL(10,2)` (no TINYINT: SSAS inherits the data type and would overflow when summing).
 
-| Bảng | Khóa chính | Khóa ngoại | Số dòng |
+| Table | Primary key | Foreign key | Rows |
 |---|---|---|---|
 | Dim_ChannelGroup | ChannelGroupKey | | 4 |
 | Dim_Source | SourceKey | ChannelGroupKey | 6 |
 | Dim_Campaign | CampaignKey | SourceKey | 9 |
-| Dim_Date | DateKey (yyyymmdd) | | 1.096 |
+| Dim_Date | DateKey (yyyymmdd) | | 1,096 |
 | Dim_Device | DeviceKey | | 2 |
 | Dim_VisitorType | VisitorTypeKey | | 2 |
 | Dim_LandingPage | LandingPageKey | | 6 |
 | Dim_Product | ProductKey | | 5 |
 | Dim_OrderMix | OrderMixKey | PrimaryProductKey → Dim_Product | 17 |
-| Fact_Session | SessionID | DateKey, CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey | 472.871 |
+| Fact_Session | SessionID | DateKey, CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey | 472,871 |
 
-Sơ đồ quan hệ giữa các bảng được vẽ ở Hình 3.1 (Chương 3).
+The relationships between the tables are drawn in Figure 3.1 (Chapter 3).
 
-## 2.5. Package SSIS `Load_FuzzyFactoryDW.dtsx`
+## 2.5. SSIS package `Load_FuzzyFactoryDW.dtsx`
 
-Project: `3_SSIS/FuzzyFactory_SSIS/` (mở `FuzzyFactory_SSIS.slnx`), Target Server Version SQL Server 2022.
+Project: `3_SSIS/FuzzyFactory_SSIS/` (open `FuzzyFactory_SSIS.slnx`), Target Server Version SQL Server 2022.
 
-### 2.5.1. Connection Manager
+### 2.5.1. Connection managers
 
-| Tên | Loại | Cấu hình |
+| Name | Type | Configuration |
 |---|---|---|
-| `FF_Clean` | Flat File | File dataset `FuzzyFactory_Clean.csv`. Delimited, dấu phẩy, có dòng tiêu đề. **Locale = English (United States)** để đọc đúng dấu chấm thập phân trên máy để vùng Việt Nam. Kiểu cột: khóa và cờ `DT_I4`, tiền `DT_NUMERIC(10,2)`, ngày `DT_DBDATE`, chữ `DT_STR` |
+| `FF_Clean` | Flat File | The dataset file `FuzzyFactory_Clean.csv`. Delimited, comma, header row. **Locale = English (United States)** so that decimal points are read correctly on a machine with Vietnamese regional settings. Column types: keys and flags `DT_I4`, money `DT_NUMERIC(10,2)`, dates `DT_DBDATE`, text `DT_STR` |
 | `OLEDB_FuzzyFactoryDW` | OLE DB | Microsoft OLE DB Driver for SQL Server, `localhost`, database `FuzzyFactoryDW`, Windows Authentication |
 
-Đường dẫn file của `FF_Clean` là đường dẫn tuyệt đối, khi chạy trên máy khác phải sửa lại.
+The file path of `FF_Clean` is absolute and must be changed when the package runs on another machine.
 
 ![Flat File Connection](../images/C2_03_flatfile_connection.png)
 
-*Hình 2.2. Cấu hình Flat File Connection `FF_Clean`: trang General (Locale English (United States), có dòng tiêu đề) và trang Advanced (kiểu dữ liệu từng cột).*
+*Figure 2.2. Flat File Connection `FF_Clean`: General page (Locale English (United States), header row) and Advanced page (data type of each column).*
 
 ### 2.5.2. Control Flow
 
-Control Flow gồm 1 Execute SQL Task và 4 Data Flow Task, nối bằng ràng buộc Success:
+The Control Flow has 1 Execute SQL Task and 4 Data Flow Tasks, connected by Success constraints:
 
 ```
 CLEAR TABLES → LOAD DIM LEVEL 1 → LOAD DIM LEVEL 2 → LOAD DIM LEVEL 3 → LOAD FACT
 ```
 
-**CLEAR TABLES** là Execute SQL Task chạy các lệnh `DELETE FROM` trên 10 bảng. Bảng con xóa trước bảng cha (Fact_Session, rồi Dim_Campaign, Dim_Source, Dim_OrderMix, cuối cùng là các Dim còn lại) để không vi phạm khóa ngoại. Khối này chỉ xóa dữ liệu, không xóa hay tạo lại bảng, nên cấu trúc kho vẫn là cấu trúc tạo một lần bằng `02_create_all.sql`. Nhờ khối này, package chạy lại bao nhiêu lần cũng ra cùng một kết quả. Không có khối này thì lần chạy thứ hai sẽ lỗi trùng khóa chính.
+**CLEAR TABLES** is an Execute SQL Task that runs `DELETE FROM` on the 10 tables. Child tables are cleared before parent tables (Fact_Session, then Dim_Campaign, Dim_Source, Dim_OrderMix, and finally the other dimensions) so that no foreign key is violated. It only deletes data; it neither drops nor recreates tables, so the warehouse keeps the structure created once by `02_create_all.sql`. Thanks to this task the package gives the same result however many times it runs. Without it, the second run would fail with duplicate primary keys.
 
-Phải tách thành 4 Data Flow vì kho có khóa ngoại: bảng cha phải có dữ liệu trước bảng con. Level 1 gồm các Dim không phụ thuộc bảng nào, Level 2 gồm Dim_Source (cần Dim_ChannelGroup) và Dim_OrderMix (cần Dim_Product), Level 3 là Dim_Campaign (cần Dim_Source), cuối cùng là Fact_Session (cần mọi Dim).
+The load is split into 4 Data Flows because the warehouse has foreign keys: a parent table must be filled before its children. Level 1 holds the dimensions that depend on no other table, Level 2 holds Dim_Source (needs Dim_ChannelGroup) and Dim_OrderMix (needs Dim_Product), Level 3 is Dim_Campaign (needs Dim_Source), and Fact_Session comes last (needs every dimension).
 
 ![Control Flow](../images/C2_04_control_flow.png)
 
-*Hình 2.3. Control Flow của package sau khi chạy: cả 5 khối đều xanh.*
+*Figure 2.3. Control Flow of the package after a run: all 5 tasks are green.*
 
-### 2.5.3. Data Flow
+### 2.5.3. Data Flows
 
-Cả 4 Data Flow cùng đọc file phẳng qua `FF_Clean`:
+All 4 Data Flows read the flat file through `FF_Clean`:
 
-| Data Flow | Cấu trúc | Nhánh Sort → bảng đích |
+| Data Flow | Structure | Sort branch → target table |
 |---|---|---|
-| LOAD DIM LEVEL 1 | Flat File Source → **Multicast** → 6 nhánh **Sort** | DateKey → Dim_Date · DeviceKey → Dim_Device · VisitorTypeKey → Dim_VisitorType · LandingPageKey → Dim_LandingPage · ChannelGroupKey → Dim_ChannelGroup · PrimaryProductKey → Dim_Product |
-| LOAD DIM LEVEL 2 | Flat File Source → **Multicast** → 2 nhánh **Sort** | SourceKey → Dim_Source · OrderMixKey → Dim_OrderMix |
+| LOAD DIM LEVEL 1 | Flat File Source → **Multicast** → 6 **Sort** branches | DateKey → Dim_Date · DeviceKey → Dim_Device · VisitorTypeKey → Dim_VisitorType · LandingPageKey → Dim_LandingPage · ChannelGroupKey → Dim_ChannelGroup · PrimaryProductKey → Dim_Product |
+| LOAD DIM LEVEL 2 | Flat File Source → **Multicast** → 2 **Sort** branches | SourceKey → Dim_Source · OrderMixKey → Dim_OrderMix |
 | LOAD DIM LEVEL 3 | Flat File Source → **Sort** | CampaignKey → Dim_Campaign |
-| LOAD FACT | Flat File Source → OLE DB Destination | 26 cột đầu → Fact_Session |
+| LOAD FACT | Flat File Source → OLE DB Destination | First 26 columns → Fact_Session |
 
-Vai trò từng khối:
+Role of each component:
 
-- **Flat File Source** đọc 472.871 dòng. Ở nhánh Dim_Product bật *Retain null values* để giữ `LaunchDate` rỗng của dòng No Order.
-- **Multicast** nhân luồng dữ liệu thành nhiều nhánh giống hệt nhau, mỗi nhánh đi tới 1 bảng Dim. Nhờ đó file chỉ đọc 1 lần cho cả 6 bảng.
-- **Sort** sắp theo khóa của Dim và tick **Remove rows with duplicate sort values**. 472.871 dòng vào, mỗi khóa chỉ còn 1 dòng ra (ví dụ 1.096 ngày, 2 thiết bị). Chỉ để *Pass Through* các cột của bảng đích để Sort dùng ít bộ nhớ. Đây là cách tạo bảng Dim từ file phẳng **không cần bảng tạm và không cần Lookup**.
-- **OLE DB Destination** dùng *Table or view – fast load*, tick *Check constraints* để SQL Server kiểm tra khóa ngoại khi nạp. Ở nhánh Dim_Product, cột `PrimaryProductKey` được map vào `ProductKey`.
+- **Flat File Source** reads 472,871 rows. In the Dim_Product branch, *Retain null values* is on to keep the empty `LaunchDate` of the No Order row.
+- **Multicast** copies the data flow into several identical branches, one per dimension table, so the file is read only once for all 6 tables.
+- **Sort** sorts by the dimension key with **Remove rows with duplicate sort values** ticked. 472,871 rows go in and one row per key comes out (for example 1,096 dates, 2 devices). Only the target table's columns are set to *Pass Through*, so Sort uses less memory. This is how dimension tables are built from a flat file **without staging tables and without Lookup**.
+- **OLE DB Destination** uses *Table or view – fast load* with *Check constraints* ticked, so SQL Server checks foreign keys during the load. In the Dim_Product branch, column `PrimaryProductKey` is mapped to `ProductKey`.
 
 ![Data Flow LOAD DIM LEVEL 1](../images/C2_05_dft_dim_level1.png)
 
-*Hình 2.4. Data Flow LOAD DIM LEVEL 1 khi chạy: 472.871 dòng qua Multicast, mỗi nhánh Sort ra đúng số dòng của Dim (5, 4, 6, 2, 2, 1.096).*
+*Figure 2.4. Data Flow LOAD DIM LEVEL 1 during a run: 472,871 rows go through Multicast, and each Sort branch outputs exactly the number of rows of its dimension (5, 4, 6, 2, 2, 1,096).*
 
 ![Sort editor](../images/C2_06_sort_editor.png)
 
-*Hình 2.5. Cấu hình Sort Transformation (khóa sắp xếp, Remove rows with duplicate sort values).*
+*Figure 2.5. Sort Transformation settings (sort key, Remove rows with duplicate sort values).*
 
 ![Data Flow LEVEL 2, LEVEL 3, FACT](../images/C2_07_dft_level2_3_fact.png)
 
-*Hình 2.6. Data Flow LOAD DIM LEVEL 2, LEVEL 3 và LOAD FACT.*
+*Figure 2.6. Data Flows LOAD DIM LEVEL 2, LEVEL 3 and LOAD FACT.*
 
-## 2.6. Chạy package và kiểm tra
+## 2.6. Running the package and checking the result
 
-Thứ tự dựng kho trên một máy mới:
+Order of steps to build the warehouse on a new machine:
 
-1. SSMS: tạo database `FuzzyFactoryDW`, chạy `02_create_all.sql` (10 bảng rỗng).
-2. Mở project SSIS trong Visual Studio, sửa đường dẫn `FF_Clean` tới file dataset theo máy, bấm **Start**.
-3. SSMS: chạy `3_SSIS/sql/03_checks.sql`.
+1. SSMS: create database `FuzzyFactoryDW` and run `02_create_all.sql` (10 empty tables).
+2. Open the SSIS project in Visual Studio, point `FF_Clean` to the dataset file on that machine, and click **Start**.
+3. SSMS: run `3_SSIS/sql/03_checks.sql`.
 
-Kết quả chạy: package báo *Package execution completed with success*, khối CLEAR TABLES và cả 4 Data Flow đều xanh. Output ghi `Fact_Session wrote 472871 rows`.
+Result: the package reports *Package execution completed with success*, and CLEAR TABLES and all 4 Data Flows are green. The output log shows `Fact_Session wrote 472871 rows`.
 
-`03_checks.sql` so sánh kho với các số đối soát tính độc lập trên dataset. Kết quả **22/22 PASS**, và không có khóa ngoại nào ở trạng thái untrusted:
+`03_checks.sql` compares the warehouse with reconciliation totals computed independently on the dataset. The result is **22/22 PASS**, and no foreign key is left untrusted:
 
-| Chỉ số | Giá trị trong kho | Kết quả |
+| Measure | Value in the warehouse | Result |
 |---|---|---|
-| Sessions | 472.871 | PASS |
-| Pageviews | 1.188.124 | PASS |
-| Bounce sessions | 211.640 | PASS |
-| Orders | 32.313 | PASS |
-| Items | 40.025 | PASS |
-| Revenue | 1.938.509,75 | PASS |
-| COGS | 722.370,25 | PASS |
-| Refund items / amount | 1.731 / 85.338,69 | PASS |
-| Số ngày | 1.096 | PASS |
+| Sessions | 472,871 | PASS |
+| Pageviews | 1,188,124 | PASS |
+| Bounce sessions | 211,640 | PASS |
+| Orders | 32,313 | PASS |
+| Items | 40,025 | PASS |
+| Revenue | 1,938,509.75 | PASS |
+| COGS | 722,370.25 | PASS |
+| Refund items / amount | 1,731 / 85,338.69 | PASS |
+| Days | 1,096 | PASS |
 | ChannelGroup / Source / Campaign | 4 / 6 / 9 | PASS |
 | OrderMix / Product | 17 / 5 | PASS |
 | Device / VisitorType / LandingPage | 2 / 2 / 6 | PASS |
-| Conversion tổng | 6,83% | PASS |
+| Overall conversion | 6.83% | PASS |
 
 ![03_checks](../images/C2_08_checks.png)
 
-*Hình 2.7. Kết quả `03_checks.sql` trong SSMS: 22/22 PASS.*
+*Figure 2.7. Result of `03_checks.sql` in SSMS: 22/22 PASS.*
 
-## 2.7. Nhận xét
+## 2.7. Discussion
 
-- Dataset đã ở dạng phẳng và sạch nên package rất gọn: chỉ đọc file, tách nhánh, bỏ trùng và ghi bảng, không có bước biến đổi nào.
-- Đổi lại, Sort phải đọc toàn bộ 472.871 dòng ở mỗi nhánh để tạo những bảng Dim chỉ vài dòng. Với dữ liệu lớn hơn nhiều, nên tách file Dim riêng thay vì dùng một file phẳng.
-- Mỗi lần chạy, package xóa dữ liệu cũ rồi nạp lại toàn bộ (full reload). Với 472.871 dòng, một lần chạy mất khoảng 30 giây. Nạp tăng dần (incremental) nằm ngoài phạm vi đồ án.
+- Because the dataset is already flat and clean, the package is very compact: it only reads the file, splits it into branches, removes duplicates and writes the tables, with no transformation step.
+- The trade-off is that each Sort branch reads all 472,871 rows to build dimension tables of only a few rows. With much larger data, separate dimension files would be better than a single flat file.
+- Each run deletes the old data and reloads everything (full reload). With 472,871 rows a run takes about 30 seconds. Incremental loading is outside the scope of the project.

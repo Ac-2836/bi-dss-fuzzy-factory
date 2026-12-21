@@ -60,6 +60,12 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Dịch Ch.2, Ch.3, Ch.4 (MDX) sang tiếng Anh
+- **Đã làm:** dịch `Ch2_SSIS.md`, `Ch3_Cube.md`, `Ch4_Browser_MDX.md` sang tiếng Anh, số viết theo kiểu Anh (472,871; 6.83%) cho khớp Ch.1. Dịch chú thích trong 10 file `4_SSAS/mdx/Q01–Q10.mdx` để khớp với code trong báo cáo.
+- **Kiểm tra:** mọi hình vẫn giữ nguyên (7 / 6 / 11 hình). Code MDX không đổi, chỉ đổi chú thích (đã so từng token sau khi bỏ chú thích).
+- **Còn dở / rủi ro:** các hình `C4_Qxx_c_mdx.png` chụp lúc chú thích còn tiếng Việt không dấu; nếu hình có lộ phần chú thích thì nên chụp lại.
+- **Cần người kia làm:** không. Toàn bộ nháp báo cáo giờ đều bằng tiếng Anh.
+
 ### 2026-12-21 · A · Báo cáo viết tiếng Anh
 - **Đã làm:** chốt báo cáo viết **tiếng Anh**, bỏ yêu cầu "tiếng Việt" ở `AGENTS.md` mục 1 và `README.md`. Bỏ các yêu cầu B dịch nháp sang tiếng Việt ở các mục nhật ký trước.
 - **Còn dở / rủi ro:** nháp của A (`Ch2_SSIS.md`, `Ch3_Cube.md`, `Ch4_Browser_MDX.md`) còn bằng tiếng Việt, cần dịch sang tiếng Anh.

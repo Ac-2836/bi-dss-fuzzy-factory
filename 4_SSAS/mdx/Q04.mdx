@@ -1,6 +1,6 @@
-/* Q4. Trong cung kenh (gsearch nonbrand), cung thiet bi va cung quy, landing page nao thang trong cac dot A/B test?
-   Ky thuat: slicer theo campaign, NON EMPTY CROSSJOIN quy x thiet bi x trang dich.
-   Doi chieu: expected/Q04_gsearch_nonbrand_quarter_device_landing.csv */
+/* Q4. Within the same channel (gsearch nonbrand), device and quarter, which landing page wins each A/B test?
+   Technique: slicer on the campaign, NON EMPTY CROSSJOIN of quarter x device x landing page.
+   Reference: expected/Q04_gsearch_nonbrand_quarter_device_landing.csv */
 SELECT
     { [Measures].[Session Count], [Measures].[Bounce Rate], [Measures].[Conversion Rate] } ON COLUMNS,
     NON EMPTY CROSSJOIN( [Date].[Calendar].[Quarter].Members,

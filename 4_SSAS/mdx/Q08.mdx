@@ -1,6 +1,6 @@
-/* Q8. Khach quay lai den tu kenh nao, va ho chuyen doi tot hon khach moi bao nhieu?
-   Ky thuat: CROSSJOIN loai khach x nhom kenh; Session Share = ty trong trong tung loai khach.
-   Doi chieu: expected/Q08_visitor_channel.csv */
+/* Q8. Which channels do returning visitors come from, and how much better do they convert than new visitors?
+   Technique: CROSSJOIN of visitor type x channel group; Session Share = share within each visitor type.
+   Reference: expected/Q08_visitor_channel.csv */
 SELECT
     { [Measures].[Session Count], [Measures].[Session Share], [Measures].[Is Order], [Measures].[Conversion Rate] } ON COLUMNS,
     NON EMPTY CROSSJOIN( [Visitor Type].[Visitor Type].[Visitor Type].Members,

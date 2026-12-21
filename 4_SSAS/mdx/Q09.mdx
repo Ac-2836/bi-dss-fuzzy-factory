@@ -1,6 +1,6 @@
-/* Q9. Doanh nghiep co dang giam phu thuoc vao quang cao tra phi? Co cau kenh thay doi the nao theo quy?
-   Ky thuat: ty trong so voi tong ([Channel].[All]), them calculated member "Free" tren chieu Channel.
-   Doi chieu: expected/Q09_channel_share_quarter.csv */
+/* Q9. Is the business becoming less dependent on paid ads? How does the channel mix change by quarter?
+   Technique: share of the total ([Channel].[All]), plus a "Free" calculated member on the Channel dimension.
+   Reference: expected/Q09_channel_share_quarter.csv */
 WITH MEMBER [Channel].[Channel Hierarchy].[All].[Free (Organic + Direct)] AS
     [Channel].[Channel Hierarchy].[Organic Search] + [Channel].[Channel Hierarchy].[Direct Type-in]
 SELECT

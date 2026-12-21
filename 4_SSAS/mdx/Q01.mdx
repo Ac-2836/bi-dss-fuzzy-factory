@@ -1,6 +1,6 @@
-/* Q1. Luu luong, don hang, ty le chuyen doi va doanh thu tang truong the nao theo Nam -> Quy?
-   Ky thuat: hierarchy Calendar, PARALLELPERIOD (cung quy nam truoc).
-   Doi chieu: expected/Q01_quarter.csv */
+/* Q1. How do traffic, orders, conversion rate and revenue grow by Year -> Quarter?
+   Technique: Calendar hierarchy, PARALLELPERIOD (same quarter of the previous year).
+   Reference: expected/Q01_quarter.csv */
 WITH MEMBER [Measures].[Revenue YoY] AS
     IIF( (PARALLELPERIOD([Date].[Calendar].[Year], 1, [Date].[Calendar].CurrentMember), [Measures].[Revenue]) = 0,
          NULL,

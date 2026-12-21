@@ -1,6 +1,6 @@
-/* Q6. San pham chinh nao dan doanh thu, loi nhuan gop va bien loi nhuan?
-   Ky thuat: TOPCOUNT theo Revenue, calculated member ty trong doanh thu, FORMAT_STRING.
-   Doi chieu: expected/Q06_primary_product_total.csv */
+/* Q6. Which primary product drives revenue, gross profit and gross margin?
+   Technique: TOPCOUNT by Revenue, revenue-share calculated member, FORMAT_STRING.
+   Reference: expected/Q06_primary_product_total.csv */
 WITH MEMBER [Measures].[Revenue Share] AS
     [Measures].[Revenue] / ([Measures].[Revenue], [Order Mix].[Primary Product].[All]),
     FORMAT_STRING = "Percent"

@@ -1,6 +1,6 @@
-/* Q2. Kenh nao hieu qua nhat khi drill Channel Group -> Source -> Campaign?
-   Ky thuat: DESCENDANTS xuong cap Campaign, ORDER giam dan theo Conversion Rate (BDESC: bo qua cap cha).
-   Doi chieu: expected/Q02_campaign.csv */
+/* Q2. Which channel performs best when drilling Channel Group -> Source -> Campaign?
+   Technique: DESCENDANTS down to the Campaign level, ORDER descending by Conversion Rate (BDESC: ignore the parent level).
+   Reference: expected/Q02_campaign.csv */
 WITH MEMBER [Measures].[Source] AS [Channel].[Channel Hierarchy].CurrentMember.Parent.Name
      MEMBER [Measures].[Channel Group] AS [Channel].[Channel Hierarchy].CurrentMember.Parent.Parent.Name
 SELECT
