@@ -26,24 +26,20 @@
 
 ### Dữ liệu
 
-[Maven Fuzzy Factory](https://mavenanalytics.io/data-playground) (Maven Analytics): 7 file CSV trong `2_Dataset/`, dữ liệu từ 19/03/2012 đến 19/03/2015.
+Dataset của đồ án là **1 file phẳng**, mỗi dòng là 1 session (472.871 dòng, 19/03/2012 → 19/03/2015), tổng hợp từ bộ dữ liệu [Maven Fuzzy Factory](https://mavenanalytics.io/data-playground) (Maven Analytics).
 
-| Bảng | Số dòng |
+| File | Nội dung |
 |---|---|
-| website_sessions | 472.871 |
-| website_pageviews | 1.188.124 |
-| orders | 32.313 |
-| order_items | 40.025 |
-| order_item_refunds | 1.731 |
-| products | 4 |
+| `2_Dataset/flat/FuzzyFactory_Raw.csv` | Bản thô, 43 cột, còn ô trống (session không mua, đơn không mua kèm, đơn không hoàn tiền) |
+| `3_SSIS/prep/output/FuzzyFactory_Clean.csv` | Bản sạch, 59 cột, tạo bằng `python 3_SSIS/prep/clean_dataset.py`. SSIS đọc file này |
 
 ### Kiến trúc
 
 ```
-CSV (2_Dataset) ──Python──► CSV sạch ──SSIS──► SQL Server: FuzzyFactoryDW ──► SSAS cube: FuzzyFactory ──┬─► Cube Browser / MDX
-                                    │                                               ├─► Pivot Excel
-                                    │                                               └─► Power BI (Live)
-                                    └──► Python notebook (K-Means, Agglomerative) ──► 4 nhóm khách
+Raw ──clean_dataset.py──► Clean ──SSIS──► SQL Server: FuzzyFactoryDW ──► SSAS cube: FuzzyFactory ──┬─► MDX
+                                                     │                                              ├─► Pivot Excel
+                                                     │                                              └─► Power BI (Live)
+                                                     └──► Python notebook (K-Means, Agglomerative) ──► 4 nhóm khách
 ```
 
 ### Snowflake schema
@@ -98,8 +94,8 @@ Phụ lục: dự báo doanh thu tuần, SARIMA đạt độ chính xác 83,0%, 
 
 ```
 ├─ 1_Report/        Báo cáo docx/pdf · images/ (hình chụp) · drafts/ (bản nháp từng chương)
-├─ 2_Dataset/       7 CSV gốc (chỉ đọc)
-├─ 3_SSIS/          Solution SSIS · prep/ (Python chuẩn bị dữ liệu) · sql/ (DDL, script kiểm tra, đặc tả thiết kế)
+├─ 2_Dataset/       flat/FuzzyFactory_Raw.csv (dataset thô) · clean/ (bản sạch để nộp, không lên Git) · 7 CSV gốc của Maven (không dùng trong luồng xử lý)
+├─ 3_SSIS/          Solution SSIS · prep/ (clean_dataset.py: làm sạch dataset) · sql/ (DDL, script kiểm tra, đặc tả thiết kế)
 ├─ 4_SSAS/          Project SSAS · mdx/ (Q01–Q10, expected/) · Excel/ · PowerBI/
 ├─ 5_DataMining/    Notebook phân cụm, notebook dự báo (phụ lục) · outputs/
 ├─ 6_Videos/        Video demo (chỉ lưu trên Google Drive, không đưa lên Git)
@@ -117,7 +113,7 @@ Phụ lục: dự báo doanh thu tuần, SARIMA đạt độ chính xác 83,0%, 
 | | **Khải Hưng (A): Kho dữ liệu & OLAP** | **Phạm Minh Quân (B): Phân tích, Data mining & Báo cáo** |
 |---|---|---|
 | Thiết kế | Đặc tả cột, hình schema (B1b) | Đáp án chuẩn 10 câu bằng pandas (B1c) |
-| ETL | DDL (B2), Python chuẩn bị dữ liệu (B3), SSIS (B4–B6) | Dựng lại DW trên máy mình ở mốc S1 |
+| ETL | DDL (B2), làm sạch dataset (B3), SSIS (B4–B6) | Dựng lại DW trên máy mình ở mốc S1 |
 | OLAP | Cube SSAS + kiểm chứng (B7–B8) | Deploy lại cube trên máy mình ở mốc S2 |
 | 10 câu hỏi | Cube Browser + MDX (B9a) | Pivot Excel (B9b), Power BI (B10) |
 | Data mining | Đề xuất phân cụm (Q4) | Notebook phân cụm K-Means + Agglomerative (B11), dự báo LR + SARIMA ở phụ lục |
@@ -196,7 +192,7 @@ Trạng thái thực tế của từng bước xem ở [`TIEN_DO.md`](TIEN_DO.md
 > Phần này sẽ hoàn thiện ở bước B13.
 
 1. Tạo database `FuzzyFactoryDW` trên SQL Server, chạy `3_SSIS/sql/02_create_all.sql`.
-2. Chạy `python 3_SSIS/prep/prepare_dw.py` (cần pandas) để tạo file sạch `3_SSIS/prep/output/FuzzyFactory_Clean.csv`.
+2. Chạy `python 3_SSIS/prep/clean_dataset.py` (cần pandas) để làm sạch `2_Dataset/flat/FuzzyFactory_Raw.csv` thành `3_SSIS/prep/output/FuzzyFactory_Clean.csv`.
 3. Mở solution trong `3_SSIS/`, sửa đường dẫn Flat File tới `3_SSIS/prep/output/`, chạy package `Load_FuzzyFactoryDW.dtsx`. Kiểm tra bằng `3_SSIS/sql/03_checks.sql`.
 4. Mở project trong `4_SSAS/`, Deploy tới `localhost`.
 5. Mở `4_SSAS/Excel/*.xlsx` và `4_SSAS/PowerBI/*.pbix`. Hai file này kết nối Live tới cube vừa deploy.

@@ -60,6 +60,12 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Xóa prepare_dw.py, sửa README theo luồng Raw → Clean
+- **Đã làm:** xóa `3_SSIS/prep/prepare_dw.py` (script cũ đọc 6 CSV gốc, đã được thay bằng `clean_dataset.py`). Sửa `README.md`: mục Dữ liệu (dataset là file phẳng Raw/Clean), sơ đồ kiến trúc, cấu trúc repo, phân công B3, bước chạy lại. Sửa chú thích trong `.gitignore`.
+- **Kiểm tra:** code của A không còn đọc 6 CSV gốc; `README.md` không còn nhắc `prepare_dw.py`.
+- **Còn dở / rủi ro:** `00_design.md`, `AGENTS.md` (D9), `LO_TRINH_DO_AN.md` vẫn nhắc `prepare_dw.py` (file chung, chờ cả 2 đồng ý). Việc của B ở mục dưới vẫn còn, thêm: `FuzzyFactory_Clustering.ipynb` dòng 64 ghi file Clean "created by prepare_dw.py", đổi thành `clean_dataset.py`.
+- **Cần người kia làm:** pull; xem mục "Khép kín vòng dữ liệu" bên dưới.
+
 ### 2026-12-21 · A · Khép kín vòng dữ liệu: Raw → Clean, mọi thứ dùng file Clean
 - **Đã làm:** A chốt: **dataset của đồ án là file phẳng**, không liên quan tới 6 CSV gốc. Dựng lại bản trước khi làm sạch `2_Dataset/flat/FuzzyFactory_Raw.csv` (472.871 dòng × 43 cột, còn ô trống ở session không mua / đơn không mua kèm / đơn không hoàn tiền, `AdContent` còn chữ `NULL`, chưa có cột ngày, SessionCount, IsBounce, IsOrder, MixName). Viết `3_SSIS/prep/clean_dataset.py`: Raw → `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (điền ô trống, tách ngày, thêm cột dẫn xuất, tự đối soát 21 chỉ số). Đổi `4_SSAS/mdx/expected/build_expected.py` sang đọc file Clean thay cho 6 CSV gốc.
 - **Kiểm tra:** `clean_dataset.py` 21/21 PASS, file Clean ra **giống hệt từng byte** bản cũ (nên kho, cube, MDX không cần chạy lại). `build_expected.py` 15/15 PASS, 21 file đáp án không đổi nội dung.

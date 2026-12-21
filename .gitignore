@@ -18,7 +18,7 @@ __pycache__/
 # Videos are large: share via Google Drive only
 6_Videos/*
 !6_Videos/.gitkeep
-# CSV sach do prepare_dw.py sinh ra, chay lai la co
+# CSV sach do clean_dataset.py sinh ra, chay lai la co
 3_SSIS/prep/output/
 check_env_B.txt
 # Ban sao file phang de nop Drive (135 MB, vuot gioi han 100 MB cua GitHub)
