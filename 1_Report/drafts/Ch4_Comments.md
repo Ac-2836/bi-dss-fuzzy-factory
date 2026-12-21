@@ -5,7 +5,7 @@
 ## Question 1. Growth over time
 
 The business grows very fast: revenue reached 393,248 USD in 2013 and 1,075,612 USD in 2014 (2.74 times). Growth comes from both traffic (2014 sessions are 2.07 times 2013) and quality, as the conversion rate rose steadily from 4.14% (2012) to 6.60% (2013), 7.22% (2014) and 8.44% (Q1 2015). Every year, revenue peaks in November–December (November 2012, December 2013, December 2014). 2015 only has data up to 19/03, so it cannot be compared as a full year; quarter on quarter, Q1 2015 is still 78.4% above Q1 2014.
-**Decision:** build stock and raise the ad budget from mid-November. The size of the holiday uplift can be taken from the forecasting model in Appendix A.
+**Decision:** build stock and raise the ad budget from mid-November. The size of the uplift can be read from the November–December months of previous years (Q1).
 
 ## Question 2. Channel performance
 

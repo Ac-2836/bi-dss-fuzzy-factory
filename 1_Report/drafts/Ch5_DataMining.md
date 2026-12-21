@@ -1,6 +1,6 @@
 # CHAPTER 5. DATA MINING: SESSION CLUSTERING
 
-> Draft by B. Budget about 10 pages. Notebook: `5_DataMining/FuzzyFactory_Clustering.ipynb` (runs in about 40 seconds). The revenue forecast (Linear Regression, SARIMA) is in Appendix A.
+> Draft by B. Budget about 10 pages. Notebook: `5_DataMining/FuzzyFactory_Clustering.ipynb` (runs in about 40 seconds).
 
 ## 5.1. Problem
 

@@ -16,24 +16,23 @@
 | SSMS 22 | Đã cài | Chạy SQL kiểm tra, cấp quyền |
 | Power BI Desktop 2.160 | Đã cài | Kết nối Live tới cube |
 | Excel (Microsoft 365) | Đã cài | Pivot kết nối cube |
-| Python 3.11: pandas, scikit-learn, statsmodels, matplotlib, Jupyter | Đã có | **Thiếu `pyodbc`**, cài ở Bước 11 |
+| Python 3.11: pandas, scikit-learn, scipy, matplotlib, Jupyter | Đã có | **Thiếu `pyodbc`**, cài ở Bước 11 |
 | OLE DB Driver 18 và 19 cho SQL Server | Đã có | Driver 19 mặc định bắt mã hóa, dễ lỗi chứng chỉ (xem rủi ro R6) |
 
 **Kết luận:** không phải cài thêm phần mềm lớn nào.
 
 ### A2. Dataset (đã đo)
 
-| Bảng | Số dòng | Kiểm tra toàn vẹn |
-|---|---|---|
-| website_sessions | 472.871 | PK duy nhất, 394.318 user, 78.553 session quay lại |
-| website_pageviews | 1.188.124 | Session nào cũng có ≥1 pageview (1–7, TB 2,51) |
-| orders | 32.313 | Mỗi session tối đa 1 đơn, user_id khớp 100% với session |
-| order_items | 40.025 | Đơn có 1 hoặc 2 món, tổng tiền item = tiền đơn (100%) |
-| order_item_refunds | 1.731 | Hoàn toàn bộ món (không có hoàn một phần) |
-| products | 4 | Giá cố định: 49,99 / 59,99 / 45,99 / 29,99 |
+Dataset là **1 file phẳng, mỗi dòng 1 session** (472.871 dòng), tổng hợp từ Maven Fuzzy Factory (quyết định D1):
 
+| File | Cột | Nội dung |
+|---|---|---|
+| `2_Dataset/flat/FuzzyFactory_Raw.csv` | 43 | Bản thô: session, kênh, thiết bị, landing page, số trang, cờ phễu, đơn hàng. Session không mua / đơn không mua kèm / đơn không hoàn tiền để trống |
+| `3_SSIS/prep/output/FuzzyFactory_Clean.csv` | 59 | Bản sạch do `clean_dataset.py` tạo. Mọi phần của đồ án chỉ dùng file này |
+
+- `SessionID` duy nhất, 394.318 user, 78.553 session quay lại. Session nào cũng có ≥1 pageview (1–7, TB 2,51). Mỗi session tối đa 1 đơn, đơn có 1 hoặc 2 món. Hoàn tiền luôn là hoàn toàn bộ món.
 - Thời gian: **19/03/2012 → 19/03/2015**, có đủ 1.096 ngày liên tục. **Năm 2015 chỉ có 2,5 tháng**, so sánh theo năm phải chú thích hoặc chỉ so Q1.
-- Kênh: có 9 tổ hợp `source/campaign/content/referer`, tạo thành phân cấp **chặt** ChannelGroup (4) → Source (6) → Campaign (9). Mỗi campaign có đúng 1 content (quan hệ 1:1), nên `utm_content` chỉ là **thuộc tính** của Campaign, không phải một tầng riêng.
+- Kênh: có 9 tổ hợp kênh, tạo thành phân cấp **chặt** ChannelGroup (4) → Source (6) → Campaign (9). Mỗi campaign có đúng 1 content (quan hệ 1:1), nên `AdContent` chỉ là **thuộc tính** của Campaign, không phải một tầng riêng.
 - Landing page: `/home`, `/lander-1` … `/lander-5` (các phiên bản A/B test).
 - Phễu: products 261.231 → trang sản phẩm 210.214 → cart 94.953 → shipping 64.484 → billing 52.058 → đơn 32.313.
 - Bounce (session chỉ có 1 pageview): 211.640 (44,8%).
@@ -58,31 +57,26 @@
 
 | Yêu cầu | Làm được? | Mức hoàn thiện dự kiến | Lý do |
 |---|---|---|---|
-| 1. SSIS | Có | **9/10** | Theo yêu cầu giảng viên (D9): xử lý trước bằng Python (gom 1,19 triệu pageview, phân kênh, gán khóa, tự đối soát), SSIS dùng Multicast + Sort tách 1 file phẳng ra từng Dim, nạp theo thứ tự cha→con. |
+| 1. SSIS | Có | **9/10** | Theo yêu cầu giảng viên (D9): SSIS đọc thẳng file dataset đã làm sạch, dùng Multicast + Sort tách ra từng Dim, nạp theo thứ tự cha→con. |
 | 2a. Schema + cube | Có | **9/10** | Snowflake có 2 nhánh thật (Kênh 3 tầng; Tổ hợp đơn → Sản phẩm). Cube có hierarchy, measure dạng distinct count, khoảng 12 calculated measure (tỷ lệ). |
 | 2b. SSAS Browser + Power BI (10 câu) | Có | **9/10** | Câu hỏi gắn với quyết định thật (ngân sách kênh, bid theo thiết bị, A/B landing, phễu). Có số liệu thật để nhận xét. |
 | 2c. MDX | Có | **9/10** | Dùng được TOPCOUNT, WITH MEMBER, WHERE slicer, CROSSJOIN, DESCENDANTS (drill-down), PARALLELPERIOD (tăng trưởng YoY), FILTER. |
 | 2d. Pivot Excel | Có | **9/10** | Kết nối thẳng cube, 1 sheet cho mỗi câu. |
-| 3. Data mining (2 thuật toán) | Có | **8/10** | Dự báo doanh thu theo tuần: Linear Regression và SARIMA. Xem A4. |
+| 3. Data mining (2 thuật toán) | Có | **8/10** | Phân cụm session: K-Means và Agglomerative (Ward). Xem A4. |
 | Giới hạn 100 trang | Có rủi ro | — | Đồ án mẫu dài hơn 220 trang. Phải có ngân sách trang (Bước 12). |
 
 **Dự kiến tổng thể: 8,5–9/10**, nếu giữ kỷ luật số trang và chụp hình đầy đủ ngay trong lúc làm.
 
 ### A4. Phản biện quan trọng nhất: Data mining
 
-Mình đã chạy thử thật trên dữ liệu:
-
 | Phương án | Kết quả đo | Đánh giá |
 |---|---|---|
-| **Phân lớp**: dự đoán session có ra đơn không (Decision Tree / Logistic Regression / Random Forest), chỉ dùng thông tin có lúc khách vào web | Chia theo thời gian: AUC ≈ **0,61**, lift ở decile đầu chỉ **1,4 lần** | **Loại.** Mô hình thực chất chỉ học được luật "desktop mua nhiều hơn mobile", điều mà Pivot table (câu Q3) đã cho thấy, nên không mang lại phát hiện mới. Thêm số trang đã xem hay các cờ phễu thì **rò rỉ nhãn**. |
-| **Dự báo doanh thu theo tuần**: train đến 08/2014, dự báo một lần cho 28 tuần (09/2014 → 03/2015, có mùa lễ) | MAPE: Holt-Winters 11,4% · **SARIMA 16,5%** · Random Forest 23,5% · **Linear Regression 24,8%** · SVR 41% · Gradient Boosting 47% | **Chọn.** Trả lời câu "tương lai ra sao" mà OLAP không trả lời được. |
+| **Phân lớp**: dự đoán session có ra đơn không (Decision Tree, Logistic Regression, Random Forest, KNN), chỉ dùng thông tin có lúc khách vào web | AUC ≈ **0,58–0,61**; KNN accuracy 0,933 = đoán "không mua" cho tất cả | **Loại.** Mô hình chỉ học được luật "desktop mua nhiều hơn mobile", Pivot table (Q3) đã cho thấy |
+| **Dự báo doanh thu tuần** (Linear Regression, SARIMA) | Đã làm thử | **Bỏ** (chốt 21/12/2026). Giảng viên hỏi theo khung phân cụm/phân lớp |
+| **Phân cụm session** (K-Means, Agglomerative Ward), k = 4, 6 đặc trưng | Silhouette 0,469 / 0,455; hai thuật toán khớp nhau ARI 0,754 | **Chọn** (D7). Ra 4 nhóm khách; nhóm "đi sâu vào phễu" chỉ 15% session nhưng mang 87,5% doanh thu |
 
-**Đã chốt: Linear Regression và SARIMA, dự báo doanh thu theo tuần ở tầm 28 tuần.**
-- **Vì sao chọn SARIMA:** ARIMA là lõi của *Microsoft Time Series*, một trong 9 thuật toán data mining chính thức của SSAS, nên dẫn từ chính công cụ của môn học. SARIMA cũng thắng Linear Regression rõ ràng (16,5% so với 24,8%).
-- **Vì sao không chọn Holt-Winters:** số tốt nhất, nhưng bản chất là phương pháp thống kê (làm trơn hàm mũ), nên giảng viên có thể không công nhận là data mining. Giữ làm dự phòng.
-- **Vì sao không chọn Random Forest, Gradient Boosting, SVR, KNN:** các thuật toán cây và láng giềng không ngoại suy được xu hướng tăng. Thêm vào đó chỉ có 127 tuần để train, quá ít cho mô hình ML phức tạp.
-- **Giới hạn phải ghi rõ trong báo cáo:** nếu chỉ dự báo tuần kế tiếp thì không mô hình nào hơn cách đoán "tuần sau bằng tuần này" (lệch khoảng 9%). Giá trị của mô hình nằm ở tầm dài hạn, dùng cho lập ngân sách quý và chuẩn bị hàng mùa lễ.
-- Số trên là kết quả thử nhanh. Tham số SARIMA chính thức chọn bằng AIC ở Bước 11, có thể xê dịch vài phần trăm.
+- **Vì sao Agglomerative:** dễ giải thích bằng dendrogram, kiểm chứng số cụm độc lập với K-Means. Chạy trên mẫu vì cần bộ nhớ O(n²).
+- **Vì sao không dùng KNN:** KNN là thuật toán phân lớp, không phải phân cụm, và đã thử ở dòng đầu bảng.
 
 ### A5. Phản biện về thiết kế fact theo session (đã phát hiện và sửa)
 
@@ -131,7 +125,7 @@ Dim_LandingPage(6)◄┘
 | Dim_ChannelGroup | ChannelGroupKey, ChannelGroupName (Paid Search / Paid Social / Organic Search / Direct Type-in), IsPaid |
 | Dim_Source | SourceKey, SourceName, ChannelGroupKey. Khóa theo cặp (nhóm, nguồn): gsearch trả phí và gsearch organic là 2 dòng khác nhau |
 | Dim_Campaign | CampaignKey, CampaignName, AdContent (thuộc tính), ChannelCode (khóa tự nhiên), SourceKey |
-| Dim_Date | DateKey (yyyymmdd), FullDate, Day, Month, MonthName, Quarter, Year, DayOfWeek, DayName, IsWeekend, WeekStart (ngày thứ Hai đầu tuần, dùng cho dự báo) |
+| Dim_Date | DateKey (yyyymmdd), FullDate, Day, Month, MonthName, Quarter, Year, DayOfWeek, DayName, IsWeekend, WeekStart (ngày thứ Hai đầu tuần) |
 | Dim_Device | DeviceKey, DeviceType |
 | Dim_VisitorType | VisitorTypeKey, VisitorType (New/Repeat) |
 | Dim_LandingPage | LandingPageKey, LandingUrl, PageType (Homepage/Lander) |
@@ -139,14 +133,14 @@ Dim_LandingPage(6)◄┘
 | Dim_OrderMix | OrderMixKey, PrimaryProductKey (FK), CrossSellProductName, ItemCount, MixName |
 | **Fact_Session** | SessionID (degenerate), UserID, DateKey, CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey · **Measures:** SessionCount, PageviewCount, IsBounce, ReachedProducts, ReachedProductPage, ReachedCart, ReachedShipping, ReachedBilling, IsOrder, ItemsPurchased, Revenue, COGS, PrimaryRevenue, CrossSellRevenue, RefundItems, PrimaryRefundItems, CrossSellRefundItems, RefundAmount |
 
-**Quy tắc phân kênh** (chỉ cài ở 1 chỗ, Bước 4):
+**Các kênh trong dataset** (chi tiết ở `00_design.md` mục 2.1):
 
-| utm_source | http_referer | → ChannelGroup / Source / Campaign (AdContent) |
+| ChannelGroup | Source | Campaign |
 |---|---|---|
-| gsearch, bsearch | — | Paid Search / gsearch\|bsearch / brand\|nonbrand / g_ad_x\|b_ad_x |
-| socialbook | — | Paid Social / socialbook / pilot\|desktop_targeted / social_ad_x |
-| NULL | có (gsearch/bsearch) | Organic Search / gsearch\|bsearch / organic / organic |
-| NULL | NULL | Direct Type-in / direct / direct / direct |
+| Paid Search | gsearch, bsearch | brand, nonbrand |
+| Paid Social | socialbook | pilot, desktop_targeted |
+| Organic Search | gsearch, bsearch | organic |
+| Direct Type-in | direct | direct |
 
 **Calculated measures trong cube:** Conversion Rate, Bounce Rate, Pages/Session, Revenue/Session, AOV, Gross Profit, Gross Margin %, Items/Order, Cross-sell Rate, Refund Rate, các tỷ lệ chuyển bước phễu (Products→Product page→Cart→Shipping→Billing→Order), Unique Users (distinct count).
 
@@ -235,16 +229,13 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 
 ---
 
-### BƯỚC 3 — Chuẩn bị dữ liệu bằng Python (~10 giây chạy) ✅
+### BƯỚC 3 — Làm sạch dataset (~10 giây chạy) ✅
 
-**Tổng quan:** theo yêu cầu của giảng viên, mọi xử lý (làm sạch, gom 1,19 triệu pageview, phân kênh, gán khóa thay thế, ghép đơn hàng) làm **trước SSIS** bằng `3_SSIS/prep/prepare_dw.py`. Script ghi ra **1 file phẳng** `FuzzyFactory_Clean.csv` (mỗi dòng là 1 session, có khóa + thuộc tính của mọi Dim + measure). Chi tiết ở `00_design.md` mục 2.
-**Mục tiêu:** có file `3_SSIS/prep/output/FuzzyFactory_Clean.csv`. Script in toàn `PASS` (22 chỉ số đối soát + 19 kiểm tra cho các nhánh Sort).
+**Tổng quan:** `3_SSIS/prep/clean_dataset.py` đọc dataset thô `2_Dataset/flat/FuzzyFactory_Raw.csv`, điền ô trống, tách ngày, thêm cột dẫn xuất, ghi ra `FuzzyFactory_Clean.csv` (mỗi dòng là 1 session, có khóa + thuộc tính của mọi Dim + measure). Chi tiết ở `00_design.md` mục 2.
+**Mục tiêu:** có file `3_SSIS/prep/output/FuzzyFactory_Clean.csv`. Script in toàn `PASS` (21 chỉ số).
 **Kiểm tra:** script tự đối soát với số ở A2. Có chỉ số sai thì dừng và không ghi file.
 
-1. [Bạn] Mở terminal ở thư mục gốc repo → `python 3_SSIS/prep/prepare_dw.py`.
-2. [Bạn] Chụp màn hình kết quả có toàn PASS.
-
-**Checklist hình:** `C2_03_python_prep.png` (kết quả chạy), 1–2 đoạn code tiêu biểu (gom pageview, phân kênh) để đưa vào báo cáo.
+1. [Bạn] Mở terminal ở thư mục gốc repo → `python 3_SSIS/prep/clean_dataset.py`.
 
 ---
 
@@ -361,24 +352,13 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 
 ### BƯỚC 11 — Data mining (~5–6 giờ)
 
-> **Đã đổi theo Q4 (chốt 20/12/2026, xem D7):** Chương 5 là phân cụm session bằng K-Means và Agglomerative (`5_DataMining/FuzzyFactory_Clustering.ipynb`). Nội dung dự báo dưới đây giữ nguyên và chuyển thành **Phụ lục A** của báo cáo.
-
-**Tổng quan:** dự báo **doanh thu theo tuần** bằng 2 thuật toán, **Linear Regression** và **SARIMA**, rồi so sánh để chọn mô hình dùng lập kế hoạch. Notebook đọc dữ liệu **từ DW** (Fact_Session + Dim_Date) để thể hiện kho dữ liệu được tái sử dụng. Không tạo fact mới.
-**Mục tiêu:** `5_DataMining/FuzzyFactory_Forecast.ipynb` chạy được từ đầu đến cuối. Có so sánh 2 thuật toán bằng MAE, RMSE, MAPE trên 28 tuần test, có dự báo 12 tuần sau 03/2015 kèm khoảng tin cậy, và có diễn giải kinh doanh.
-**Kiểm tra:** Restart & Run All không lỗi. Tổng doanh thu đọc từ DW = 1.938.509,75. SARIMA tốt hơn Linear Regression (kỳ vọng MAPE khoảng 16–17% so với khoảng 25%). Có biểu đồ thực tế so với dự báo của cả 2 mô hình trên cùng một trục.
+**Tổng quan:** phân cụm session bằng **K-Means** và **Agglomerative (Ward)**, k = 4, 6 đặc trưng (log số trang, độ sâu phễu, mobile, khách quay lại, kênh trả phí, lander), rồi so sánh 2 thuật toán (quyết định D7). Notebook đọc từ DW; máy không có DW thì đọc file Clean.
+**Mục tiêu:** `5_DataMining/FuzzyFactory_Clustering.ipynb` chạy được từ đầu đến cuối, có bảng so sánh (silhouette, Davies-Bouldin, ARI), dendrogram, hồ sơ 4 nhóm và diễn giải kinh doanh.
+**Kiểm tra:** Restart & Run All không lỗi. Tổng 472.871 session, doanh thu 1.938.509,75. ARI ≈ 0,75.
 
 1. [Bạn hoặc Claude] Chạy `pip install pyodbc`.
-2. [Claude] Viết notebook:
-   1. **Đọc dữ liệu:** kết nối `localhost/FuzzyFactoryDW`, `SUM(Revenue)` theo tuần từ Fact_Session JOIN Dim_Date. Bỏ tuần đầu và tuần cuối vì không đủ 7 ngày. Còn 155 tuần.
-   2. **Khám phá dữ liệu (EDA):** biểu đồ chuỗi, phân rã xu hướng và mùa vụ (seasonal decompose), đánh dấu các mốc ra mắt sản phẩm và mùa lễ.
-   3. **Chia dữ liệu theo thời gian, không xáo trộn:** train đến 31/08/2014 (127 tuần), test 28 tuần.
-   4. **Mô hình 1, Linear Regression:** đặc trưng gồm xu hướng (chỉ số tuần), mùa vụ Fourier (sin/cos chu kỳ 52 tuần) và biến cờ mùa lễ (20/11–24/12, nửa đầu tháng 2). Diễn giải hệ số.
-   5. **Mô hình 2, SARIMA:** áp dụng trên log(doanh thu). Chọn bậc `(p,d,q)(P,D,Q,52)` bằng AIC trên tập train, thử khoảng vài chục cấu hình. Kiểm tra tính dừng (ADF), đọc ACF/PACF, kiểm tra phần dư (Ljung-Box).
-   6. **Đánh giá:** MAE, RMSE, MAPE trên tập test. Thêm cách đoán ngây thơ "bằng cùng kỳ năm trước" làm mốc tham chiếu.
-   7. **Dự báo:** train lại mô hình thắng trên toàn bộ dữ liệu, dự báo 12 tuần tới kèm khoảng tin cậy 95%.
-   8. **Xuất kết quả:** lưu `5_DataMining/outputs/forecast.csv`. Tùy chọn nạp ngược vào Power BI.
-3. [Bạn] Chạy lại notebook trên máy, chụp các hình chính: chuỗi gốc, phân rã, ACF/PACF, bảng so sánh, biểu đồ dự báo.
-4. *(Dự phòng)* Nếu giảng viên chấp nhận Holt-Winters, có thể thêm vào như mốc tham chiếu thứ ba (MAPE khoảng 11%). Không thay cặp chính.
+2. [Claude] Viết notebook: đọc dữ liệu, chuẩn hóa đặc trưng, chọn k bằng elbow + silhouette, chạy K-Means trên toàn bộ, Agglomerative trên mẫu, so sánh, vẽ dendrogram, lập hồ sơ nhóm, lưu `5_DataMining/outputs/`.
+3. [Bạn] Chạy lại notebook trên máy, chụp các hình chính.
 
 ---
 

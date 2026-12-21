@@ -21,7 +21,7 @@ Get-ItemProperty $keys -ErrorAction SilentlyContinue |
 
 "== Python"
 python -c "import sys; print(sys.version.split()[0])"
-foreach ($m in 'pandas', 'sklearn', 'statsmodels', 'matplotlib', 'pyodbc') {
+foreach ($m in 'pandas', 'sklearn', 'scipy', 'matplotlib', 'pyodbc') {
     python -c "import $m; print('$m', getattr($m, '__version__', 'ok'))" 2>$null
     if ($LASTEXITCODE -ne 0) { "$m : THIẾU" }
 }

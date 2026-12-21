@@ -4,10 +4,10 @@
 
 ## 6.1. Results
 
-- **Data warehouse:** the `FuzzyFactoryDW` warehouse follows a snowflake schema with 1 fact table, `Fact_Session` (472,871 rows), and 9 dimension tables. Data is prepared in Python and loaded with SSIS (Multicast, Sort). All 22 reconciliation checks match the source data.
+- **Data warehouse:** the `FuzzyFactoryDW` warehouse follows a snowflake schema with 1 fact table, `Fact_Session` (472,871 rows), and 9 dimension tables. It is loaded from a single flat dataset with SSIS (Multicast, Sort). All 22 reconciliation checks match the source data.
 - **OLAP cube:** the `FuzzyFactory` cube on SSAS Multidimensional has 6 dimensions, 19 measures and 18 calculated members. Every ratio is computed as total/total.
 - **Analysis:** 10 management questions are answered with 3 tools on the same cube (MDX, Excel PivotTables, Power BI). All 3 tools return the same numbers, which match 10/10 the reference answers computed independently in Python.
-- **Data mining:** sessions are clustered with K-Means and Agglomerative, giving 4 visitor groups. The 2 algorithms agree (ARI 0.754). A weekly revenue forecast with SARIMA reaches 83% accuracy (Appendix A).
+- **Data mining:** sessions are clustered with K-Means and Agglomerative, giving 4 visitor groups. The 2 algorithms agree (ARI 0.754).
 
 ## 6.2. Key findings for decision makers
 
@@ -29,7 +29,6 @@
 - Add ad cost data to compute cost per acquisition (CPA) and ROI by campaign.
 - Use incremental loads instead of full reloads, and schedule the SSIS package to run automatically.
 - Assign a K-Means cluster to each new session on arrival to personalise landing pages and bids.
-- Refresh the forecasting model weekly and feed the forecast into Power BI.
 
 ## References
 
@@ -38,5 +37,5 @@
 3. Microsoft. *Analysis Services Multidimensional and MDX reference*. Microsoft Learn.
 4. Microsoft. *Power BI: Connect to SSAS multidimensional models*. Microsoft Learn.
 5. Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
-6. Seabold, S. & Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. *Proceedings of the 9th Python in Science Conference*.
+6. Virtanen, P. et al. (2020). SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python. *Nature Methods*, 17, 261–272.
 7. Kimball, R. & Ross, M. (2013). *The Data Warehouse Toolkit* (3rd ed.). Wiley.

@@ -18,26 +18,26 @@
 
 | # | Quyết định | Lý do (tóm tắt) |
 |---|---|---|
-| D1 | Dataset **Maven Fuzzy Factory** (7 CSV trong `2_Dataset/`, chỉ đọc, không sửa) | Sạch, khóa khớp 100%, đủ cho mọi yêu cầu |
+| D1 | Dataset là **1 file phẳng, mỗi dòng 1 session** (tổng hợp từ Maven Fuzzy Factory): bản thô `2_Dataset/flat/FuzzyFactory_Raw.csv` → `3_SSIS/prep/clean_dataset.py` → `FuzzyFactory_Clean.csv`. **Mọi phần của đồ án chỉ dùng file Clean** (chốt 21/12/2026) | Khóa khớp 100%, đủ cho mọi yêu cầu, báo cáo không có phần tiền xử lý nhiều bảng |
 | D2 | **Một bảng fact duy nhất: `Fact_Session`**, mỗi dòng là một session (472.871 dòng) | Phân tích được marketing và phễu chuyển đổi, phù hợp hướng DSS. Nhóm chỉ học star/snowflake, nên không làm galaxy |
 | D3 | **Snowflake** có 2 nhánh: `Dim_Campaign → Dim_Source → Dim_ChannelGroup` và `Dim_OrderMix → Dim_Product`. Các dim còn lại phẳng | Phân cấp kênh là phân cấp chặt. OrderMix sửa lỗi mất thông tin về sản phẩm mua kèm |
 | D4 | Kênh có **3 tầng** (không có tầng Content vì content và campaign là 1:1). `utm_content` là thuộc tính của Campaign | Đã kiểm tra trên dữ liệu |
-| D5 | Quy tắc phân kênh: có `utm_source` → Paid Search (gsearch/bsearch) hoặc Paid Social (socialbook). `utm_source` NULL nhưng có `http_referer` → Organic Search. Cả hai NULL → Direct Type-in | Quy tắc nghiệp vụ do nhóm đặt, phải trình bày trong báo cáo |
+| D5 | Phân kênh 4 nhóm: Paid Search (quảng cáo gsearch/bsearch), Paid Social (socialbook), Organic Search (vào từ máy tìm kiếm, không qua quảng cáo), Direct Type-in (gõ thẳng địa chỉ). Cột kênh có sẵn trong dataset | Quy tắc nghiệp vụ, phải trình bày trong báo cáo |
 | D6 | Tỷ lệ (conversion, bounce…) luôn là **calculated member** = tổng/tổng | Không bao giờ dùng Avg/Sum trên cột tỷ lệ |
-| D7 | Data mining (đổi theo Q4, chốt 20/12/2026): **phân cụm session**, so sánh **K-Means** và **Agglomerative (Ward)**, k = 4, 6 đặc trưng (log số trang, độ sâu phễu, mobile, khách quay lại, kênh trả phí, lander). Notebook `5_DataMining/FuzzyFactory_Clustering.ipynb`. Dự báo doanh thu tuần (LR + SARIMA, `FuzzyFactory_Forecast.ipynb`) chuyển xuống **phụ lục** | Giảng viên hỏi theo khung phân cụm/phân lớp. Phân lớp đã thử và bị loại (AUC 0,58–0,61). Hai thuật toán ra cùng 4 nhóm (ARI 0,754) |
-| D9 | **Luật ETL của giảng viên:** SSIS xử lý càng ít càng tốt. Không bảng tạm/staging, không drop/create bảng trong package, không Lookup. Chỉ dùng các khối trong bài lab (**Multicast, Sort**). Mọi xử lý làm trước bằng Python (`3_SSIS/prep/prepare_dw.py` ghi 1 file phẳng `FuzzyFactory_Clean.csv`, khóa thay thế gán sẵn). SSIS: Flat File Source → Multicast → Sort (bỏ trùng theo khóa) → từng Dim, rồi nạp Fact; 4 Data Flow theo thứ tự cha→con (`00_design.md` mục 3). Bảng tạo 1 lần bằng `02_create_all.sql` trong SSMS | Yêu cầu của giảng viên, lớp đã được thông báo (15/12/2026) |
+| D7 | Data mining (đổi theo Q4, chốt 20/12/2026): **phân cụm session**, so sánh **K-Means** và **Agglomerative (Ward)**, k = 4, 6 đặc trưng (log số trang, độ sâu phễu, mobile, khách quay lại, kênh trả phí, lander). Notebook `5_DataMining/FuzzyFactory_Clustering.ipynb`. **Không làm mô hình dự báo** (bỏ hẳn 21/12/2026) | Giảng viên hỏi theo khung phân cụm/phân lớp. Phân lớp đã thử và bị loại (AUC 0,58–0,61). Hai thuật toán ra cùng 4 nhóm (ARI 0,754) |
+| D9 | **Luật ETL của giảng viên:** SSIS xử lý càng ít càng tốt. Không bảng tạm/staging, không drop/create bảng trong package, không Lookup. Chỉ dùng các khối trong bài lab (**Multicast, Sort**). SSIS đọc thẳng file dataset `FuzzyFactory_Clean.csv` (khóa có sẵn trong file). SSIS: Flat File Source → Multicast → Sort (bỏ trùng theo khóa) → từng Dim, rồi nạp Fact; 4 Data Flow theo thứ tự cha→con (`00_design.md` mục 3). Bảng tạo 1 lần bằng `02_create_all.sql` trong SSMS | Yêu cầu của giảng viên, lớp đã được thông báo (15/12/2026) |
 | D8 | **10 câu hỏi đã chốt** ở mục B2 của `LO_TRINH_DO_AN.md`. **Bỏ `Dim_Hour`** (câu theo giờ không có insight) | Mỗi câu đã kiểm chứng trên dữ liệu thật và đều dẫn tới một quyết định (chốt 15/12/2026) |
 
 Schema chi tiết (bảng, cột) xem `LO_TRINH_DO_AN.md` mục B1. Đặc tả cột chính thức: **`3_SSIS/sql/00_design.md`**. **Đây là "hợp đồng" giữa 2 người.** Tên bảng, cột, measure trong file đó không được tự ý đổi.
 
 ## 3. Môi trường và tên gọi
 
-- SQL Server 2022: `localhost`. DW: **`FuzzyFactoryDW`** (gồm bảng `stg_*` và `Dim_*`/`Fact_Session`).
+- SQL Server 2022: `localhost`. DW: **`FuzzyFactoryDW`** (9 bảng `Dim_*` và `Fact_Session`, không có bảng staging).
 - SSAS **Multidimensional**: `localhost`. DB **`FuzzyFactory_SSAS`**, cube **`FuzzyFactory`**.
-- Visual Studio 2026 (SSIS + SSAS projects), SSMS 22, Power BI Desktop (kết nối **Live** tới cube), Excel 365, Python 3.11 (pandas, scikit-learn, statsmodels; cần cài `pyodbc`).
+- Visual Studio 2026 (SSIS + SSAS projects), SSMS 22, Power BI Desktop (kết nối **Live** tới cube), Excel 365, Python 3.11 (pandas, scikit-learn, scipy; cần cài `pyodbc`).
 - Driver kết nối: **Microsoft OLE DB Driver for SQL Server (v18)**. Nếu lỗi chứng chỉ thì đặt `Trust Server Certificate = True`.
 - SSAS đọc DW: Impersonation = *Use the service account* + cấp login `NT Service\MSSQLServerOLAPService` quyền `db_datareader`.
-- Mỗi máy chạy SQL Server và SSAS riêng. DW được dựng lại bằng `02_create_all.sql` (bảng rỗng) → `python 3_SSIS/prep/prepare_dw.py` → chạy package SSIS, cube bằng cách Deploy project SSAS. **Không** copy file database giữa 2 máy.
+- Mỗi máy chạy SQL Server và SSAS riêng. DW được dựng lại bằng `02_create_all.sql` (bảng rỗng) → `python 3_SSIS/prep/clean_dataset.py` → chạy package SSIS, cube bằng cách Deploy project SSAS. **Không** copy file database giữa 2 máy.
 - **Đồng bộ giữa 2 máy:** repo GitHub **public** `https://github.com/Ac-2836/bi-dss-fuzzy-factory`, nhánh `main`. Repo chứa mọi thứ (cả dataset và hình), **trừ video** (video chia sẻ qua Google Drive) và file build (`bin/`, `obj/`, `.vs/`).
   - **Đầu phiên:** chạy `git pull`.
   - **Cuối phiên:** commit với message có tiền tố `[A]` hoặc `[B]` + bước, ví dụ `[A] B3: nạp staging`, rồi `git push`.
@@ -67,7 +67,7 @@ Năm 2015 chỉ có 2,5 tháng, so sánh năm phải chú thích.
 | Thư mục | Chủ sở hữu | Nội dung |
 |---|---|---|
 | `1_Report/` | B (A viết Ch.2–3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/`) | docx, pdf, `images/`, `drafts/` |
-| `2_Dataset/` | Không ai (chỉ đọc) | 7 CSV gốc |
+| `2_Dataset/` | Không ai (chỉ đọc) | `flat/FuzzyFactory_Raw.csv` (dataset), `clean/` (bản Clean để nộp, không lên Git). 7 CSV gốc của Maven chỉ để tham khảo, không dùng |
 | `3_SSIS/` | **A** | Solution SSIS, `sql/` |
 | `4_SSAS/` | **A** (project SSAS, `mdx/`) · **B** (`Excel/`, `PowerBI/`) | |
 | `5_DataMining/` | **B** | notebook, `outputs/` |
@@ -98,10 +98,10 @@ Năm 2015 chỉ có 2,5 tháng, so sánh năm phải chú thích.
 - Flat File Connection phải đặt **Locale = English (United States)**, nếu không máy để vùng Việt Nam sẽ đọc sai dấu chấm thập phân. Source của `Dim_Product` phải tick *Retain null values*.
 - `bcp` không mở được đường dẫn có dấu tiếng Việt. Chỉ dùng để thử nhanh, copy file ra thư mục không dấu trước.
 - OLE DB Driver 19 bắt mã hóa, dễ gây lỗi chứng chỉ, nên dùng v18.
-- File `website_sessions.csv` ghi giá trị rỗng bằng chữ `"NULL"`. File `website_pageviews.csv` để `created_at` trong dấu ngoặc kép, nên Flat File phải đặt Text qualifier `"`.
+- File Raw ghi `AdContent` rỗng bằng chữ `NULL` (organic, direct); `clean_dataset.py` đổi thành `none`. SSIS chỉ đọc file Clean.
 - Tên campaign `brand`/`nonbrand` có ở cả gsearch lẫn bsearch, nên trong SSAS phải dùng KeyColumns là khóa, không dùng tên.
 - Hudson Mini Bear chủ yếu được bán theo kiểu mua kèm (581 đơn mua làm sản phẩm chính, nhưng 5.018 món bán ra). Phân tích theo sản phẩm phải tách vai trò chính và mua kèm.
 - Hoàn tiền được gán về ngày của session/đơn hàng, không phải ngày hoàn.
-- Data mining: với bài toán **dự đoán** (phân lớp, dự báo) không dùng pageview hay các cờ phễu làm đặc trưng (rò rỉ nhãn). Phân cụm là mô tả nên được dùng độ sâu phễu. Nếu chỉ dự báo tuần kế tiếp thì không mô hình nào thắng cách đoán đơn giản, nên phải đặt bài toán ở tầm 28 tuần.
+- Data mining: với bài toán **dự đoán** (phân lớp) không dùng pageview hay các cờ phễu làm đặc trưng (rò rỉ nhãn). Phân cụm là mô tả nên được dùng độ sâu phễu.
 - SSMS 22 không có Cube Browser, phải dùng tab Browser trong VS.
 - File .pbix dùng Live connection, giảng viên không mở được nếu không có SSAS. Báo cáo cần đủ hình, có thêm video demo.

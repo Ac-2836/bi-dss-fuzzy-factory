@@ -28,27 +28,36 @@ The project builds a BI system with 4 layers:
 
 ![Architecture](../images/C2_01_etl_flow.png)
 
-*Figure 1.1. Data flow from the raw CSV files to the warehouse, the cube and the analysis tools.*
+*Figure 1.1. Data flow from the dataset to the warehouse, the cube and the analysis tools.*
 
 ## 1.3. Data description
 
-The data is the **Maven Fuzzy Factory** dataset from Maven Analytics: 6 transaction tables in CSV format covering 3 years (19/03/2012 → 19/03/2015, 1,096 consecutive days).
+The project has **one dataset: a flat file in which each row is one website session** (472,871 rows, 19/03/2012 → 19/03/2015, 1,096 consecutive days), compiled from the Maven Fuzzy Factory data published by Maven Analytics.
 
-| Table | Rows | Content | Main columns |
-|---|---|---|---|
-| website_sessions | 472,871 | One row per website visit | website_session_id, created_at, user_id, is_repeat_session, utm_source, utm_campaign, utm_content, device_type, http_referer |
-| website_pageviews | 1,188,124 | One row per page viewed in a session | website_pageview_id, website_session_id, pageview_url |
-| orders | 32,313 | One row per order | order_id, website_session_id, primary_product_id, items_purchased, price_usd, cogs_usd |
-| order_items | 40,025 | One row per item in an order | order_item_id, order_id, product_id, is_primary_item, price_usd, cogs_usd |
-| order_item_refunds | 1,731 | One row per refunded item | order_item_refund_id, order_item_id, refund_amount_usd |
-| products | 4 | Product catalogue | product_id, product_name, created_at |
+| File | Columns | Content |
+|---|---|---|
+| `FuzzyFactory_Raw.csv` | 43 | The session as recorded: visitor, time, channel, device, landing page, pages and funnel steps reached, and the order if there was one. Sessions without an order have empty order columns |
+| `FuzzyFactory_Clean.csv` | 59 | The same sessions after cleaning (section 1.3.1). This is the only input of the SSIS package (Chapter 2) |
 
-**Data quality checks:**
-- No duplicate primary keys in any of the 6 tables. Every foreign key matches 100% (each order has exactly 1 session, each item has exactly 1 order).
+### 1.3.1. Cleaning
+
+The script `3_SSIS/prep/clean_dataset.py` turns the raw file into the clean file:
+
+| Issue in the raw file | Treatment |
+|---|---|
+| Sessions without an order: order, product, revenue and refund columns are empty | Amounts and counts = 0, product = `No Order`, order mix key = 0. Every session stays in the data so that conversion and bounce rates are computed on all visits |
+| Orders without a cross-sell item, orders without a refund | Cross-sell product = `None`, cross-sell revenue and refund columns = 0 |
+| `AdContent` holds the text `NULL` for organic and direct visits (no ad) | Replaced by `none` |
+| Only the session timestamp `created_at` | Split into date key (`yyyymmdd`), day, month, quarter, year, weekday, weekend flag and week start |
+| No session counter, bounce flag, order flag or product-mix name | Added: `SessionCount = 1`, `IsBounce` (1 page viewed), `IsOrder`, `MixName` |
+
+The only empty cell left in the clean file is `LaunchDate` for sessions without an order (no product). The script checks the totals below before writing the file and stops if any of them is wrong.
+
+**Data quality checks on the clean file:**
+- `SessionID` is unique: one row per session.
 - Every session has at least 1 pageview (1 to 7, 2.51 on average).
-- A session has at most 1 order. An order has 1 or 2 items, and the item prices always add up to the order price.
+- A session has at most 1 order. An order has 1 or 2 items, and primary plus cross-sell revenue always equals the order revenue.
 - A refund always covers the whole item; there are no partial refunds.
-- Two things to handle when loading: `website_sessions.csv` writes empty values as the text `NULL`, and `website_pageviews.csv` wraps timestamps in double quotes.
 - 2015 has only 2.5 months, so every comparison by year that includes 2015 needs a note.
 
 **Reconciliation totals** used throughout the project (ETL, cube, MDX, Excel, Power BI and Python must all return these numbers):
@@ -63,16 +72,16 @@ The data is the **Maven Fuzzy Factory** dataset from Maven Analytics: 6 transact
 
 ## 1.4. Business rule: channel grouping
 
-The raw data has no "channel" column. The team builds a 3-level channel **Channel Group → Source → Campaign** from `utm_source` and `http_referer`:
+Each session belongs to exactly one of 9 campaigns, organised in a 3-level channel **Channel Group → Source → Campaign**:
 
-| Condition | Channel Group | Source | Campaign |
+| Channel Group | Source | Campaign | Meaning |
 |---|---|---|---|
-| `utm_source` is gsearch or bsearch | Paid Search | gsearch / bsearch | brand / nonbrand |
-| `utm_source` is socialbook | Paid Social | socialbook | pilot / desktop_targeted |
-| No `utm_source` but an `http_referer` | Organic Search | gsearch / bsearch (from the referer) | organic |
-| Neither | Direct Type-in | direct | direct |
+| Paid Search | gsearch / bsearch | brand / nonbrand | Search engine ads |
+| Paid Social | socialbook | pilot / desktop_targeted | Social media ads |
+| Organic Search | gsearch / bsearch | organic | Visitor found the site through a search engine, without an ad |
+| Direct Type-in | direct | direct | Visitor typed the address |
 
-This gives 4 channel groups, 6 sources and 9 campaigns in a strict hierarchy (each campaign belongs to exactly one source, each source to exactly one group). The `utm_content` column (the ad creative) is always 1:1 with the campaign, so it is kept as an attribute of Campaign rather than a separate level.
+This gives 4 channel groups, 6 sources and 9 campaigns in a strict hierarchy (each campaign belongs to exactly one source, each source to exactly one group). gsearch and bsearch appear both as paid and as organic sources. The `AdContent` column (the ad creative) is always 1:1 with the campaign, so it is kept as an attribute of Campaign rather than a separate level.
 
 ## 1.5. Data model
 
@@ -108,10 +117,10 @@ Each question supports a specific management decision and has been checked to be
 | Component | Tool |
 |---|---|
 | Database, warehouse | SQL Server 2022, SSMS 22 |
-| ETL | Python (pandas) to prepare a flat file, SSIS in Visual Studio 2026 |
+| ETL | SSIS in Visual Studio 2026 (dataset cleaning: Python, pandas) |
 | OLAP | SQL Server Analysis Services (Multidimensional), MDX |
 | Reporting | Excel 365 (PivotTable connected to the cube), Power BI Desktop (Live connection to the cube) |
-| Data mining | Python 3, pandas, scikit-learn, statsmodels, matplotlib |
+| Data mining | Python 3, pandas, scikit-learn, SciPy, matplotlib |
 | Source control | GitHub (shared team repository) |
 
 ## 1.8. Team roles

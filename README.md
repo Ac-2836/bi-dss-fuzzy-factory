@@ -150,7 +150,7 @@ Trạng thái thực tế của từng bước xem ở [`TIEN_DO.md`](TIEN_DO.md
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\check_env.ps1
    ```
-   Máy cần có: SQL Server 2022, SSAS ở chế độ **Multidimensional**, Visual Studio có extension SSIS + SSAS, SSMS, Power BI Desktop, Excel, Python với pandas, scikit-learn, statsmodels, pyodbc. Thiếu gì thì ghi vào `TIEN_DO.md`.
+   Máy cần có: SQL Server 2022, SSAS ở chế độ **Multidimensional**, Visual Studio có extension SSIS + SSAS, SSMS, Power BI Desktop, Excel, Python với pandas, scikit-learn, scipy, pyodbc. Thiếu gì thì ghi vào `TIEN_DO.md`.
 3. Đọc lần lượt `AGENTS.md` → `TIEN_DO.md` → `LO_TRINH_DO_AN.md` (ít nhất các bước của mình).
 4. Người cần push được lên repo phải là cộng tác viên (GitHub → Settings → Collaborators).
 

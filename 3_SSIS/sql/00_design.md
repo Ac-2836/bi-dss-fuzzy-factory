@@ -2,15 +2,15 @@
 
 > Đây là **hợp đồng** về tên bảng, tên cột, tên measure và hierarchy. Mọi bước sau (SSIS, SSAS, MDX, Excel, Power BI, notebook) đều dùng đúng các tên ở đây.
 > Muốn đổi thì ghi đề xuất vào `TIEN_DO.md` mục 3 và chờ cả 2 người đồng ý (xem `AGENTS.md`).
-> Script chuẩn bị dữ liệu: `3_SSIS/prep/prepare_dw.py`. Script tạo bảng: `01_drop_all.sql`, `02_create_all.sql`. Script kiểm tra: `03_checks.sql`.
+> Dataset: `2_Dataset/flat/FuzzyFactory_Raw.csv`, làm sạch bằng `3_SSIS/prep/clean_dataset.py`. Script tạo bảng: `01_drop_all.sql`, `02_create_all.sql`. Script kiểm tra: `03_checks.sql`.
 
 ## 1. Luồng dữ liệu (quyết định D9)
 
-Theo yêu cầu của giảng viên: **SSIS xử lý càng ít càng tốt** và chỉ dùng các khối trong bài lab (**Multicast, Sort**). Không dùng bảng tạm/staging, không drop/create bảng trong package, không dùng Lookup. Mọi bước chuẩn bị làm trước bằng Python.
+Theo yêu cầu của giảng viên: **SSIS xử lý càng ít càng tốt** và chỉ dùng các khối trong bài lab (**Multicast, Sort**). Không dùng bảng tạm/staging, không drop/create bảng trong package, không dùng Lookup. SSIS đọc thẳng file dataset đã làm sạch.
 
 ```
-2_Dataset/*.csv (6 file gốc)
-   │  python 3_SSIS/prep/prepare_dw.py   (~15 giây, tự đối soát, sai là dừng)
+2_Dataset/flat/FuzzyFactory_Raw.csv   (dataset thô, 43 cột, còn ô trống)
+   │  python 3_SSIS/prep/clean_dataset.py   (tự đối soát, sai là dừng)
    ▼
 3_SSIS/prep/output/FuzzyFactory_Clean.csv
    (1 file phẳng, 472.871 dòng × 59 cột: mỗi dòng là 1 session, có khóa + thuộc tính của mọi Dim + measure)
@@ -21,28 +21,29 @@ FuzzyFactoryDW: 9 Dim + Fact_Session  (bảng tạo sẵn 1 lần bằng 02_crea
 
 Bảng được tạo **một lần** khi dựng kho. Package không drop/create bảng. Khối đầu tiên `CLEAR TABLES` (Execute SQL Task) chỉ `DELETE` dữ liệu cũ, bảng con trước bảng cha, nên package chạy lại được nhiều lần (để demo). `01_drop_all.sql` chỉ dùng khi đổi cấu trúc bảng.
 
-## 2. Việc script Python làm
+## 2. Dataset và bước làm sạch
 
-| Bước | Việc | Kết quả |
-|---|---|---|
-| 1 | Gom 1.188.124 pageview về từng session: đếm số trang, lấy trang đầu tiên làm landing page, gắn 5 cờ phễu (MAX theo session), `IsBounce = 1` nếu chỉ có 1 trang | 1 dòng/session |
-| 2 | Phân kênh theo quy tắc ở mục 2.1 | 9 tổ hợp kênh |
-| 3 | Tạo 9 bảng Dim, **gán khóa thay thế cố định** (sắp theo tên, đánh số từ 1). Thêm dòng `0 = No Order` cho Dim_Product và Dim_OrderMix | 9 file Dim |
-| 4 | Gom order_items và refunds về từng đơn: doanh thu món chính / mua kèm, số món hoàn theo vai trò, `OrderMixKey` | 1 dòng/đơn |
-| 5 | Ghép session + pageview + đơn hàng (left join), thay khóa tự nhiên bằng khóa thay thế, thay NULL bằng 0 | Fact_Session.csv |
-| 6 | Tự đối soát 22 chỉ số với `AGENTS.md` mục 4 | 22 PASS |
-| 7 | Ghép fact với 9 Dim thành 1 file phẳng. Kiểm tra mỗi khóa Dim chỉ có đúng 1 bộ thuộc tính, để Sort bỏ trùng theo khóa cho ra đúng bảng Dim. Có chỉ số sai thì dừng, không ghi file | 19 PASS, 1 file |
+Dataset của đồ án là **1 file phẳng, mỗi dòng là 1 session**. File thô `2_Dataset/flat/FuzzyFactory_Raw.csv` (43 cột) được làm sạch bằng `3_SSIS/prep/clean_dataset.py` thành `FuzzyFactory_Clean.csv` (59 cột):
 
-Định dạng file ra: UTF-8, dấu phẩy, có dòng tiêu đề, xuống dòng CRLF, số thập phân dùng dấu chấm, ngày dạng `yyyy-mm-dd`. Ô rỗng là NULL (chỉ có `LaunchDate` của dòng No Order). Thứ tự cột: 26 cột của `Fact_Session` đứng đầu, sau đó là thuộc tính các Dim.
+| Bước | Việc |
+|---|---|
+| 1 | Session không có đơn: cột tiền, số lượng, khóa = 0; `ProductName` = `No Order`; `LaunchDate` để trống |
+| 2 | Đơn không mua kèm: `CrossSellProductName` = `None`, cột mua kèm = 0. Đơn không hoàn tiền: cột hoàn tiền = 0 |
+| 3 | `AdContent` = `NULL` (organic, direct) → `none` |
+| 4 | Tách `created_at` thành các cột của Dim_Date (DateKey `yyyymmdd`, ngày, tháng, quý, năm, thứ, cuối tuần, đầu tuần) |
+| 5 | Thêm `SessionCount = 1`, `IsBounce` (1 trang), `IsOrder`, `MixName` |
+| 6 | Sắp theo `SessionID`, tự đối soát 21 chỉ số với `AGENTS.md` mục 4. Có chỉ số sai thì dừng, không ghi file |
 
-### 2.1. Quy tắc phân kênh (quyết định D5)
+Định dạng file Clean: UTF-8, dấu phẩy, có dòng tiêu đề, xuống dòng CRLF, số thập phân dùng dấu chấm, ngày dạng `yyyy-mm-dd`. Ô rỗng là NULL (chỉ có `LaunchDate` của dòng No Order). Thứ tự cột: 26 cột của `Fact_Session` đứng đầu, sau đó là thuộc tính các Dim. Mỗi khóa Dim chỉ đi với đúng 1 bộ thuộc tính, nên Sort bỏ trùng theo khóa cho ra đúng bảng Dim.
 
-| Điều kiện | ChannelGroupName | SourceName | CampaignName | AdContent |
+### 2.1. Các kênh trong dataset (quyết định D5)
+
+| ChannelGroupName | SourceName | CampaignName | AdContent | Ý nghĩa |
 |---|---|---|---|---|
-| `utm_source` ∈ {gsearch, bsearch} | `Paid Search` | utm_source | utm_campaign | utm_content |
-| `utm_source` = socialbook | `Paid Social` | `socialbook` | utm_campaign | utm_content |
-| `utm_source` = 'NULL' và `http_referer` ≠ 'NULL' | `Organic Search` | tên lấy từ referer (`gsearch`/`bsearch`) | `organic` | `none` |
-| `utm_source` = 'NULL' và `http_referer` = 'NULL' | `Direct Type-in` | `direct` | `direct` | `none` |
+| `Paid Search` | `gsearch` / `bsearch` | `brand` / `nonbrand` | tên mẫu quảng cáo | Quảng cáo trên máy tìm kiếm |
+| `Paid Social` | `socialbook` | `pilot` / `desktop_targeted` | tên mẫu quảng cáo | Quảng cáo mạng xã hội |
+| `Organic Search` | `gsearch` / `bsearch` | `organic` | `none` | Vào từ máy tìm kiếm, không qua quảng cáo |
+| `Direct Type-in` | `direct` | `direct` | `none` | Gõ thẳng địa chỉ |
 
 Kết quả có đúng **9 giá trị `ChannelCode`** (`ChannelGroupName|SourceName|CampaignName`).
 
@@ -75,7 +76,7 @@ Control Flow:  CLEAR TABLES ──► LOAD DIM LEVEL 1 ──► LOAD DIM LEVEL 
 
 ## 4. Bảng Dimension
 
-Khóa thay thế do Python gán sẵn (không dùng IDENTITY), nên SSIS nạp thẳng mà không cần tra khóa.
+Khóa đã có sẵn trong dataset (không dùng IDENTITY), nên SSIS nạp thẳng mà không cần tra khóa.
 
 | Bảng | Cột (PK in đậm) | Ghi chú | Số dòng |
 |---|---|---|---|
@@ -95,20 +96,20 @@ Mọi cột measure dùng kiểu `INT` hoặc `DECIMAL(10,2)`. **Không dùng TI
 
 | Cột | Kiểu | Nguồn / cách tính |
 |---|---|---|
-| **SessionID** | INT PK | website_session_id (degenerate dimension) |
+| **SessionID** | INT PK | Mã session (degenerate dimension) |
 | UserID | INT | Dùng cho measure Distinct Count |
-| DateKey | INT → Dim_Date | `yyyymmdd` của created_at |
+| DateKey | INT → Dim_Date | `yyyymmdd` của thời điểm session |
 | CampaignKey | INT → Dim_Campaign | Theo ChannelCode |
-| DeviceKey | INT → Dim_Device | Theo device_type |
-| VisitorTypeKey | INT → Dim_VisitorType | `is_repeat_session`: 0 → New, 1 → Repeat |
+| DeviceKey | INT → Dim_Device | Theo DeviceType |
+| VisitorTypeKey | INT → Dim_VisitorType | New / Repeat |
 | LandingPageKey | INT → Dim_LandingPage | Theo trang đầu tiên của session |
 | OrderMixKey | INT → Dim_OrderMix | 0 nếu không có đơn, ngược lại primary × 10 + cross-sell |
 | SessionCount | INT | Luôn bằng 1 |
-| PageviewCount, IsBounce | INT | Gom từ pageview (mục 2) |
+| PageviewCount, IsBounce | INT | Số trang đã xem; IsBounce = 1 nếu chỉ xem 1 trang |
 | ReachedProducts, ReachedProductPage, ReachedCart, ReachedShipping, ReachedBilling | INT | Cờ phễu (mục 2.2) |
 | IsOrder | INT | 1 nếu session có đơn |
 | ItemsPurchased | INT | 0 / 1 / 2 |
-| Revenue, COGS | DECIMAL(10,2) | price_usd, cogs_usd của đơn (0 nếu không có đơn) |
+| Revenue, COGS | DECIMAL(10,2) | Doanh thu, giá vốn của đơn (0 nếu không có đơn) |
 | PrimaryRevenue, CrossSellRevenue | DECIMAL(10,2) | Doanh thu món chính / món mua kèm |
 | RefundItems, PrimaryRefundItems, CrossSellRefundItems | INT | Số món bị hoàn, tách theo vai trò |
 | RefundAmount | DECIMAL(10,2) | Tổng tiền hoàn của đơn |
