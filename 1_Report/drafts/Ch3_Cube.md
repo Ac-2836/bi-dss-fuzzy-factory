@@ -110,4 +110,4 @@ Sau khi Process, nhóm so tổng của cube với các số đối soát của k
 | Refund Items / Refund Amount | 1.731 / 85.338,69 | 1.731 / 85.338,69 |
 | Conversion Rate | 6,83% | 6,83% |
 
-Ngoài ra, kết quả MDX của cả 10 câu hỏi (Chương 4) được so với **đáp án chuẩn** tính độc lập bằng pandas từ CSV gốc (`4_SSAS/mdx/expected/`), không đi qua SSIS hay SSAS: **10/10 câu khớp**. Như vậy cả ETL lẫn cube đều cho số đúng.
+Ngoài ra, kết quả MDX của cả 10 câu hỏi (Chương 4) được so với **đáp án chuẩn** tính độc lập bằng pandas (`4_SSAS/mdx/expected/`), không đi qua SSIS hay SSAS: **10/10 câu khớp**. Như vậy cả ETL lẫn cube đều cho số đúng.

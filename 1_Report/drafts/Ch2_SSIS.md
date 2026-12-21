@@ -6,61 +6,63 @@
 
 Nhóm làm theo yêu cầu của giảng viên về ETL:
 
-1. **SSIS xử lý càng ít càng tốt.** Dữ liệu thực tế rất lớn, nên mỗi bước biến đổi đặt trong package đều tốn tài nguyên khi chạy lại. Mọi bước làm sạch, gom nhóm, phân kênh và gán khóa được làm **trước** bằng Python.
+1. **SSIS xử lý càng ít càng tốt.** Dataset đầu vào đã ở dạng phẳng và sạch, nên package chỉ đọc file, tách thành từng bảng và nạp vào kho. Không có bước biến đổi nào trong package.
 2. **Không dùng bảng tạm (staging)** và **không drop/create bảng trong package.** Kho được tạo **một lần** bằng script `3_SSIS/sql/02_create_all.sql` chạy trong SSMS. Package không tạo, không xóa bảng. Khối đầu tiên của package chỉ xóa **dữ liệu** cũ (lệnh `DELETE`) để chạy lại được nhiều lần.
 3. **Không dùng Lookup.** Package chỉ dùng các khối có trong bài lab: **Flat File Source, Multicast, Sort, OLE DB Destination**.
 
 Luồng dữ liệu tổng thể:
 
-![Luồng ETL](../images/C2_01_etl_flow.png)
+![Luồng dữ liệu](../images/C2_01_etl_flow.png)
 
-*Hình 2.1. Luồng dữ liệu từ CSV gốc tới kho.*
+*Hình 2.1. Luồng dữ liệu từ dataset tới kho, cube và báo cáo.*
 
-## 2.2. Chọn dữ liệu
+## 2.2. Bộ dữ liệu
 
-Bộ dữ liệu Maven Fuzzy Factory có 6 file CSV được dùng (19/03/2012 → 19/03/2015):
+Dữ liệu đầu vào của đồ án là **một file phẳng duy nhất** `FuzzyFactory_Clean.csv`, tổng hợp từ bộ dữ liệu bán hàng trực tuyến Maven Fuzzy Factory (cửa hàng gấu bông, 19/03/2012 → 19/03/2015).
 
-| File | Số dòng | Dùng để |
-|---|---|---|
-| website_sessions.csv | 472.871 | Hạt (grain) của bảng fact: mỗi dòng là 1 session. Lấy kênh (utm_source, utm_campaign, utm_content, http_referer), thiết bị, khách mới/quay lại |
-| website_pageviews.csv | 1.188.124 | Số trang xem, trang đích (landing page), cờ phễu mua hàng |
-| orders.csv | 32.313 | Đơn hàng gắn với session |
-| order_items.csv | 40.025 | Sản phẩm chính và sản phẩm mua kèm của đơn |
-| order_item_refunds.csv | 1.731 | Hoàn tiền theo món |
-| products.csv | 4 | Thông tin sản phẩm |
+| Đặc điểm | Giá trị |
+|---|---|
+| Số dòng | 472.871, mỗi dòng là **1 session** (1 lượt truy cập website) |
+| Số cột | 59: 26 cột đầu là khóa và số đo của session, 33 cột sau là thuộc tính mô tả |
+| Định dạng | CSV, UTF-8, dấu phẩy, có dòng tiêu đề, số thập phân dùng dấu chấm, ngày `yyyy-mm-dd` |
+| Ô rỗng | Chỉ có `LaunchDate` ở các session không có đơn hàng (không gắn với sản phẩm nào) |
 
-Nhóm chọn **hạt là session** (bảng `Fact_Session`) để phân tích được cả marketing (kênh, trang đích, thiết bị) lẫn phễu chuyển đổi, thay vì chỉ phân tích doanh số như khi chọn hạt là đơn hàng.
+Nhóm chọn **hạt là session** (bảng `Fact_Session`) để phân tích được cả marketing (kênh, trang đích, thiết bị) lẫn phễu chuyển đổi, thay vì chỉ phân tích doanh số như khi chọn hạt là đơn hàng. 93% session không mua hàng, và chính các session này cho biết khách rời đi ở đâu.
 
-## 2.3. Chuẩn bị dữ liệu bằng Python
+## 2.3. Ý nghĩa các cột
 
-Script `3_SSIS/prep/prepare_dw.py` (pandas) làm 7 bước:
+### 2.3.1. Khóa và số đo của session (26 cột đầu)
 
-| Bước | Việc | Kết quả |
-|---|---|---|
-| 1 | Gom 1.188.124 pageview về từng session: đếm số trang, lấy trang đầu làm landing page, gắn 5 cờ phễu, `IsBounce = 1` nếu session chỉ có 1 trang | 1 dòng/session |
-| 2 | Phân kênh theo quy tắc ở mục 2.3.1 | 9 tổ hợp kênh |
-| 3 | Tạo 9 bảng Dim, **gán sẵn khóa thay thế cố định**, thêm dòng `0 = No Order` cho Dim_Product và Dim_OrderMix | 9 Dim |
-| 4 | Gom order_items và refunds về từng đơn: doanh thu món chính/mua kèm, số món hoàn theo vai trò, `OrderMixKey` | 1 dòng/đơn |
-| 5 | Ghép session + pageview + đơn hàng (left join), thay khóa tự nhiên bằng khóa thay thế, NULL → 0 | Fact |
-| 6 | Tự đối soát 22 chỉ số (bảng 2.4) | 22 PASS |
-| 7 | Ghép fact với 9 Dim thành **1 file phẳng**, kiểm tra mỗi khóa Dim chỉ có đúng 1 bộ thuộc tính | 19 PASS, ghi file |
+| Cột | Ý nghĩa |
+|---|---|
+| SessionID, UserID | Mã session, mã khách |
+| DateKey | Ngày của session, dạng `yyyymmdd` |
+| CampaignKey, DeviceKey, VisitorTypeKey, LandingPageKey, OrderMixKey | Mã kênh quảng cáo, thiết bị, khách mới/quay lại, trang đích, tổ hợp sản phẩm của đơn |
+| SessionCount | Luôn bằng 1, dùng để đếm session |
+| PageviewCount | Số trang đã xem trong session |
+| IsBounce | 1 nếu session chỉ xem 1 trang rồi thoát |
+| ReachedProducts … ReachedBilling | 5 cờ phễu: 1 nếu session đã tới bước đó (mục 2.3.3) |
+| IsOrder, ItemsPurchased | 1 nếu session có đơn; số món trong đơn (0, 1 hoặc 2) |
+| Revenue, COGS | Doanh thu và giá vốn của đơn, **0 nếu không có đơn** |
+| PrimaryRevenue, CrossSellRevenue | Doanh thu tách theo món chính và món mua kèm |
+| RefundItems, PrimaryRefundItems, CrossSellRefundItems, RefundAmount | Số món bị hoàn (tổng và theo vai trò), số tiền hoàn |
 
-Bước 7 là điều kiện để package SSIS chỉ cần **Sort bỏ trùng theo khóa** mà vẫn ra đúng bảng Dim: nếu cùng một `SourceKey` mà có 2 tên nguồn khác nhau thì Sort sẽ giữ ngẫu nhiên 1 dòng và sai dữ liệu. Script kiểm tra điều này cho cả 9 khóa và dừng lại nếu có lỗi.
+Session không mua vẫn có đủ dòng, các cột tiền bằng 0 và `OrderMixKey = 0` (No Order). Nhờ vậy tổng không bị NULL và mọi session đều được đếm khi tính tỷ lệ chuyển đổi.
 
-Định dạng file ra: UTF-8, dấu phẩy, có dòng tiêu đề, xuống dòng CRLF, số thập phân dùng dấu chấm, ngày `yyyy-mm-dd`. Ô rỗng duy nhất là `LaunchDate` của dòng No Order. 26 cột đầu là cột của `Fact_Session`, sau đó là thuộc tính các Dim.
+### 2.3.2. Kênh truy cập
 
-### 2.3.1. Quy tắc phân kênh (quy tắc nghiệp vụ của nhóm)
+Mỗi session thuộc đúng 1 trong 9 campaign, theo phân cấp 3 tầng **nhóm kênh → nguồn → campaign**:
 
-| Điều kiện | Channel Group | Source | Campaign |
+| Nhóm kênh | Nguồn | Campaign | Ý nghĩa |
 |---|---|---|---|
-| `utm_source` ∈ {gsearch, bsearch} | Paid Search | utm_source | utm_campaign |
-| `utm_source` = socialbook | Paid Social | socialbook | utm_campaign |
-| `utm_source` rỗng, có `http_referer` | Organic Search | lấy từ referer (gsearch/bsearch) | organic |
-| `utm_source` rỗng, `http_referer` rỗng | Direct Type-in | direct | direct |
+| Paid Search | gsearch, bsearch | brand, nonbrand | Quảng cáo trên công cụ tìm kiếm |
+| Paid Social | socialbook | pilot, desktop_targeted | Quảng cáo mạng xã hội |
+| Organic Search | gsearch, bsearch | organic | Khách tự tìm thấy, không qua quảng cáo |
+| Direct Type-in | direct | direct | Khách gõ thẳng địa chỉ website |
 
-Kết quả có 4 nhóm kênh, 6 nguồn, 9 campaign. `utm_content` là 1:1 với campaign nên được giữ làm thuộc tính `AdContent` của Campaign, không tạo thêm tầng.
+Có 4 nhóm kênh, 6 nguồn, 9 campaign. Cột `AdContent` là mẫu quảng cáo (ví dụ `g_ad_1`), 1:1 với campaign nên là thuộc tính của Campaign, không phải một tầng riêng. `gsearch` có ở cả Paid Search lẫn Organic Search nên là 2 nguồn khác nhau.
 
-### 2.3.2. Cờ phễu
+### 2.3.3. Cờ phễu
 
 | Cột | = 1 nếu session có xem |
 |---|---|
@@ -70,13 +72,17 @@ Kết quả có 4 nhóm kênh, 6 nguồn, 9 campaign. `utm_content` là 1:1 vớ
 | ReachedShipping | `/shipping` |
 | ReachedBilling | `/billing` hoặc `/billing-2` |
 
-### 2.3.3. Order Mix
+### 2.3.4. Order Mix
 
-Mỗi đơn có tối đa 2 món: 1 món chính và tối đa 1 món mua kèm. `OrderMixKey = sản phẩm chính × 10 + sản phẩm mua kèm` (ví dụ `14` = Mr. Fuzzy + Mini Bear, `0` = không có đơn). Nhờ vậy cube phân tích được cả sản phẩm chính lẫn sản phẩm mua kèm mà vẫn giữ 1 bảng fact.
+Mỗi đơn có tối đa 2 món: 1 món chính và tối đa 1 món mua kèm. `OrderMixKey = sản phẩm chính × 10 + sản phẩm mua kèm` (ví dụ `14` = Mr. Fuzzy + Mini Bear, `0` = không có đơn). Các cột `ProductName`, `CrossSellProductName`, `MixName` là tên món chính, tên món mua kèm và tên cả tổ hợp. Nhờ vậy cube phân tích được cả sản phẩm chính lẫn sản phẩm mua kèm mà vẫn giữ 1 bảng fact.
+
+### 2.3.5. Điều kiện để Sort tạo đúng bảng Dim
+
+Trong dataset, mỗi giá trị khóa Dim luôn đi với đúng **1 bộ thuộc tính** (ví dụ `DeviceKey = 2` luôn là `mobile`). Nhóm đã kiểm tra điều này cho cả 9 khóa. Đây là điều kiện để package chỉ cần **Sort bỏ trùng theo khóa** mà vẫn ra đúng bảng Dim: nếu cùng một khóa có 2 bộ thuộc tính khác nhau thì Sort sẽ giữ ngẫu nhiên 1 dòng và sai dữ liệu.
 
 ## 2.4. Tạo kho dữ liệu
 
-Kho `FuzzyFactoryDW` gồm 10 bảng, 9 khóa ngoại, tạo **một lần** bằng `3_SSIS/sql/02_create_all.sql` trong SSMS. Khóa chính của Dim không dùng IDENTITY vì khóa đã được Python gán sẵn. Mọi cột measure dùng `INT` hoặc `DECIMAL(10,2)` (không dùng TINYINT, vì SSAS kế thừa kiểu dữ liệu và dễ tràn số khi cộng dồn).
+Kho `FuzzyFactoryDW` gồm 10 bảng, 9 khóa ngoại, tạo **một lần** bằng `3_SSIS/sql/02_create_all.sql` trong SSMS. Khóa chính của Dim không dùng IDENTITY vì khóa đã có sẵn trong dataset. Mọi cột measure dùng `INT` hoặc `DECIMAL(10,2)` (không dùng TINYINT, vì SSAS kế thừa kiểu dữ liệu và dễ tràn số khi cộng dồn).
 
 | Bảng | Khóa chính | Khóa ngoại | Số dòng |
 |---|---|---|---|
@@ -101,7 +107,7 @@ Project: `3_SSIS/FuzzyFactory_SSIS/` (mở `FuzzyFactory_SSIS.slnx`), Target Ser
 
 | Tên | Loại | Cấu hình |
 |---|---|---|
-| `FF_Clean` | Flat File | File `3_SSIS/prep/output/FuzzyFactory_Clean.csv`. Delimited, dấu phẩy, có dòng tiêu đề. **Locale = English (United States)** để đọc đúng dấu chấm thập phân trên máy để vùng Việt Nam. Kiểu cột: khóa và cờ `DT_I4`, tiền `DT_NUMERIC(10,2)`, ngày `DT_DBDATE`, chữ `DT_STR` |
+| `FF_Clean` | Flat File | File dataset `FuzzyFactory_Clean.csv`. Delimited, dấu phẩy, có dòng tiêu đề. **Locale = English (United States)** để đọc đúng dấu chấm thập phân trên máy để vùng Việt Nam. Kiểu cột: khóa và cờ `DT_I4`, tiền `DT_NUMERIC(10,2)`, ngày `DT_DBDATE`, chữ `DT_STR` |
 | `OLEDB_FuzzyFactoryDW` | OLE DB | Microsoft OLE DB Driver for SQL Server, `localhost`, database `FuzzyFactoryDW`, Windows Authentication |
 
 Đường dẫn file của `FF_Clean` là đường dẫn tuyệt đối, khi chạy trên máy khác phải sửa lại.
@@ -161,13 +167,12 @@ Vai trò từng khối:
 Thứ tự dựng kho trên một máy mới:
 
 1. SSMS: tạo database `FuzzyFactoryDW`, chạy `02_create_all.sql` (10 bảng rỗng).
-2. `python 3_SSIS/prep/prepare_dw.py` (ghi `FuzzyFactory_Clean.csv`, in 22 + 19 PASS).
-3. Mở project SSIS trong Visual Studio, sửa đường dẫn `FF_Clean` theo máy, bấm **Start**.
-4. SSMS: chạy `3_SSIS/sql/03_checks.sql`.
+2. Mở project SSIS trong Visual Studio, sửa đường dẫn `FF_Clean` tới file dataset theo máy, bấm **Start**.
+3. SSMS: chạy `3_SSIS/sql/03_checks.sql`.
 
 Kết quả chạy: package báo *Package execution completed with success*, khối CLEAR TABLES và cả 4 Data Flow đều xanh. Output ghi `Fact_Session wrote 472871 rows`.
 
-`03_checks.sql` so sánh kho với các số tính độc lập từ CSV gốc. Kết quả **22/22 PASS**, và không có khóa ngoại nào ở trạng thái untrusted:
+`03_checks.sql` so sánh kho với các số đối soát tính độc lập trên dataset. Kết quả **22/22 PASS**, và không có khóa ngoại nào ở trạng thái untrusted:
 
 | Chỉ số | Giá trị trong kho | Kết quả |
 |---|---|---|
@@ -191,6 +196,6 @@ Kết quả chạy: package báo *Package execution completed with success*, kh�
 
 ## 2.7. Nhận xét
 
-- Đẩy toàn bộ phần biến đổi sang Python giúp package rất gọn: chỉ còn đọc file, tách nhánh, bỏ trùng và ghi bảng. Logic nghiệp vụ (phân kênh, phễu, Order Mix) nằm ở một chỗ, có kiểm tra tự động.
+- Dataset đã ở dạng phẳng và sạch nên package rất gọn: chỉ đọc file, tách nhánh, bỏ trùng và ghi bảng, không có bước biến đổi nào.
 - Đổi lại, Sort phải đọc toàn bộ 472.871 dòng ở mỗi nhánh để tạo những bảng Dim chỉ vài dòng. Với dữ liệu lớn hơn nhiều, nên tách file Dim riêng thay vì dùng một file phẳng.
 - Mỗi lần chạy, package xóa dữ liệu cũ rồi nạp lại toàn bộ (full reload). Với 472.871 dòng, một lần chạy mất khoảng 30 giây. Nạp tăng dần (incremental) nằm ngoài phạm vi đồ án.

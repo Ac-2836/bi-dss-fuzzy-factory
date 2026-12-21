@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Báo cáo: file phẳng là dataset duy nhất
+- **Đã làm:** A quyết định báo cáo **không có phần tiền xử lý**: dữ liệu đầu vào chính thức và duy nhất của đồ án là `FuzzyFactory_Clean.csv` (tổng hợp từ Maven Fuzzy Factory). Viết lại Ch.2 mục 2.1–2.3 (bỏ mục "Chuẩn bị dữ liệu bằng Python", thay bằng "Bộ dữ liệu" và "Ý nghĩa các cột"), sửa mục 2.4, 2.6, 2.7. Vẽ lại Hình 2.1 (dataset → DW → cube → báo cáo). Sửa 1 câu ở Ch.3 mục kiểm tra.
+- **Kiểm tra:** Ch.2, Ch.3, Ch.4 của A không còn nhắc Python/`prepare_dw.py`/CSV gốc.
+- **File đã đổi:** `1_Report/drafts/Ch2_SSIS.md`, `Ch3_Cube.md`, `1_Report/images/C2_01_etl_flow.png`.
+- **Còn dở / rủi ro:** file phẳng vẫn có 6 khóa số (DeviceKey, VisitorTypeKey, LandingPageKey, ChannelGroupKey, SourceKey, CampaignKey). A chấp nhận coi đó là cột của dataset.
+- **Cần người kia làm:** sửa theo cùng cách ở phần của B: `Ch1_Overview.md` dòng 111 ("Python (pandas) to prepare a flat file") và `Ch6_Conclusion.md` dòng 7 ("Data is prepared in Python"). Lưu ý báo cáo phải viết **tiếng Việt** (AGENTS mục 1), các nháp Ch.1, Ch.5, Ch.6 hiện đang là tiếng Anh. Khi nộp, thư mục Dataset là file phẳng.
+
 ### 2026-12-21 · A · Chép file phẳng vào 2_Dataset để nộp
 - **Đã làm:** chép `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (135 MB, 472.871 dòng × 59 cột) vào `2_Dataset/clean/` để nộp phần Dataset kèm file mà SSIS đọc. 7 CSV gốc không đổi; các script đọc CSV gốc theo tên file nên không bị ảnh hưởng.
 - **Kiểm tra:** bản chép giống hệt bản gốc (so từng byte).
