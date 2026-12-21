@@ -416,7 +416,7 @@ def cover():
     line("MAVEN FUZZY FACTORY:", 22, True, after=4)
     line("A BUSINESS INTELLIGENCE AND DECISION", 16, True)
     line("SUPPORT SYSTEM FOR AN ONLINE TOY STORE", 16, True, after=36)
-    line("Course: MSIS4263.R12.CTTT – Business Intelligence and Decision Support Systems", 13)
+    line("Course: MSIS4263.R12.CTTT – Intelligent Applications and Decision Support", 13)
     line("Lecturers: Nguyễn Thị Kim Phụng – Đỗ Ngọc Phúc", 13, after=24)
 
     t = doc.add_table(rows=3, cols=2)

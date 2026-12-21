@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · B · Báo cáo: tên môn, bảng tổng kết, phụ lục
+- **Đã làm:** sửa tên môn trên bìa và lời cảm ơn thành "Intelligent Applications and Decision Support" (theo báo cáo mẫu cùng lớp). Thêm mục 4.12 "Summary of the answers" (Table 4.3, 10 câu: trả lời, số chính, quyết định). Thêm "APPENDIX. REPRODUCING THE PROJECT" (10 bước dựng lại DW, cube, MDX, Excel, Power BI, notebook). Chỉ sửa `1_Report/src/`.
+- **Kiểm tra:** số trong Table 4.3 lấy từ các mục 4.x.4 của báo cáo. Build thử bằng LibreOffice ra 70 trang (Word thường ít trang hơn; bản của A trên Word là 65).
+- **File đã đổi:** `1_Report/src/build_report.py`, `1_Report/src/front.md`, `1_Report/src/report.md`, TIEN_DO.md.
+- **Còn dở:** chạy `build_report.py` + `finalize_word.ps1` trên máy có Word để cập nhật docx/pdf. Chưa có hình Cube Browser cho 10 câu (yêu cầu 2b).
+- **Cần người kia làm:** xem lại tên môn trên bìa.
+
 ### 2026-12-21 · A · Hoàn thiện báo cáo: dựng lại docx + pdf
 - **Đã làm:** A nhận toàn bộ phần báo cáo còn lại. Không có file docx gốc nên dựng lại từ nguồn markdown: `1_Report/src/front.md` (bìa, lời cảm ơn, tóm tắt, mục lục, danh mục hình/bảng, viết tắt) + `1_Report/src/report.md` (Ch.1–6, tài liệu tham khảo). `build_report.py` (python-docx) tạo `1_Report/FuzzyFactory_Report.docx`, `finalize_word.ps1` (Word) cập nhật mục lục và xuất `FuzzyFactory_Report.pdf`. Sửa 12 lỗi nội dung so với bản PDF của B: Q4 (/lander-4 thua /lander-2 ở 2014-Q1–Q2; ví dụ đổi sang 2012-Q3), Q3 (khoảng 2,2–4,4 lần), Q5 (3 bước hụt lớn nhất), Q9 (đáy 2014-Q1 khi socialbook chiếm 10,9%), Q1, Q7, AOV, Ch.6, mục 1.1, Retain null values. Bổ sung đủ 17 cột mới trong bảng làm sạch, trích dẫn [1]–[7], bỏ hình/bảng trùng ở Ch.2. Đổi tên sheet Excel `Q010` → `Q10`. Cài `pyodbc` và chạy lại notebook để đọc từ DW.
 - **Kiểm tra:** PDF 65 trang. Mọi số Q1–Q10 khớp `4_SSAS/mdx/expected/`; code MDX trong báo cáo lấy thẳng từ `Q01–Q10.mdx`. Notebook: "Source: warehouse FuzzyFactoryDW", 472.871 session, 32.313 đơn, ARI 0,754. Mọi tham chiếu "Figure/Table x.y" trong bài đều có chú thích tương ứng.

@@ -793,6 +793,24 @@ Cross-selling started at the end of September 2013. The cross-sell rate quickly 
 
 **Decision:** use Mini Bear as the default cross-sell suggestion for every primary product, instead of advertising it as a standalone product.
 
+## 4.12. Summary of the answers
+
+Table 4.3 brings the ten answers together. Each row gives the short answer, the figures that support it (identical in MDX, Excel and Power BI) and the decision it leads to.
+
+Table: Summary of the answers to the ten questions {small}
+| # | Question | Answer | Key figures | Decision |
+|---|---|---|---|---|
+| 1 | Growth over time | Revenue and conversion grow every year, with a November–December peak | Revenue 393,248 USD (2013) → 1,075,612 USD (2014); conversion 4.14% → 8.44% (2012 → Q1 2015) | Build stock and raise the ad budget from mid-November |
+| 2 | Channel performance | Paid Search brings most traffic; free channels convert better; socialbook pilot is the weakest campaign | Paid Search 80.1% of sessions, 6.82%; Organic 7.51%; bsearch brand 8.86%; socialbook pilot 1.08% | Stop socialbook pilot; prioritise brand campaigns |
+| 3 | gsearch nonbrand by device | Desktop converts 2.2–4.4 times better than mobile and the gap widens | Desktop 4.43% → 10.68%; mobile 1.38% → 3.74% | Bid separately by device |
+| 4 | Landing page A/B tests | Each test was won by the newer page except /lander-4 | /lander-5 10.34% vs /lander-2 8.27% (Q3 2014, desktop) | Keep /lander-5; test within the same channel, device and period |
+| 5 | Purchase funnel | Product page → cart is the biggest drop; mobile is worse at every step | Add to cart 46.0% desktop, 42.1% mobile; 8.5 vs 3.1 orders per 100 sessions | Redesign mobile product listing and checkout |
+| 6 | Primary products | Mr. Fuzzy drives revenue but has the lowest margin | Mr. Fuzzy 73.2% of revenue, margin 62.0%; Sugar Panda 67.7%; Mini Bear 67.9% | Promote Sugar Panda to lift the margin |
+| 7 | Refund rate | Two abnormal Mr. Fuzzy quarters and a high start for Sugar Panda | Mr. Fuzzy Q3 2014 10.61%; Sugar Panda 9.00% and 8.42% | 8% quarterly refund alert; stricter checks for new products |
+| 8 | Returning visitors | Returning visitors convert better and come mostly from free channels | 7.83% vs 6.64%; 66.6% of returning sessions from free channels | Exclude past buyers from paid ad audiences |
+| 9 | Dependence on paid ads | Dependence on Paid Search is falling | Paid Search share 99.1% (Q1 2012) → 76.8% (Q1 2015) | Track the free-channel share as a brand health KPI |
+| 10 | Cross-selling | Cross-selling lifted the order value; Mini Bear is the natural add-on | AOV 51.73 → 64.49 USD; Mr. Fuzzy + Mini Bear 3,126 orders | Make Mini Bear the default cross-sell suggestion |
+
 # CHAPTER 5. DATA MINING: SESSION CLUSTERING
 
 
@@ -957,3 +975,18 @@ Table: Recommended action for each cluster
 6. Virtanen, P. et al. (2020). SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python. *Nature Methods*, 17, 261–272.
 7. Kimball, R. & Ross, M. (2013). *The Data Warehouse Toolkit* (3rd ed.). Wiley.
 
+
+# APPENDIX. REPRODUCING THE PROJECT
+
+The submission folder contains everything needed to rebuild the system on another machine. Each machine runs its own SQL Server and SSAS instance, so the warehouse and the cube are rebuilt rather than copied.
+
+1. Install SQL Server 2022 (Database Engine and Analysis Services in Multidimensional mode), SSMS, Visual Studio with the Integration Services and Analysis Services extensions, Excel 365, Power BI Desktop and Python 3.11 with pandas, scikit-learn, scipy, matplotlib and pyodbc.
+2. In SSMS, run `3_SSIS/sql/02_create_all.sql`. It creates the `FuzzyFactoryDW` database with its 10 empty tables and 9 foreign keys.
+3. Run `python 3_SSIS/prep/clean_dataset.py`. It reads `2_Dataset/flat/FuzzyFactory_Raw.csv` and writes `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (472,871 rows).
+4. Open the SSIS solution in `3_SSIS/FuzzyFactory_SSIS`, point the Flat File Connection `FF_Clean` to the clean file (Locale English (United States)) and run `Load_FuzzyFactoryDW.dtsx`. All 5 tasks must turn green.
+5. Run `3_SSIS/sql/03_checks.sql`. The result must be 22/22 PASS (472,871 sessions, 32,313 orders, revenue 1,938,509.75 USD).
+6. Give the login `NT Service\MSSQLServerOLAPService` the `db_datareader` role on `FuzzyFactoryDW`. Open the SSAS project in `4_SSAS/FuzzyFactory_SSAS`, then Deploy and Process it to `localhost`. This creates the database `FuzzyFactory_SSAS` with the cube `FuzzyFactory`.
+7. Run `4_SSAS/mdx/Q01.mdx` to `Q10.mdx` in SSMS (Analysis Services connection) and compare the results with the reference answers in `4_SSAS/mdx/expected/`.
+8. Open `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` and choose Data → Refresh All. The ten sheets `Q01` to `Q10` read the cube on `localhost`.
+9. Open `4_SSAS/PowerBI/FuzzyFactory.pbix`. The report connects live to the cube on `localhost` and shows the four pages of Chapter 4.
+10. Open `5_DataMining/FuzzyFactory_Clustering.ipynb` and run all cells. The notebook reads the warehouse and reproduces the clusters and figures of Chapter 5 (ARI 0.754).
