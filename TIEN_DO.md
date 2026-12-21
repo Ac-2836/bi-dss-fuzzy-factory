@@ -19,7 +19,7 @@
 | B3 | Python chuẩn bị dữ liệu: `3_SSIS/prep/prepare_dw.py` → 1 file phẳng `FuzzyFactory_Clean.csv` | A | B2 | ✅ |
 | B4–B6 | SSIS: Multicast + Sort tách file phẳng ra từng Dim (cha → con), rồi nạp Fact | A | B3 | ✅ |
 | B11 | Data mining: phân cụm K-Means + Agglomerative (D7 mới). Dự báo LR + SARIMA ở phụ lục | B | B0 | ✅ (notebook chạy được; chạy lại trên máy B để đọc từ DW) |
-| B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | 🟨 (nháp Ch.1, Ch.6 xong; chưa có docx) |
+| B12a | Khung báo cáo (bìa, mẫu định dạng, Ch.1, Ch.6 nháp) | B | B1a | ✅ (A dựng lại docx + pdf từ `1_Report/src/`, 21/12) |
 | **S1** | **Mốc đồng bộ 1: DW xong, mọi số đối soát khớp.** A bàn giao project SSIS. B chạy lại trên máy mình | A → B | B6 | ✅ (A xong, B chạy lại) |
 | B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ✅ |
 | **S2** | **Mốc đồng bộ 2: cube khớp đáp án chuẩn.** A bàn giao project SSAS. B Deploy trên máy mình | A → B | B8 | ✅ (A xong, B deploy) |
@@ -27,7 +27,7 @@
 | B9b | 10 câu: Pivot Excel | B | S2 | ✅ (10 sheet khớp đáp án chuẩn) |
 | B10 | Power BI (4 trang) | B | S2 | ✅ (4 trang, số khớp đáp án chuẩn) |
 | B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | ✅ nháp + đủ hình |
-| B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | 🟨 (nháp chữ xong, chờ hình Excel/Power BI) |
+| B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | ✅ (A ráp docx + pdf 21/12, 65 trang) |
 | B12d | Duyệt chéo: A đọc phần của B và ngược lại | A + B | B12c | ⬜ |
 | B13 | Video: A quay SSIS/SSAS/MDX, B quay Excel/Power BI/notebook. Đóng gói và nộp Drive | A + B | B12d | ⬜ |
 
@@ -59,6 +59,13 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-21 · A · Hoàn thiện báo cáo: dựng lại docx + pdf
+- **Đã làm:** A nhận toàn bộ phần báo cáo còn lại. Không có file docx gốc nên dựng lại từ nguồn markdown: `1_Report/src/front.md` (bìa, lời cảm ơn, tóm tắt, mục lục, danh mục hình/bảng, viết tắt) + `1_Report/src/report.md` (Ch.1–6, tài liệu tham khảo). `build_report.py` (python-docx) tạo `1_Report/FuzzyFactory_Report.docx`, `finalize_word.ps1` (Word) cập nhật mục lục và xuất `FuzzyFactory_Report.pdf`. Sửa 12 lỗi nội dung so với bản PDF của B: Q4 (/lander-4 thua /lander-2 ở 2014-Q1–Q2; ví dụ đổi sang 2012-Q3), Q3 (khoảng 2,2–4,4 lần), Q5 (3 bước hụt lớn nhất), Q9 (đáy 2014-Q1 khi socialbook chiếm 10,9%), Q1, Q7, AOV, Ch.6, mục 1.1, Retain null values. Bổ sung đủ 17 cột mới trong bảng làm sạch, trích dẫn [1]–[7], bỏ hình/bảng trùng ở Ch.2. Đổi tên sheet Excel `Q010` → `Q10`. Cài `pyodbc` và chạy lại notebook để đọc từ DW.
+- **Kiểm tra:** PDF 65 trang. Mọi số Q1–Q10 khớp `4_SSAS/mdx/expected/`; code MDX trong báo cáo lấy thẳng từ `Q01–Q10.mdx`. Notebook: "Source: warehouse FuzzyFactoryDW", 472.871 session, 32.313 đơn, ARI 0,754. Mọi tham chiếu "Figure/Table x.y" trong bài đều có chú thích tương ứng.
+- **File đã đổi:** `1_Report/{FuzzyFactory_Report.docx,.pdf}`, `1_Report/src/*`, `1_Report/images/` (logo, hình Power BI/Excel lấy từ PDF của B, C5_0x chạy lại), `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx`, `5_DataMining/FuzzyFactory_Clustering.ipynb`, TIEN_DO.md.
+- **Còn dở / rủi ro:** `1_Report/drafts/*.md` đã cũ, nguồn chính thức của báo cáo giờ là `1_Report/src/`. Muốn sửa báo cáo thì sửa `src/`, chạy `python -X utf8 1_Report/src/build_report.py` rồi `powershell -File 1_Report\src\finalize_word.ps1` (từ thư mục gốc repo).
+- **Cần người kia làm:** không.
 
 ### 2026-12-21 · B · B9b + B10: Excel pivot và Power BI
 - **Đã làm:** dựng lại DW + cube trên máy B (tạo bảng, chạy SSIS, deploy cube). Làm `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` (10 sheet Q01–Q10, kết nối cube). Làm `4_SSAS/PowerBI/FuzzyFactory.pbix` (Live tới cube), 4 trang: Growth overview (Q1 + 4 thẻ KPI), Marketing performance (Q2, Q3, Q8, Q9), On-site behaviour (Q4, Q5 desktop/mobile), Products and quality (Q6, Q7 có đường 8%, Q10 ma trận + AOV/cross-sell). Mỗi trang có 3 slicer Year, Device Type, Channel Group. Chụp hình toàn trang và từng câu cho Ch.4.
