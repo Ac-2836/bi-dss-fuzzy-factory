@@ -2,7 +2,7 @@
 
 # ACKNOWLEDGEMENTS {front}
 
-We sincerely thank our lecturers, Nguyễn Thị Kim Phụng and Đỗ Ngọc Phúc, of the course Intelligent Applications and Decision Support (MSIS4263.R12.CTTT). Their lectures, lab sessions and feedback throughout the semester gave us the knowledge and the method to select data for a warehouse, build an OLAP cube, analyse it with several tools and turn the results into business decisions.
+We sincerely thank our lecturers, Nguyễn Thị Kim Phụng and Đỗ Phúc, of the course Intelligent Applications and Decision Support (MSIS4263.R12.CTTT). Their lectures, lab sessions and feedback throughout the semester gave us the knowledge and the method to select data for a warehouse, build an OLAP cube, analyse it with several tools and turn the results into business decisions.
 
 We also thank Maven Analytics for publishing the Maven Fuzzy Factory dataset, which made it possible to work on realistic e-commerce data. The project surely still has shortcomings, and we look forward to the lecturers' comments.
 

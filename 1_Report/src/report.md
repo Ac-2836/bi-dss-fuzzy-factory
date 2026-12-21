@@ -23,7 +23,7 @@ The project builds a BI system with 4 layers:
 
 1. A **data warehouse**, `FuzzyFactoryDW`, on SQL Server, loaded with SSIS (Chapter 2).
 2. An **OLAP cube**, `FuzzyFactory`, on SSAS Multidimensional, with pre-computed business measures and ratios (Chapter 3).
-3. An **analysis layer** for 10 management questions, answered with 3 tools on the same cube: MDX, Excel PivotTables and Power BI (Chapter 4).
+3. An **analysis layer** for 10 management questions, answered with 4 tools on the same cube: the SSAS Cube Browser, MDX, Excel PivotTables and Power BI (Chapter 4).
 4. **Data mining** in Python, to support decisions that OLAP reports cannot answer (Chapter 5).
 
 ![Architecture](../images/C2_01_etl_flow.png)
@@ -124,7 +124,7 @@ Table: Tools and environment
 |---|---|
 | Database, warehouse | SQL Server 2022, SSMS 22 |
 | ETL | SSIS in Visual Studio 2026 (dataset cleaning: Python, pandas) |
-| OLAP | SQL Server Analysis Services (Multidimensional), MDX |
+| OLAP | SQL Server Analysis Services (Multidimensional), Cube Browser in Visual Studio, MDX |
 | Reporting | Excel 365 (PivotTable connected to the cube), Power BI Desktop (Live connection to the cube) |
 | Data mining | Python 3, pandas, scikit-learn, SciPy, matplotlib |
 | Source control | GitHub (shared team repository) |
@@ -750,7 +750,7 @@ Mr. Fuzzy's refund rate usually sits between 2.9% and 6.9% per quarter (excludin
 
 ### 4.9.1. SSAS Cube Browser
 
-No filter. Rows: **Visitor Type** and **Channel Group**. Measures: Session Count and Conversion Rate. Summed over channels, new visitors have 394,318 sessions and repeat visitors 78,553; repeat visitors come almost only from Paid Search, Organic Search and Direct Type-in, and convert better on every channel.
+No filter. Rows: **Visitor Type** and **Channel Group**. Measures: Session Count and Conversion Rate. Summed over channels, new visitors have 394,318 sessions and repeat visitors 78,553; repeat visitors come only from Paid Search, Organic Search and Direct Type-in (there is no Repeat × Paid Social row), and convert better than new visitors on each of these channels.
 
 ![Question 8 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q08_a_browser.png)
 
@@ -856,7 +856,7 @@ Cross-selling started at the end of September 2013. The cross-sell rate quickly 
 
 ## 4.12. Summary of the answers
 
-Table 4.3 brings the ten answers together. Each row gives the short answer, the figures that support it (identical in MDX, Excel and Power BI) and the decision it leads to.
+Table 4.3 brings the ten answers together. Each row gives the short answer, the figures that support it (identical in the Cube Browser, MDX, Excel and Power BI) and the decision it leads to.
 
 Table: Summary of the answers to the ten questions {small}
 | # | Question | Answer | Key figures | Decision |
@@ -1002,7 +1002,7 @@ Table: Recommended action for each cluster
 
 - **Data warehouse:** the `FuzzyFactoryDW` warehouse follows a snowflake schema with 1 fact table, `Fact_Session` (472,871 rows), and 9 dimension tables. It is loaded from a single flat dataset with SSIS (Multicast, Sort). All 22 reconciliation checks match the source data.
 - **OLAP cube:** the `FuzzyFactory` cube on SSAS Multidimensional has 6 dimensions, 19 measures and 18 calculated members. Every ratio is computed as total/total.
-- **Analysis:** 10 management questions are answered with 3 tools on the same cube (MDX, Excel PivotTables, Power BI). All 3 tools return the same numbers, which match 10/10 the reference answers computed independently in Python.
+- **Analysis:** 10 management questions are answered with 4 tools on the same cube (Cube Browser, MDX, Excel PivotTables, Power BI). All 4 tools return the same numbers, which match 10/10 the reference answers computed independently in Python.
 - **Data mining:** sessions are clustered with K-Means and Agglomerative, giving 4 visitor groups. The 2 algorithms agree (ARI 0.754).
 
 ## 6.2. Key findings for decision makers

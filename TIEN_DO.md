@@ -60,6 +60,14 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-22 · B · B12: tên giảng viên, bảng không tô màu
+- **Đã làm:** đổi tên giảng viên "Đỗ Ngọc Phúc" thành "Đỗ Phúc" trên bìa và lời cảm ơn. Bỏ màu nền ở dòng tiêu đề của mọi bảng, tiêu đề chỉ in đậm (khối code MDX vẫn giữ nền xám).
+- **Kiểm tra:** build_report.py chạy được, không còn dòng tô màu D9E2F3; grep không còn "Ngọc Phúc" trong `1_Report/src/`.
+- **Duyệt toàn báo cáo:** đối chiếu số liệu Ch.1–6 với `4_SSAS/mdx/expected/` (khớp). Sửa các chỗ còn ghi "3 công cụ" (mục 1.2, 6.1, 4.12) thành 4 công cụ có Cube Browser, thêm Cube Browser vào bảng 1.7, sửa câu Q8 ở 4.9.1.
+- **File đã đổi:** `1_Report/src/build_report.py`, `1_Report/src/front.md`, `1_Report/src/report.md`, TIEN_DO.md.
+- **Còn dở:** build lại docx/pdf bằng Word. Quyết định 22/12: không làm video.
+- **Cần người kia làm:** không.
+
 ### 2026-12-21 · B · B12: Cube Browser cho 10 câu (yêu cầu 2b)
 - **Đã làm:** dựng lại 10 câu trong tab Browser của `FuzzyFactory.cube` (VS), chụp 10 hình `1_Report/images/C4_Q01..Q10_a_browser.png`. Báo cáo: mỗi câu có mục mới 4.x.1 "SSAS Cube Browser" (các mục cũ dời thành 4.x.2–4.x.5); mục 4.1 thêm Cube Browser vào bảng công cụ và viết lại đoạn "Manual analysis on SSAS"; tóm tắt đổi thành 4 công cụ.
 - **Kiểm tra:** số trên Browser khớp đáp án chuẩn cả 10 câu (vd Q1 2014-Q1 46.779 session / 3.069 đơn; Q3 2015-Q1 desktop 10,68%; Q6 Mr. Fuzzy 23.861 đơn, margin 61,98%; Q8 New 394.318 / Repeat 78.553; Q10 Mr. Fuzzy + Mini Bear 3.126). Lưu ý Q3/Q4: trong filter chỉ tick nút lá `nonbrand`, tick cả cha sẽ lấy hết Paid Search.

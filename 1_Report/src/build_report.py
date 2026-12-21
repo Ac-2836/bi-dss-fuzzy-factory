@@ -279,7 +279,6 @@ def table(rows, caption_opts):
             p.style = doc.styles["Table Text"]
             if i == 0:
                 add_inline(p, txt, bold=True, size=size)
-                shade(cell._tc.get_or_add_tcPr(), "D9E2F3")
             else:
                 add_inline(p, txt, size=size)
                 if j > 0 and number_cell(txt):
@@ -417,7 +416,7 @@ def cover():
     line("A BUSINESS INTELLIGENCE AND DECISION", 16, True)
     line("SUPPORT SYSTEM FOR AN ONLINE TOY STORE", 16, True, after=36)
     line("Course: MSIS4263.R12.CTTT – Intelligent Applications and Decision Support", 13)
-    line("Lecturers: Nguyễn Thị Kim Phụng – Đỗ Ngọc Phúc", 13, after=24)
+    line("Lecturers: Nguyễn Thị Kim Phụng – Đỗ Phúc", 13, after=24)
 
     t = doc.add_table(rows=3, cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
