@@ -1,7 +1,7 @@
-"""B1c: reference answers for the 10 questions, computed with pandas straight from the raw CSV files.
+"""B1c: reference answers for the 10 questions, computed with pandas straight from the dataset
+`FuzzyFactory_Clean.csv` (1 row = 1 session), without going through SSIS or SSAS.
 
-The script rebuilds Fact_Session exactly as specified in `3_SSIS/sql/00_design.md` (1 row = 1 session),
-reconciles it with the figures in AGENTS.md section 4, then writes each question's answer to `Qxx_*.csv` in this folder.
+The script reconciles the dataset with the figures in AGENTS.md section 4, then writes each question's answer to `Qxx_*.csv` in this folder.
 The SSAS cube, MDX, Excel and Power BI must all return these numbers.
 
 Run (from the repo root or anywhere):
@@ -14,7 +14,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-DATA = ROOT / "2_Dataset"
+DATA = ROOT / "3_SSIS" / "prep" / "output" / "FuzzyFactory_Clean.csv"
 OUT = HERE
 
 PRODUCT_PAGES = {"/the-original-mr-fuzzy", "/the-forever-love-bear",
@@ -24,85 +24,20 @@ SHORT_NAME = {0: "No Order", 1: "Mr. Fuzzy", 2: "Love Bear", 3: "Sugar Panda", 4
 
 # --------------------------------------------------------------------------- build the fact table
 def build_fact() -> pd.DataFrame:
-    s = pd.read_csv(DATA / "website_sessions.csv", keep_default_na=False, parse_dates=["created_at"])
-    pv = pd.read_csv(DATA / "website_pageviews.csv", usecols=["website_pageview_id", "website_session_id", "pageview_url"])
-    o = pd.read_csv(DATA / "orders.csv")
-    oi = pd.read_csv(DATA / "order_items.csv")
-    rf = pd.read_csv(DATA / "order_item_refunds.csv")
-
-    # stg_session_pv
-    pv = pv.sort_values("website_pageview_id")
-    url = pv.pageview_url
-    pv = pv.assign(products=(url == "/products").astype(int),
-                   product_page=url.isin(PRODUCT_PAGES).astype(int),
-                   cart=(url == "/cart").astype(int),
-                   shipping=(url == "/shipping").astype(int),
-                   billing=url.isin(["/billing", "/billing-2"]).astype(int))
-    g = pv.groupby("website_session_id")
-    spv = pd.DataFrame({
-        "PageviewCount": g.size(),
-        "LandingUrl": g.pageview_url.first(),
-        "ReachedProducts": g.products.max(),
-        "ReachedProductPage": g.product_page.max(),
-        "ReachedCart": g.cart.max(),
-        "ReachedShipping": g.shipping.max(),
-        "ReachedBilling": g.billing.max(),
+    """Read the dataset (1 row = 1 session) and keep the columns the 10 answers need, under short names."""
+    c = pd.read_csv(DATA, keep_default_na=False, low_memory=False)
+    f = pd.DataFrame({
+        "SessionID": c.SessionID, "UserID": c.UserID,
+        "Date": pd.to_datetime(c.FullDate), "Year": c.Year, "Quarter": c.QuarterLabel, "Month": c.MonthLabel,
+        "WeekStart": pd.to_datetime(c.WeekStart),
+        "ChannelGroup": c.ChannelGroupName, "Source": c.SourceName, "Campaign": c.CampaignName,
+        "AdContent": c.AdContent, "Device": c.DeviceType, "VisitorType": c.VisitorType, "LandingUrl": c.LandingUrl,
     })
-    spv["IsBounce"] = (spv.PageviewCount == 1).astype(int)
-
-    # stg_session_clean: channel rules (D5)
-    src, ref = s.utm_source, s.http_referer
-    paid = src.isin(["gsearch", "bsearch"])
-    social = src.eq("socialbook")
-    organic = src.eq("NULL") & ref.ne("NULL")
-    s["ChannelGroup"] = np.select([paid, social, organic], ["Paid Search", "Paid Social", "Organic Search"], "Direct Type-in")
-    ref_name = ref.str.extract(r"www\.(\w+)\.com", expand=False)
-    s["Source"] = np.select([paid | social, organic], [src, ref_name], "direct")
-    s["Campaign"] = np.select([paid | social, organic], [s.utm_campaign, "organic"], "direct")
-    s["AdContent"] = np.where(paid | social, s.utm_content, "none")
-    s["Device"] = s.device_type
-    s["VisitorType"] = np.where(s.is_repeat_session == 1, "Repeat", "New")
-    d = s.created_at.dt
-    s["Date"] = s.created_at.dt.normalize()
-    s["Year"] = d.year
-    s["Quarter"] = d.year.astype(str) + "-Q" + d.quarter.astype(str)
-    s["Month"] = d.strftime("%Y-%m")
-    s["WeekStart"] = s.Date - pd.to_timedelta(d.dayofweek, unit="D")
-
-    f = s[["website_session_id", "user_id", "Date", "Year", "Quarter", "Month", "WeekStart",
-           "ChannelGroup", "Source", "Campaign", "AdContent", "Device", "VisitorType"]] \
-        .rename(columns={"website_session_id": "SessionID", "user_id": "UserID"})
-    f = f.merge(spv, left_on="SessionID", right_index=True, how="left", validate="1:1")
-    f["SessionCount"] = 1
-
-    # orders, items and refunds rolled up to session level
-    sec = oi[oi.is_primary_item == 0].set_index("order_id")
-    pri = oi[oi.is_primary_item == 1].set_index("order_id")
-    rf2 = rf.merge(oi[["order_item_id", "is_primary_item"]], on="order_item_id")
-    rg = rf2.groupby("order_id")
-    ordr = o.set_index("order_id").assign(
-        PrimaryRevenue=pri.price_usd,
-        CrossSellRevenue=sec.price_usd,
-        CrossSellProductKey=sec.product_id,
-        RefundItems=rg.size(),
-        PrimaryRefundItems=rg.is_primary_item.sum(),
-        RefundAmount=rg.refund_amount_usd.sum(),
-    ).fillna({"CrossSellRevenue": 0, "CrossSellProductKey": 0, "RefundItems": 0,
-              "PrimaryRefundItems": 0, "RefundAmount": 0})
-    ordr["CrossSellRefundItems"] = ordr.RefundItems - ordr.PrimaryRefundItems
-    ordr = ordr.rename(columns={"price_usd": "Revenue", "cogs_usd": "COGS",
-                                "items_purchased": "ItemsPurchased", "primary_product_id": "PrimaryProductKey"})
-    ordr["IsOrder"] = 1
-    cols = ["IsOrder", "ItemsPurchased", "Revenue", "COGS", "PrimaryRevenue", "CrossSellRevenue",
-            "RefundItems", "PrimaryRefundItems", "CrossSellRefundItems", "RefundAmount",
-            "PrimaryProductKey", "CrossSellProductKey"]
-    f = f.merge(ordr.set_index("website_session_id")[cols], left_on="SessionID", right_index=True,
-                how="left", validate="1:1")
-    f[cols] = f[cols].fillna(0)
-    for c in ["IsOrder", "ItemsPurchased", "RefundItems", "PrimaryRefundItems", "CrossSellRefundItems",
-              "PrimaryProductKey", "CrossSellProductKey"]:
-        f[c] = f[c].astype(int)
-    f["OrderMixKey"] = f.PrimaryProductKey * 10 + f.CrossSellProductKey
+    for col in ["SessionCount", "PageviewCount", "IsBounce", "ReachedProducts", "ReachedProductPage", "ReachedCart",
+                "ReachedShipping", "ReachedBilling", "IsOrder", "ItemsPurchased", "Revenue", "COGS",
+                "PrimaryRevenue", "CrossSellRevenue", "RefundItems", "PrimaryRefundItems", "CrossSellRefundItems",
+                "RefundAmount", "PrimaryProductKey", "CrossSellProductKey", "OrderMixKey"]:
+        f[col] = c[col]
     f["PrimaryProduct"] = f.PrimaryProductKey.map(SHORT_NAME)
     f["CrossSellProduct"] = np.where(f.IsOrder == 0, "No Order",
                                      np.where(f.CrossSellProductKey == 0, "None",
@@ -249,9 +184,10 @@ def questions(f: pd.DataFrame):
                          aggfunc="sum", fill_value=0, margins=True, margins_name="Total")
     save(mtx, "Q10_primary_x_crosssell_orders")
     # extra detail for the Mini Bear pitfall: items sold by role
-    oi = pd.read_csv(DATA / "order_items.csv")
-    roles = oi.groupby(["product_id", "is_primary_item"]).size().unstack(fill_value=0) \
-        .rename(index=SHORT_NAME, columns={0: "CrossSellItems", 1: "PrimaryItems"})
+    # each order has exactly 1 primary item and at most 1 cross-sell item
+    roles = pd.DataFrame({"CrossSellItems": od[od.CrossSellProductKey > 0].groupby("CrossSellProductKey").size(),
+                          "PrimaryItems": od.groupby("PrimaryProductKey").size()}).fillna(0).astype(int)
+    roles = roles.rename(index=SHORT_NAME).rename_axis(index="product_id", columns="is_primary_item")
     save(roles, "Q10_items_by_role")
 
 
@@ -259,4 +195,4 @@ if __name__ == "__main__":
     fact = build_fact()
     reconcile(fact)
     questions(fact)
-    print("Wrote", len(list(OUT.glob("Q*.csv"))), "answer files to", OUT)
+    print("Wrote", len(list(OUT.glob("Q*.csv"))), "answer files to", OUT.relative_to(ROOT))

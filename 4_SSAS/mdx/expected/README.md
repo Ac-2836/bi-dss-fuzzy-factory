@@ -1,6 +1,6 @@
 # Reference answers for the 10 questions (B1c)
 
-Computed with pandas straight from the 7 raw CSV files, **without SSIS or SSAS**, to give an independent check for the cube (B8), MDX, Excel and Power BI.
+Computed with pandas straight from the dataset `FuzzyFactory_Clean.csv`, **without SSIS or SSAS**, to give an independent check for the cube (B8), MDX, Excel and Power BI.
 The script rebuilds `Fact_Session` exactly as specified in `3_SSIS/sql/00_design.md` (channel rules D5, funnel flags, OrderMix, refunds split by role). Every ratio is total/total (D6).
 
 ```powershell
