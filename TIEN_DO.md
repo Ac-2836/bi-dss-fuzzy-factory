@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · B · B9b: PivotChart cho 10 sheet Excel
+- **Đã làm:** thêm 1 PivotChart cho mỗi sheet Q01–Q10 trong `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` (combo Q1/Q2/Q6, line Q3/Q4/Q7, column Q5, 100% stacked Q8/Q9/Q10, ẩn field buttons, có tiêu đề). Chụp lại 10 hình `C4_Qxx_d_excel.png` (bảng + biểu đồ). Báo cáo: mục 4.x.3 đổi thành "Excel PivotTable and PivotChart", thêm 1 câu mô tả PivotChart ở 4.1.1.
+- **Kiểm tra:** biểu đồ đọc từ chính PivotTable đã khớp đáp án chuẩn; build thử bằng LibreOffice 69 trang.
+- **File đã đổi:** `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx`, `1_Report/images/C4_Q01..Q10_d_excel.png`, `1_Report/src/report.md`, TIEN_DO.md.
+- **Còn dở:** hình Cube Browser (tab Browser trong VS) cho 10 câu, B chụp rồi chèn vào báo cáo.
+- **Cần người kia làm:** không.
+
 ### 2026-12-21 · B · Báo cáo: tên môn, bảng tổng kết, phụ lục
 - **Đã làm:** sửa tên môn trên bìa và lời cảm ơn thành "Intelligent Applications and Decision Support" (theo báo cáo mẫu cùng lớp). Thêm mục 4.12 "Summary of the answers" (Table 4.3, 10 câu: trả lời, số chính, quyết định). Thêm "APPENDIX. REPRODUCING THE PROJECT" (10 bước dựng lại DW, cube, MDX, Excel, Power BI, notebook). Chỉ sửa `1_Report/src/`.
 - **Kiểm tra:** số trong Table 4.3 lấy từ các mục 4.x.4 của báo cáo. Build thử bằng LibreOffice ra 70 trang (Word thường ít trang hơn; bản của A trên Word là 65).
