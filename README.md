@@ -22,7 +22,7 @@
 | 2c | MDX | 10 file `.mdx` |
 | 2d | Pivot table Excel | 1 file Excel, mỗi câu 1 sheet |
 | 3 | Data mining, 2 thuật toán | Phân cụm session: **K-Means** và **Agglomerative (Ward)** |
-| — | Báo cáo | Tối đa 100 trang, docx + pdf, tiếng Việt |
+| — | Báo cáo | Tối đa 100 trang, docx + pdf, tiếng Anh |
 
 ### Dữ liệu
 

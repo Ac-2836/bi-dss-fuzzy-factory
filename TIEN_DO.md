@@ -60,10 +60,15 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Báo cáo viết tiếng Anh
+- **Đã làm:** chốt báo cáo viết **tiếng Anh**, bỏ yêu cầu "tiếng Việt" ở `AGENTS.md` mục 1 và `README.md`. Bỏ các yêu cầu B dịch nháp sang tiếng Việt ở các mục nhật ký trước.
+- **Còn dở / rủi ro:** nháp của A (`Ch2_SSIS.md`, `Ch3_Cube.md`, `Ch4_Browser_MDX.md`) còn bằng tiếng Việt, cần dịch sang tiếng Anh.
+- **Cần người kia làm:** không.
+
 ### 2026-12-21 · A · Hợp thức hóa toàn repo: chỉ dùng file Clean, không có dự báo
 - **Đã làm:** A được cả nhóm cho quyền sửa mọi file. Xóa phần dự báo của B: `FuzzyFactory_Forecast.ipynb`, `outputs/forecast.csv`, `model_comparison.csv`, `AppendixA_Forecast.md`, 6 hình `PL_0*.png`. Sửa nháp của B: `Ch1_Overview.md` (mục 1.3 viết lại theo file phẳng Raw → Clean, thêm 1.3.1 làm sạch; 1.4 kênh mô tả theo giá trị có sẵn; Hình 1.1; bảng công cụ), `Ch4_Comments.md`, `Ch5_DataMining.md`, `Ch6_Conclusion.md` (bỏ câu dự báo, "prepared in Python"; thay tài liệu statsmodels bằng SciPy), notebook phân cụm dòng 64. Sửa file chung: `00_design.md` (mục 1–2: luồng Raw → Clean, bỏ bảng việc của Python cũ, kênh mô tả theo giá trị), `AGENTS.md` (D1, D5, D7, D9, môi trường, cạm bẫy), `LO_TRINH_DO_AN.md` (A2, A3, A4, B1 kênh, Bước 3, Bước 11), `README.md`, `check_env.ps1` (statsmodels → scipy).
 - **Kiểm tra:** rà toàn repo (md, py, ipynb, sql, mdx, ps1): không còn `prepare_dw`, SARIMA, statsmodels, notebook dự báo, phụ lục, tên cột của 6 CSV gốc. Chỉ còn 1 dòng lịch sử trong `LO_TRINH_DO_AN.md` A4 ghi "dự báo: bỏ".
-- **Còn dở / rủi ro:** nháp Ch.1, Ch.4 nhận xét, Ch.5, Ch.6 vẫn bằng tiếng Anh, cần dịch sang tiếng Việt khi ráp báo cáo. 7 CSV gốc vẫn ở `2_Dataset/` để tham khảo; khi nộp Drive chỉ để `flat/` và bản Clean.
+- **Còn dở / rủi ro:** báo cáo viết tiếng Anh; nháp Ch.2, Ch.3, Ch.4 phần MDX của A còn bằng tiếng Việt. 7 CSV gốc vẫn ở `2_Dataset/` để tham khảo; khi nộp Drive chỉ để `flat/` và bản Clean.
 - **Cần người kia làm:** pull và đọc lại Ch.1 mục 1.3–1.4 (A đã viết lại).
 
 ### 2026-12-21 · A · Bỏ hẳn phần dự báo doanh thu
