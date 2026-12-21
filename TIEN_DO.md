@@ -60,6 +60,12 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Bỏ hẳn phần dự báo doanh thu
+- **Đã làm:** A quyết định **không làm mô hình dự báo nữa**, kể cả ở phụ lục: data mining chỉ còn phân cụm (K-Means + Agglomerative). Sửa `README.md` (mục mục tiêu, yêu cầu 3, kết quả, cấu trúc repo, phân công) và cheat sheet ôn bảo vệ.
+- **Kiểm tra:** `README.md` không còn nhắc dự báo, SARIMA, phụ lục.
+- **Còn dở / rủi ro:** `LO_TRINH_DO_AN.md` (bảng mục A, Bước 11) và `AGENTS.md` vẫn còn nội dung dự báo cũ (file chung, chờ cả 2 đồng ý).
+- **Cần người kia làm:** xóa `5_DataMining/FuzzyFactory_Forecast.ipynb`, `5_DataMining/outputs/forecast.csv`, `model_comparison.csv`, `1_Report/drafts/AppendixA_Forecast.md`, 6 hình `1_Report/images/PL_0*.png`. Bỏ các câu nhắc dự báo: `Ch4_Comments.md` dòng 8, `Ch5_DataMining.md` dòng 3, `Ch6_Conclusion.md` dòng 32. Việc (1) ở mục "Khép kín vòng dữ liệu" (đổi notebook dự báo sang đọc file Clean) không cần làm nữa.
+
 ### 2026-12-21 · A · Xóa prepare_dw.py, sửa README theo luồng Raw → Clean
 - **Đã làm:** xóa `3_SSIS/prep/prepare_dw.py` (script cũ đọc 6 CSV gốc, đã được thay bằng `clean_dataset.py`). Sửa `README.md`: mục Dữ liệu (dataset là file phẳng Raw/Clean), sơ đồ kiến trúc, cấu trúc repo, phân công B3, bước chạy lại. Sửa chú thích trong `.gitignore`.
 - **Kiểm tra:** code của A không còn đọc 6 CSV gốc; `README.md` không còn nhắc `prepare_dw.py`.

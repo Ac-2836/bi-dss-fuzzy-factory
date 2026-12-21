@@ -1,7 +1,7 @@
 # Đồ án BI-DSS — Maven Fuzzy Factory
 
 Đồ án cuối kỳ môn **BI-DSS** (UIT). Nhóm 2 người: **Khải Hưng** và **Phạm Minh Quân**.
-Đồ án xây dựng kho dữ liệu, cube OLAP, báo cáo phân tích và mô hình dự báo cho một cửa hàng thương mại điện tử bán gấu bông, nhằm **hỗ trợ ra quyết định marketing**: nên đổ ngân sách vào kênh nào, thiết bị nào, landing page nào, và doanh thu sắp tới sẽ ra sao.
+Đồ án xây dựng kho dữ liệu, cube OLAP, báo cáo phân tích và phân cụm khách truy cập cho một cửa hàng thương mại điện tử bán gấu bông, nhằm **hỗ trợ ra quyết định marketing**: nên đổ ngân sách vào kênh nào, thiết bị nào, landing page nào, và nhóm khách nào đáng đầu tư.
 
 > **Tài liệu trong repo**
 > - [`LO_TRINH_DO_AN.md`](LO_TRINH_DO_AN.md): lộ trình chi tiết từng bước, kết quả giả lập và phân tích rủi ro.
@@ -21,7 +21,7 @@
 | 2b | Phân tích thủ công bằng SSAS + Power BI (10 câu hỏi) | Cube Browser trong VS + Power BI kết nối Live tới cube |
 | 2c | MDX | 10 file `.mdx` |
 | 2d | Pivot table Excel | 1 file Excel, mỗi câu 1 sheet |
-| 3 | Data mining, 2 thuật toán | Phân cụm session: **K-Means** và **Agglomerative (Ward)**. Phụ lục: dự báo doanh thu tuần (LR, SARIMA) |
+| 3 | Data mining, 2 thuật toán | Phân cụm session: **K-Means** và **Agglomerative (Ward)** |
 | — | Báo cáo | Tối đa 100 trang, docx + pdf, tiếng Việt |
 
 ### Dữ liệu
@@ -86,7 +86,6 @@ Phân cụm 472.871 session thành 4 nhóm hành vi (k = 4) bằng 2 thuật to�
 | Agglomerative (Ward) | 0,455 | Chạy trên mẫu, dùng dendrogram kiểm chứng số cụm |
 
 Hai thuật toán thống nhất (ARI 0,754). Nhóm "đi sâu vào phễu" chỉ 15% session nhưng mang 87,5% doanh thu.
-Phụ lục: dự báo doanh thu tuần, SARIMA đạt độ chính xác 83,0%, Linear Regression 75,1%.
 
 ---
 
@@ -97,7 +96,7 @@ Phụ lục: dự báo doanh thu tuần, SARIMA đạt độ chính xác 83,0%, 
 ├─ 2_Dataset/       flat/FuzzyFactory_Raw.csv (dataset thô) · clean/ (bản sạch để nộp, không lên Git) · 7 CSV gốc của Maven (không dùng trong luồng xử lý)
 ├─ 3_SSIS/          Solution SSIS · prep/ (clean_dataset.py: làm sạch dataset) · sql/ (DDL, script kiểm tra, đặc tả thiết kế)
 ├─ 4_SSAS/          Project SSAS · mdx/ (Q01–Q10, expected/) · Excel/ · PowerBI/
-├─ 5_DataMining/    Notebook phân cụm, notebook dự báo (phụ lục) · outputs/
+├─ 5_DataMining/    Notebook phân cụm · outputs/
 ├─ 6_Videos/        Video demo (chỉ lưu trên Google Drive, không đưa lên Git)
 ├─ AGENTS.md        Quyết định đã chốt + quy tắc cho agent
 ├─ CLAUDE.md        Trỏ tới AGENTS.md (để Claude tự nạp)
@@ -116,7 +115,7 @@ Phụ lục: dự báo doanh thu tuần, SARIMA đạt độ chính xác 83,0%, 
 | ETL | DDL (B2), làm sạch dataset (B3), SSIS (B4–B6) | Dựng lại DW trên máy mình ở mốc S1 |
 | OLAP | Cube SSAS + kiểm chứng (B7–B8) | Deploy lại cube trên máy mình ở mốc S2 |
 | 10 câu hỏi | Cube Browser + MDX (B9a) | Pivot Excel (B9b), Power BI (B10) |
-| Data mining | Đề xuất phân cụm (Q4) | Notebook phân cụm K-Means + Agglomerative (B11), dự báo LR + SARIMA ở phụ lục |
+| Data mining | Đề xuất phân cụm (Q4) | Notebook phân cụm K-Means + Agglomerative (B11) |
 | Báo cáo | Ch.2 SSIS, Ch.3 Cube, phần Browser/MDX của Ch.4 | Khung báo cáo, Ch.1, Ch.4 (Excel/PBI/nhận xét), Ch.5, Ch.6, ráp và xuất PDF |
 | Video | SSIS, SSAS, MDX | Excel, Power BI, notebook |
 | Ước tính | ≈ 27 giờ | ≈ 25 giờ |
@@ -163,7 +162,7 @@ Trạng thái thực tế của từng bước xem ở [`TIEN_DO.md`](TIEN_DO.md
 | Trong khi làm | Chỉ sửa thư mục của mình. **Chụp hình ngay** theo quy ước tên. Kiểm tra kết quả bằng số đối soát |
 | Kết thúc | Thêm 1 mục nhật ký vào `TIEN_DO.md` → commit → `git push` |
 
-**Quy ước commit:** `[A] B5: nạp các dim`, `[B] B11: thêm mô hình SARIMA`.
+**Quy ước commit:** `[A] B5: nạp các dim`, `[B] B11: thêm dendrogram`.
 
 **Tránh xung đột:**
 - Mỗi thư mục có một chủ sở hữu (`AGENTS.md` mục 5).
