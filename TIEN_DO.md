@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Chép file phẳng vào 2_Dataset để nộp
+- **Đã làm:** chép `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (135 MB, 472.871 dòng × 59 cột) vào `2_Dataset/clean/` để nộp phần Dataset kèm file mà SSIS đọc. 7 CSV gốc không đổi; các script đọc CSV gốc theo tên file nên không bị ảnh hưởng.
+- **Kiểm tra:** bản chép giống hệt bản gốc (so từng byte).
+- **File đã đổi:** `.gitignore` chặn `2_Dataset/clean/` (file 135 MB vượt giới hạn 100 MB của GitHub, chỉ nộp qua Drive).
+- **Còn dở / rủi ro:** nếu chạy lại `prepare_dw.py` thì phải chép lại, nếu không bản trong `2_Dataset/clean/` sẽ cũ.
+- **Cần người kia làm:** khi upload Drive, nhớ lấy `2_Dataset/clean/` từ máy A (repo không có file này).
+
 ### 2026-12-20 · B · Q4 chốt: Chương 5 phân cụm, dự báo xuống phụ lục
 - **Đã làm:** B đồng ý Q4. Viết `5_DataMining/FuzzyFactory_Clustering.ipynb` (đọc DW, không có thì đọc `FuzzyFactory_Clean.csv`; 6 đặc trưng như đề xuất của A; chọn k; K-Means trên toàn bộ; Agglomerative Ward trên mẫu 8.000 + dendrogram; so sánh silhouette, Davies-Bouldin, ARI; biểu đồ hồ sơ cụm). Nháp `Ch5_DataMining.md`, `PhuLuc_DuBao.md`, `Ch6_KetLuan.md`. Đổi tên hình dự báo `C5_0x` → `PL_0x`. Sửa D7 và mục 8 trong AGENTS.md, ghi chú ở LO_TRINH Bước 11, cập nhật README. Xóa `de_xuat/` (nội dung đã gộp vào notebook) theo yêu cầu của A.
 - **Kiểm tra:** notebook chạy hết không lỗi (khoảng 40 giây), đọc đủ 472.871 session, 32.313 đơn. Khớp số của A: silhouette K-Means 0,469, Agglomerative 0,455, ARI 0,754, khoảng cách Ward 99 → 145. Davies-Bouldin 0,866 so với 1,021. 4 cụm K-Means: lander desktop 42,6% (conv 0%), trang chủ/quay lại 21,9% (3,9%), lander mobile 20,4% (0%), đi sâu phễu 15,1% (39,8%, 87,5% doanh thu).
