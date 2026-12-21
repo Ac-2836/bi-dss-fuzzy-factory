@@ -452,18 +452,19 @@ In addition, the MDX results of all 10 questions (Chapter 4) were compared with 
 
 ## 4.1. Approach
 
-All 10 questions are answered on **the same `FuzzyFactory` cube** with three tools, so the numbers can be compared across tools:
+All 10 questions are answered on **the same `FuzzyFactory` cube** with four tools, so the numbers can be compared across tools:
 
 Table: Tools used to answer the 10 questions
 | Tool | Role in the analysis | File |
 |---|---|---|
-| Excel PivotTable and PivotChart | Manual, drag-and-drop analysis of the cube by an analyst; 1 sheet per question, each with a PivotChart | `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` |
+| SSAS Cube Browser (Visual Studio) | Manual analysis directly on the deployed cube: drag dimensions and measures, filter, read the numbers | `4_SSAS/FuzzyFactory_SSAS` (Browser tab of `FuzzyFactory.cube`) |
+| Excel PivotTable and PivotChart | Drag-and-drop analysis of the cube by an analyst; 1 sheet per question, each with a PivotChart | `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` |
 | MDX in SSMS | Exact query for each question, using MDX functions (PARALLELPERIOD, DESCENDANTS, TOPCOUNT, FILTER…) | `4_SSAS/mdx/Q01.mdx` … `Q10.mdx` |
 | Power BI Desktop | Interactive report for managers: 4 pages, slicers for year, device and channel group | `4_SSAS/PowerBI/FuzzyFactory.pbix` |
 
-**Manual analysis on SSAS.** SSMS 22 no longer ships the Cube Browser. The cube can still be browsed in the Browser tab of the SSAS project in Visual Studio, but the team uses an Excel PivotTable connected to Analysis Services as the main manual analysis tool: it shows the same dimensions, hierarchies, measures and calculated members as the cube, lets the analyst drill down and filter freely, and keeps each analysis in a sheet that can be reopened.
+**Manual analysis on SSAS.** SSMS 22 no longer ships the Cube Browser, so the cube is browsed in the **Browser tab** of the cube designer in Visual Studio (SSAS project `FuzzyFactory_SSAS`, file `FuzzyFactory.cube`). For every question, the analyst drags the needed attributes or hierarchies from the metadata pane to the grid, then the base measures (folder *Fact Session*) and the calculated members (listed directly under *Measures*). Filters go in the filter pane above the grid; when a hierarchy member is chosen there, only the leaf member must be ticked, because ticking its parents too adds all their children to the filter. The Browser shows ratios without number formatting, so 0.0683 is read as 6.83%. The Excel PivotTable connected to the same cube repeats each analysis in a sheet that can be saved, formatted and charted.
 
-**Validation.** Before any comment is written, every result was compared with the reference answers computed independently with pandas from the dataset (`4_SSAS/mdx/expected/`). MDX, Excel and Power BI all match these answers for **10/10 questions**.
+**Validation.** Before any comment is written, every result was compared with the reference answers computed independently with pandas from the dataset (`4_SSAS/mdx/expected/`). The Cube Browser, MDX, Excel and Power BI all match these answers for **10/10 questions**.
 
 ### 4.1.1. Excel connection
 
@@ -489,17 +490,23 @@ Table: Pages of the Power BI report
 
 ![Power BI page 4: Products and quality (questions 6, 7 and 10).](../images/C4_00_powerbi_page4.png)
 
-The following sections go through the questions one by one. For each question: the Power BI visual, the MDX query, the Excel PivotTable and PivotChart, then the findings and the recommended decision.
+The following sections go through the questions one by one. For each question: the SSAS Cube Browser, the Power BI visual, the MDX query, the Excel PivotTable and PivotChart, then the findings and the recommended decision.
 
 ## 4.2. Question 1. How do traffic, orders, conversion rate and revenue grow over time?
 
-### 4.2.1. Power BI report
+### 4.2.1. SSAS Cube Browser
+
+Rows: **Year** and **Quarter** of the Date dimension. Measures: Session Count, Is Order, Revenue and Conversion Rate. The 2014-Q1 row shows 46,779 sessions, 3,069 orders and 190,771.14 USD of revenue, and 2015-Q1 a conversion rate of 0.0844 (8.44%).
+
+![Question 1 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q01_a_browser.png)
+
+### 4.2.2. Power BI report
 
 On the *Growth overview* page, a **line and clustered column chart** puts Revenue (columns) and Conversion Rate (line, secondary axis) on the Calendar hierarchy, shown at Year → Quarter level and sorted by time. Above it, 4 cards give the totals for the current slicer selection: 473K sessions, 6.83% conversion, 1.94M USD revenue and 32K orders.
 
 ![Power BI visual for question 1: revenue and conversion rate by quarter.](../images/C4_Q01_b_powerbi.png)
 
-### 4.2.2. MDX query
+### 4.2.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q01.mdx
 
@@ -509,13 +516,13 @@ On the *Growth overview* page, a **line and clustered column chart** puts Revenu
 
 *Result:* conversion rises overall from 3.19% (2012-Q1) to 8.44% (2015-Q1). Each quarter of 2014 has 163% to 187% more revenue than the same quarter of 2013, and 2015-Q1 is still up 78.4% on 2014-Q1.
 
-### 4.2.3. Excel PivotTable and PivotChart
+### 4.2.4. Excel PivotTable and PivotChart
 
 Rows: **Date › Calendar** at Year level, with 2014 and 2015 expanded to Quarter (the + button drills down any year). Values: Session Count, Is Order, Revenue, Conversion Rate. The 2014 row shows 1,075,612.19 USD of revenue and the 2015 row a conversion rate of 8.44%, the same as the reference answer.
 
 ![Excel PivotTable and PivotChart for question 1 (sheet Q01).](../images/C4_Q01_d_excel.png)
 
-### 4.2.4. Findings and decision
+### 4.2.5. Findings and decision
 
 The business grows very fast: revenue reached 393,248 USD in 2013 and 1,075,612 USD in 2014 (2.74 times). Growth comes from both traffic (2014 sessions are 2.07 times 2013) and quality, as the conversion rate rose every year from 4.14% (2012) to 6.60% (2013), 7.22% (2014) and 8.44% (Q1 2015). Every year, revenue peaks in November–December (November 2012, December 2013, December 2014). 2015 only has data up to 19/03, so it cannot be compared as a full year; quarter on quarter, Q1 2015 is still 78.4% above Q1 2014.
 
@@ -523,13 +530,19 @@ The business grows very fast: revenue reached 393,248 USD in 2013 and 1,075,612 
 
 ## 4.3. Question 2. Which channel performs best when drilling Channel Group → Source → Campaign?
 
-### 4.3.1. Power BI report
+### 4.3.1. SSAS Cube Browser
+
+Rows: **Channel Group → Source → Campaign**. Measures: Session Count, Conversion Rate and Bounce Rate. gsearch nonbrand has 282,706 sessions at 6.66% conversion, while the socialbook pilot campaign converts only 1.08% with an 87.07% bounce rate.
+
+![Question 2 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q02_a_browser.png)
+
+### 4.3.2. Power BI report
 
 On the *Marketing performance* page, a **matrix** shows the Channel Hierarchy expanded down to Campaign, with Session Count, Conversion Rate, Revenue per Session and Bounce Rate. Conditional background colours on Conversion Rate make the weak campaign (socialbook pilot, 1.08%) stand out immediately.
 
 ![Power BI matrix for question 2: performance by channel group, source and campaign.](../images/C4_Q02_b_powerbi.png){w=9}
 
-### 4.3.2. MDX query
+### 4.3.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q02.mdx
 
@@ -539,13 +552,13 @@ On the *Marketing performance* page, a **matrix** shows the Channel Hierarchy ex
 
 *Result:* among paid campaigns, bsearch brand is the best (8.86%, 5.45 USD per session). gsearch nonbrand brings 282,706 sessions (59.8% of traffic) and 1,124,414.21 USD but converts at only 6.66%. socialbook pilot is almost useless: 1.08% conversion, 87.07% bounce, 0.73 USD per session.
 
-### 4.3.3. Excel PivotTable and PivotChart
+### 4.3.4. Excel PivotTable and PivotChart
 
 Rows: **Channel › Channel Hierarchy** expanded to Campaign. Values: Session Count, Conversion Rate, Revenue per Session, Bounce Rate. The analyst can collapse a channel group to compare at group level, or expand it to compare campaigns.
 
 ![Excel PivotTable and PivotChart for question 2 (sheet Q02).](../images/C4_Q02_d_excel.png)
 
-### 4.3.4. Findings and decision
+### 4.3.5. Findings and decision
 
 Paid Search brings 80.1% of traffic (378,858 sessions) and 79.7% of revenue, but its conversion rate (6.82%) is lower than the two free channels, Organic Search (7.51%) and Direct Type-in (7.15%). At campaign level, bsearch brand is the best campaign **among paid campaigns** (8.86%, 5.45 USD per session). gsearch nonbrand is the largest campaign (282,706 sessions, 59.8% of traffic) with 6.66% conversion. Paid Social is the weakest: socialbook pilot converts only 1.08%, with 87.07% bounce, and each session brings 0.73 USD, less than a fifth of the average (4.10 USD).
 
@@ -553,13 +566,19 @@ Paid Search brings 80.1% of traffic (378,858 sessions) and 79.7% of revenue, but
 
 ## 4.4. Question 3. For the largest channel (gsearch nonbrand), how does the conversion gap between desktop and mobile change by quarter?
 
-### 4.4.1. Power BI report
+### 4.4.1. SSAS Cube Browser
+
+Filter pane: Campaign = **nonbrand** under gsearch (only the leaf member is ticked; ticking the parent levels as well would include all of Paid Search). Rows: **Year**, **Quarter** and **Device Type**. Measures: Session Count, Is Order and Conversion Rate. In 2015-Q1, desktop has 24,652 sessions, 2,633 orders and a 10.68% conversion rate.
+
+![Question 3 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q03_a_browser.png)
+
+### 4.4.2. Power BI report
 
 A **clustered column chart** shows Conversion Rate by Year → Quarter, with Device Type as the legend. A visual-level filter keeps only the gsearch nonbrand campaign. Data labels show the two rates of each quarter, for example 10.68% (desktop) against 3.74% (mobile) in 2015-Q1.
 
 ![Power BI visual for question 3: gsearch nonbrand conversion rate by quarter and device.](../images/C4_Q03_b_powerbi.png)
 
-### 4.4.2. MDX query
+### 4.4.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q03.mdx
 
@@ -569,13 +588,13 @@ A **clustered column chart** shows Conversion Rate by Year → Quarter, with Dev
 
 *Result:* desktop rises from 4.43% (2012-Q1) to 10.68% (2015-Q1), while mobile only goes from 1.38% to 3.74%. The gap widens from 3.1 to 6.9 percentage points, so bids should be set separately by device.
 
-### 4.4.3. Excel PivotTable and PivotChart
+### 4.4.4. Excel PivotTable and PivotChart
 
 Filter: **Channel Hierarchy** = Paid Search › gsearch › nonbrand (with *Select Multiple Items*). Rows: **Date › Calendar** at Quarter level. Columns: **Device Type**. Values: Conversion Rate.
 
 ![Excel PivotTable and PivotChart for question 3 (sheet Q03).](../images/C4_Q03_d_excel.png)
 
-### 4.4.4. Findings and decision
+### 4.4.5. Findings and decision
 
 On the largest campaign, desktop converts 2.2 to 4.4 times better than mobile in every quarter. Over 3 years, desktop conversion rose from 4.43% (Q1 2012) to 10.68% (Q1 2015), while mobile only went from 1.38% to 3.74%. The absolute gap therefore widened from 3.1 to 6.9 percentage points. Since Q2 2014 mobile has almost stopped improving (3.5–3.9%), while desktop keeps rising.
 
@@ -583,13 +602,19 @@ On the largest campaign, desktop converts 2.2 to 4.4 times better than mobile in
 
 ## 4.5. Question 4. Within the same channel, device and period, which landing page wins each A/B test?
 
-### 4.5.1. Power BI report
+### 4.5.1. SSAS Cube Browser
+
+Filter pane: Campaign = gsearch **nonbrand** and Device Type = **desktop**. Rows: **Quarter** and **Landing Url**. Measure: Conversion Rate. In 2014-Q3, /lander-5 converts 10.34% against 8.27% for /lander-2.
+
+![Question 4 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q04_a_browser.png)
+
+### 4.5.2. Power BI report
 
 On the *On-site behaviour* page, a **matrix** has the quarters in rows and the landing pages in columns, with Conversion Rate as the value. Visual-level filters keep gsearch nonbrand, Paid Search and desktop only, so every cell compares pages under the same conditions. Empty cells are pages that were not live in that quarter.
 
 ![Power BI matrix for question 4: conversion rate by quarter and landing page (gsearch nonbrand, desktop).](../images/C4_Q04_b_powerbi.png){w=9}
 
-### 4.5.2. MDX query
+### 4.5.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q04.mdx
 
@@ -601,13 +626,13 @@ On the *On-site behaviour* page, a **matrix** has the quarters in rows and the l
 
 *Result:* on desktop, the new page won 3 of the 4 tests. In 2012-Q3, /lander-1 converts at 4.73% against 4.28% for /home. In 2013-Q1, /lander-2 reaches 7.65% against 6.69% for /lander-1. In 2014-Q3, /lander-5 reaches 10.34% (bounce 34.81%) against 8.27% for /lander-2 (bounce 42.42%). The exception is /lander-4, which lost to /lander-2 in 2014-Q1 (7.82% against 9.18%) and 2014-Q2 (7.49% against 8.87%). /lander-3 ran only for mobile, so its low conversion (3.3–3.9% per quarter) comes from the device, not the page.
 
-### 4.5.3. Excel PivotTable and PivotChart
+### 4.5.4. Excel PivotTable and PivotChart
 
 Filters: **Channel Hierarchy** = gsearch nonbrand, **Device Type** = desktop. Rows: **Date › Calendar** at Quarter level. Columns: **Landing Page › Landing Url**. Values: Conversion Rate.
 
 ![Excel PivotTable and PivotChart for question 4 (sheet Q04).](../images/C4_Q04_d_excel.png)
 
-### 4.5.4. Findings and decision
+### 4.5.5. Findings and decision
 
 An overall comparison is misleading: /lander-3 serves mobile only, so its 3.39% conversion is the lowest of all pages, but the cause is the device, not the page. A fair comparison within the gsearch nonbrand campaign, on desktop and in the same quarter, shows /lander-1 beating /home in Q3 2012 (4.73% vs 4.28%, bounce 47.9% vs 55.9%), /lander-2 beating /lander-1 in Q1 2013 (7.65% vs 6.69%) and /lander-5 beating /lander-2 in Q3 2014 (10.34% vs 8.27%, bounce 34.8% vs 42.4%). /lander-4 lost its test against /lander-2 in Q1–Q2 2014 (7.82% vs 9.18%) and was stopped. After each test the business kept the winning page, and the data confirms that these were the right calls.
 
@@ -615,13 +640,19 @@ An overall comparison is misleading: /lander-3 serves mobile only, so its 3.39% 
 
 ## 4.6. Question 5. Where does the purchase funnel lose the most visitors, and how do desktop and mobile differ?
 
-### 4.6.1. Power BI report
+### 4.6.1. SSAS Cube Browser
+
+No filter. Rows: **Device Type**. Measures: Session Count and the funnel measures Reached Products, Reached Product Page, Reached Cart, Reached Shipping, Reached Billing and Is Order. Desktop goes from 327,027 sessions to 27,805 orders, mobile from 145,844 sessions to 4,508 orders.
+
+![Question 5 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q05_a_browser.png)
+
+### 4.6.2. Power BI report
 
 Two **funnel charts**, one filtered to desktop and one to mobile, show the number of sessions reaching each step: Session Count → Reached Products → Reached Product Page → Reached Cart → Reached Shipping → Reached Billing → Is Order. Desktop ends at 8.5% of sessions placing an order, mobile at only 3.1%.
 
 ![Power BI funnels for question 5: purchase funnel on desktop and on mobile.](../images/C4_Q05_b_powerbi.png){w=9}
 
-### 4.6.2. MDX query
+### 4.6.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q05.mdx
 
@@ -631,13 +662,13 @@ Two **funnel charts**, one filtered to desktop and one to mobile, show the numbe
 
 *Result:* on both devices the biggest drop is from the product page to the cart (desktop 46.05%, mobile 42.12%). Mobile is worse than desktop at every step, most of all at the step into the product page (68.21% against 84.86%).
 
-### 4.6.3. Excel PivotTable and PivotChart
+### 4.6.4. Excel PivotTable and PivotChart
 
 Rows: **Device Type**. Values: the 6 funnel counts (Reached Products … Is Order) and the 6 step rates *Step: … Rate*, which are calculated members of the cube. The mobile cart rate (42.12%) is read directly from the sheet.
 
 ![Excel PivotTable and PivotChart for question 5 (sheet Q05).](../images/C4_Q05_d_excel.png)
 
-### 4.6.4. Findings and decision
+### 4.6.5. Findings and decision
 
 The biggest drop on both devices is from the product page to the cart: only 46.0% (desktop) and 42.1% (mobile) of product page viewers add to cart. Mobile is worse than desktop at every step, with the largest gaps at Products → product page (68.2% vs 84.9%), shipping → billing (70.7% vs 83.0%) and landing page → Products (47.3% vs 58.8%). Overall, 100 desktop sessions produce 8.5 orders, while 100 mobile sessions produce only 3.1.
 
@@ -645,13 +676,19 @@ The biggest drop on both devices is from the product page to the cart: only 46.0
 
 ## 4.7. Question 6. Which primary product drives revenue, gross profit and gross margin?
 
-### 4.7.1. Power BI report
+### 4.7.1. SSAS Cube Browser
+
+No filter. Rows: **Primary Product** (Order Mix dimension). Measures: Is Order, Revenue, Gross Profit and Gross Margin %. The Original Mr. Fuzzy has 23,861 orders, 1,419,767.82 USD of revenue and a gross margin of 0.6198 (61.98%).
+
+![Question 6 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q06_a_browser.png)
+
+### 4.7.2. Power BI report
 
 On the *Products and quality* page, a **line and clustered column chart** shows Revenue and Gross Profit (columns) and Gross Margin % (line) by Primary Product, with the No Order member filtered out. The line shows at a glance that the largest product has the lowest margin.
 
 ![Power BI visual for question 6: revenue, gross profit and gross margin by primary product.](../images/C4_Q06_b_powerbi.png){w=12}
 
-### 4.7.2. MDX query
+### 4.7.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q06.mdx
 
@@ -661,13 +698,13 @@ On the *Products and quality* page, a **line and clustered column chart** shows 
 
 *Result:* Mr. Fuzzy brings 73.24% of revenue (1,419,767.82 USD) but has the lowest gross margin (61.98%). Sugar Panda and Mini Bear reach about 67.7–67.9%.
 
-### 4.7.3. Excel PivotTable and PivotChart
+### 4.7.4. Excel PivotTable and PivotChart
 
 Rows: **Order Mix › Primary Product** (No Order removed). Values: Is Order, Revenue, Gross Profit, Gross Margin %.
 
 ![Excel PivotTable and PivotChart for question 6 (sheet Q06).](../images/C4_Q06_d_excel.png)
 
-### 4.7.4. Findings and decision
+### 4.7.5. Findings and decision
 
 Mr. Fuzzy accounts for 73.2% of revenue (1,419,768 USD) and 74% of orders, but has the lowest gross margin (62.0%). Sugar Panda (67.7%) and Mini Bear (67.9%) earn about 6 percentage points more margin but still hold a small share (9.3% and 1.0% of revenue). Mr. Fuzzy's margin rose slightly from 61.0% (2012) to 62.4% (2014), thanks to cross-sell items with a higher margin.
 
@@ -675,13 +712,19 @@ Mr. Fuzzy accounts for 73.2% of revenue (1,419,768 USD) and 74% of orders, but h
 
 ## 4.8. Question 7. How does each product's refund rate move by quarter? Which quarters are abnormal?
 
-### 4.8.1. Power BI report
+### 4.8.1. SSAS Cube Browser
+
+No filter. Rows: **Year**, **Quarter** and **Primary Product**. Measure: Primary Refund Rate. The Original Mr. Fuzzy reaches 0.0833 (8.33%) in 2012-Q3 and 0.1061 (10.61%) in 2014-Q3; The Birthday Sugar Panda starts at 9.00% in 2013-Q4. The grid is longer than the screen, so only the first quarters are shown.
+
+![Question 7 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q07_a_browser.png)
+
+### 4.8.2. Power BI report
 
 A **line chart** shows Primary Refund Rate by Year → Quarter, one line per primary product. A red dashed constant line at 8% (Analytics pane) marks the alert threshold, so the abnormal quarters are the points above it: Mr. Fuzzy in 2012-Q3 and 2014-Q3, and Sugar Panda in its first two quarters.
 
 ![Power BI visual for question 7: primary refund rate by quarter and product, with the 8% threshold.](../images/C4_Q07_b_powerbi.png){w=12}
 
-### 4.8.2. MDX query
+### 4.8.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q07.mdx
 
@@ -691,13 +734,13 @@ A **line chart** shows Primary Refund Rate by Year → Quarter, one line per pri
 
 *Result:* there are 4 abnormal quarters: Mr. Fuzzy in 2012-Q3 (8.33%) and above all **2014-Q3 (10.61%, 310 refunded items)**; Sugar Panda in 2013-Q4 (9.00%, its launch quarter) and 2014-Q1 (8.42%).
 
-### 4.8.3. Excel PivotTable and PivotChart
+### 4.8.4. Excel PivotTable and PivotChart
 
 Rows: **Date › Calendar** at Quarter level. Columns: **Primary Product** (No Order removed). Values: Primary Refund Rate. Empty cells are quarters before a product was launched.
 
 ![Excel PivotTable and PivotChart for question 7 (sheet Q07).](../images/C4_Q07_d_excel.png)
 
-### 4.8.4. Findings and decision
+### 4.8.5. Findings and decision
 
 Mr. Fuzzy's refund rate usually sits between 2.9% and 6.9% per quarter (excluding 2012-Q1, which had only 60 orders), but two quarters break the 8% threshold: Q3 2012 (8.33%) and above all Q3 2014 (10.61%, 310 items refunded). The next quarter it fell back to 3.30%, which suggests a one-off incident with a specific cause (for example a faulty batch) that was then fixed. Sugar Panda also exceeded 8% in its first two quarters after launch (9.00% and 8.42%).
 
@@ -705,13 +748,19 @@ Mr. Fuzzy's refund rate usually sits between 2.9% and 6.9% per quarter (excludin
 
 ## 4.9. Question 8. Which channels do returning visitors come from, and how much better do they convert than new visitors?
 
-### 4.9.1. Power BI report
+### 4.9.1. SSAS Cube Browser
+
+No filter. Rows: **Visitor Type** and **Channel Group**. Measures: Session Count and Conversion Rate. Summed over channels, new visitors have 394,318 sessions and repeat visitors 78,553; repeat visitors come almost only from Paid Search, Organic Search and Direct Type-in, and convert better on every channel.
+
+![Question 8 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q08_a_browser.png)
+
+### 4.9.2. Power BI report
 
 A **100% stacked bar chart** shows Session Count by Visitor Type, split by Channel Group. Each bar adds up to 100%, so it reads directly as the channel mix of new and of returning visitors (Paid Search 89.43% of new visitors; Organic 34.51% and Direct 32.10% of returning visitors).
 
 ![Power BI visual for question 8: channel mix of new and returning visitors.](../images/C4_Q08_b_powerbi.png)
 
-### 4.9.2. MDX query
+### 4.9.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q08.mdx
 
@@ -721,13 +770,13 @@ A **100% stacked bar chart** shows Session Count by Visitor Type, split by Chann
 
 *Result:* new visitors come mostly from ads (Paid Search 89.43%). 66.6% of returning visitors come through free channels (Organic 34.51%, Direct 32.10%). Returning visitors convert better in every channel, for example 8.16% against 6.72% in Paid Search.
 
-### 4.9.3. Excel PivotTable and PivotChart
+### 4.9.4. Excel PivotTable and PivotChart
 
 Rows: **Visitor Type**. Columns: **Channel › Channel Group**. Values: Session Count shown as **% of Row Total**. A second small PivotTable shows Conversion Rate by Visitor Type (6.64% new, 7.83% returning).
 
 ![Excel PivotTable and PivotChart for question 8 (sheet Q08).](../images/C4_Q08_d_excel.png)
 
-### 4.9.4. Findings and decision
+### 4.9.5. Findings and decision
 
 Returning visitors make up 16.6% of sessions but convert better (7.83% vs 6.64%) and bring 4.74 USD per session against 3.97 USD for new visitors. More importantly, 66.6% of returning visitors' sessions come from free channels (Organic 34.5%, Direct 32.1%), against only 7.9% for new visitors. Customers who already know the brand tend to find the website again without ads.
 
@@ -735,13 +784,19 @@ Returning visitors make up 16.6% of sessions but convert better (7.83% vs 6.64%)
 
 ## 4.10. Question 9. Is the business becoming less dependent on paid ads?
 
-### 4.10.1. Power BI report
+### 4.10.1. SSAS Cube Browser
+
+No filter. Rows: **Year**, **Quarter** and **Channel Group**. Measure: Session Count. In 2012-Q1, Paid Search has 1,862 of the 1,879 sessions (99.1%); the share of the free channels grows over the following years. The grid is longer than the screen, so only the first quarters are shown.
+
+![Question 9 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q09_a_browser.png)
+
+### 4.10.2. Power BI report
 
 A **100% stacked area chart** shows Session Count by Year → Quarter, split by Channel Group. The Paid Search area shrinks over time while the Organic Search and Direct Type-in areas grow.
 
 ![Power BI visual for question 9: channel mix by quarter.](../images/C4_Q09_b_powerbi.png)
 
-### 4.10.2. MDX query
+### 4.10.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q09.mdx
 
@@ -751,13 +806,13 @@ A **100% stacked area chart** shows Session Count by Year → Quarter, split by 
 
 *Result:* Paid Search falls from 99.10% (2012-Q1) to 76.77% (2015-Q1). Free channels grow from 0.90% to 23.23%.
 
-### 4.10.3. Excel PivotTable and PivotChart
+### 4.10.4. Excel PivotTable and PivotChart
 
 Rows: **Date › Calendar** at Quarter level. Columns: **Channel Group**. Values: Session Count shown as **% of Row Total**, so each quarter adds up to 100%.
 
 ![Excel PivotTable and PivotChart for question 9 (sheet Q09).](../images/C4_Q09_d_excel.png)
 
-### 4.10.4. Findings and decision
+### 4.10.5. Findings and decision
 
 The share of sessions from Paid Search fell from 99.1% (Q1 2012) to 76.8% (Q1 2015). Over the same period the two free channels grew from 0.9% to 23.2%. The trend is downward overall, with small reversals; the biggest dip in Paid Search is Q1 2014 (70.9%), when the socialbook test took 10.9% of sessions. Growing free traffic is a sign of a stronger brand.
 
@@ -765,13 +820,19 @@ The share of sessions from Paid Search fell from 99.1% (Q1 2012) to 76.8% (Q1 20
 
 ## 4.11. Question 10. How does cross-selling change the order value, and which primary product pulls which cross-sell product?
 
-### 4.11.1. Power BI report
+### 4.11.1. SSAS Cube Browser
+
+No filter. Rows: **Primary Product** and **Cross Sell Product** (Order Mix dimension). Measure: Is Order. The Original Mr. Fuzzy is sold alone in 18,104 orders and with The Hudson River Mini bear in 3,126 orders, the most common pair.
+
+![Question 10 in the SSAS Cube Browser (Browser tab of the cube in Visual Studio).](../images/C4_Q10_a_browser.png)
+
+### 4.11.2. Power BI report
 
 Two visuals answer this question. A **matrix** crosses Primary Product (rows) with Cross Sell Product (columns), with Is Order as the value. Below it, a **line and clustered column chart** shows AOV (columns) and Cross-sell Rate (line) by quarter: the order value jumps when cross-selling starts at the end of 2013.
 
 ![Power BI visuals for question 10: primary × cross-sell product matrix, and AOV and cross-sell rate by quarter.](../images/C4_Q10_b_powerbi.png)
 
-### 4.11.2. MDX query
+### 4.11.3. MDX query
 
 ::mdx ../../4_SSAS/mdx/Q10.mdx
 
@@ -781,13 +842,13 @@ Two visuals answer this question. A **matrix** crosses Primary Product (rows) wi
 
 *Result:* 24,601 of the 32,313 orders (76.1%) have no cross-sell item. The most common pair is Mr. Fuzzy + Mini Bear (3,126 orders). Mini Bear is the primary product of only 581 orders but is cross-sold 4,437 times, so it is a product made for cross-selling.
 
-### 4.11.3. Excel PivotTable and PivotChart
+### 4.11.4. Excel PivotTable and PivotChart
 
 First PivotTable: Rows **Primary Product**, Columns **Cross Sell Product** (both under *More Fields* of Order Mix), Values Is Order. Second PivotTable: Rows **Calendar** at Quarter level, Values Cross-sell Rate and AOV.
 
 ![Excel PivotTable and PivotChart for question 10 (sheet Q10).](../images/C4_Q10_d_excel.png)
 
-### 4.11.4. Findings and decision
+### 4.11.5. Findings and decision
 
 Cross-selling started at the end of September 2013. The cross-sell rate quickly reached about 35% of orders from Q2 2014 and stayed at 33.7–36.0%. As a result, the average order value (AOV) rose from 51.73 USD in Q3 2013, just before cross-selling, to a peak of 64.49 USD in Q3 2014. The most common pair is Mr. Fuzzy + Mini Bear (3,126 orders). Mini Bear sells mostly as a cross-sell: 4,437 cross-sell items against 581 sold as the primary product.
 

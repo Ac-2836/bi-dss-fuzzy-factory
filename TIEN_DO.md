@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · B · B12: Cube Browser cho 10 câu (yêu cầu 2b)
+- **Đã làm:** dựng lại 10 câu trong tab Browser của `FuzzyFactory.cube` (VS), chụp 10 hình `1_Report/images/C4_Q01..Q10_a_browser.png`. Báo cáo: mỗi câu có mục mới 4.x.1 "SSAS Cube Browser" (các mục cũ dời thành 4.x.2–4.x.5); mục 4.1 thêm Cube Browser vào bảng công cụ và viết lại đoạn "Manual analysis on SSAS"; tóm tắt đổi thành 4 công cụ.
+- **Kiểm tra:** số trên Browser khớp đáp án chuẩn cả 10 câu (vd Q1 2014-Q1 46.779 session / 3.069 đơn; Q3 2015-Q1 desktop 10,68%; Q6 Mr. Fuzzy 23.861 đơn, margin 61,98%; Q8 New 394.318 / Repeat 78.553; Q10 Mr. Fuzzy + Mini Bear 3.126). Lưu ý Q3/Q4: trong filter chỉ tick nút lá `nonbrand`, tick cả cha sẽ lấy hết Paid Search.
+- **File đã đổi:** `1_Report/images/C4_Q01..Q10_a_browser.png` (mới), `1_Report/src/report.md`, `1_Report/src/front.md`, TIEN_DO.md.
+- **Còn dở:** chạy `build_report.py` + `finalize_word.ps1` trên máy có Word để cập nhật docx/pdf; video.
+- **Cần người kia làm:** không.
+
 ### 2026-12-21 · B · B9b: PivotChart cho 10 sheet Excel
 - **Đã làm:** thêm 1 PivotChart cho mỗi sheet Q01–Q10 trong `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` (combo Q1/Q2/Q6, line Q3/Q4/Q7, column Q5, 100% stacked Q8/Q9/Q10, ẩn field buttons, có tiêu đề). Chụp lại 10 hình `C4_Qxx_d_excel.png` (bảng + biểu đồ). Báo cáo: mục 4.x.3 đổi thành "Excel PivotTable and PivotChart", thêm 1 câu mô tả PivotChart ở 4.1.1.
 - **Kiểm tra:** biểu đồ đọc từ chính PivotTable đã khớp đáp án chuẩn; build thử bằng LibreOffice 69 trang.
