@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Khép kín vòng dữ liệu: Raw → Clean, mọi thứ dùng file Clean
+- **Đã làm:** A chốt: **dataset của đồ án là file phẳng**, không liên quan tới 6 CSV gốc. Dựng lại bản trước khi làm sạch `2_Dataset/flat/FuzzyFactory_Raw.csv` (472.871 dòng × 43 cột, còn ô trống ở session không mua / đơn không mua kèm / đơn không hoàn tiền, `AdContent` còn chữ `NULL`, chưa có cột ngày, SessionCount, IsBounce, IsOrder, MixName). Viết `3_SSIS/prep/clean_dataset.py`: Raw → `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (điền ô trống, tách ngày, thêm cột dẫn xuất, tự đối soát 21 chỉ số). Đổi `4_SSAS/mdx/expected/build_expected.py` sang đọc file Clean thay cho 6 CSV gốc.
+- **Kiểm tra:** `clean_dataset.py` 21/21 PASS, file Clean ra **giống hệt từng byte** bản cũ (nên kho, cube, MDX không cần chạy lại). `build_expected.py` 15/15 PASS, 21 file đáp án không đổi nội dung.
+- **File đã đổi:** `2_Dataset/flat/FuzzyFactory_Raw.csv` (mới, 80 MB, có trên GitHub), `3_SSIS/prep/clean_dataset.py` (mới), `4_SSAS/mdx/expected/build_expected.py` và `README.md` cùng thư mục. Bản Clean để nộp vẫn ở `2_Dataset/clean/` (không lên GitHub).
+- **Còn dở / rủi ro:** `3_SSIS/prep/prepare_dw.py` (đọc 6 CSV gốc) vẫn còn trong repo, chờ quyết định xóa. `00_design.md`, `AGENTS.md` (D9) vẫn nhắc `prepare_dw.py`; file chung, cần cả 2 đồng ý mới sửa.
+- **Cần người kia làm:** (1) `FuzzyFactory_Forecast.ipynb`: nhánh không dùng kho đang đọc `website_sessions.csv`, `orders.csv`; đổi sang đọc `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (cột `WeekStart`, `Revenue`). (2) `Ch1_Overview.md`: mục bộ dữ liệu đang giới thiệu 6 bảng CSV gốc và Hình 1.1 "raw CSV files"; viết lại theo file phẳng giống Ch.2 mục 2.2–2.3. Dòng 111 bỏ "Python (pandas) to prepare a flat file". (3) `Ch6_Conclusion.md` dòng 7 bỏ "Data is prepared in Python". (4) Nháp Ch.1, Ch.5, Ch.6 cần viết tiếng Việt.
+
 ### 2026-12-21 · A · Báo cáo: file phẳng là dataset duy nhất
 - **Đã làm:** A quyết định báo cáo **không có phần tiền xử lý**: dữ liệu đầu vào chính thức và duy nhất của đồ án là `FuzzyFactory_Clean.csv` (tổng hợp từ Maven Fuzzy Factory). Viết lại Ch.2 mục 2.1–2.3 (bỏ mục "Chuẩn bị dữ liệu bằng Python", thay bằng "Bộ dữ liệu" và "Ý nghĩa các cột"), sửa mục 2.4, 2.6, 2.7. Vẽ lại Hình 2.1 (dataset → DW → cube → báo cáo). Sửa 1 câu ở Ch.3 mục kiểm tra.
 - **Kiểm tra:** Ch.2, Ch.3, Ch.4 của A không còn nhắc Python/`prepare_dw.py`/CSV gốc.
