@@ -24,8 +24,8 @@
 | B7–B8 | SSAS: dựng cube, deploy, kiểm chứng với đáp án chuẩn | A | S1, B1c | ✅ |
 | **S2** | **Mốc đồng bộ 2: cube khớp đáp án chuẩn.** A bàn giao project SSAS. B Deploy trên máy mình | A → B | B8 | ✅ (A xong, B deploy) |
 | B9a | 10 câu: Cube Browser + MDX | A | S2 | ✅ MDX (Browser bỏ, A quyết định 19/12) |
-| B9b | 10 câu: Pivot Excel | B | S2 | ⬜ |
-| B10 | Power BI (4 trang) | B | S2 | ⬜ |
+| B9b | 10 câu: Pivot Excel | B | S2 | ✅ (10 sheet khớp đáp án chuẩn) |
+| B10 | Power BI (4 trang) | B | S2 | ✅ (4 trang, số khớp đáp án chuẩn) |
 | B12b | Viết Ch.2, Ch.3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/` | A | B9a | ✅ nháp + đủ hình |
 | B12c | Viết Ch.1, Ch.4 (Excel, Power BI, nhận xét), Ch.5, Ch.6. Ráp toàn bộ, ≤100 trang, xuất PDF | B | B9b, B10, B11, B12b | 🟨 (nháp chữ xong, chờ hình Excel/Power BI) |
 | B12d | Duyệt chéo: A đọc phần của B và ngược lại | A + B | B12c | ⬜ |
@@ -59,6 +59,13 @@
 - **Còn dở / rủi ro:**
 - **Cần người kia làm:**
 -->
+
+### 2026-12-21 · B · B9b + B10: Excel pivot và Power BI
+- **Đã làm:** dựng lại DW + cube trên máy B (tạo bảng, chạy SSIS, deploy cube). Làm `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` (10 sheet Q01–Q10, kết nối cube). Làm `4_SSAS/PowerBI/FuzzyFactory.pbix` (Live tới cube), 4 trang: Growth overview (Q1 + 4 thẻ KPI), Marketing performance (Q2, Q3, Q8, Q9), On-site behaviour (Q4, Q5 desktop/mobile), Products and quality (Q6, Q7 có đường 8%, Q10 ma trận + AOV/cross-sell). Mỗi trang có 3 slicer Year, Device Type, Channel Group. Chụp hình toàn trang và từng câu cho Ch.4.
+- **Kiểm tra:** máy B: COUNT Fact_Session = 472.871, SUM(Revenue) = 1.938.509,75. Excel 10/10 sheet khớp `4_SSAS/mdx/expected/`. Power BI: thẻ 473K / 6,83% / 1,94M / 32K; Q5 mobile 145.844 → 4.508 (3,1%), desktop 8,5%; Q6 biên lợi nhuận 61,98% / 62,98% / 67,68% / 67,91%; Q7 Mr. Fuzzy 2014-Q3 10,61%; Q10 Mr. Fuzzy × Mini Bear 3.126, 2014-Q3 AOV 64,49.
+- **File đã đổi:** `4_SSAS/Excel/FuzzyFactory_Pivot.xlsx` (đã push trước), `4_SSAS/PowerBI/FuzzyFactory.pbix`, `TIEN_DO.md`.
+- **Còn dở / rủi ro:** .pbix dùng Live connection nên giảng viên không mở được nếu không có SSAS; báo cáo có đủ hình. Còn ráp báo cáo docx/pdf (B12c) và video.
+- **Cần người kia làm:** không.
 
 ### 2026-12-21 · A · Rà IS, AS, MDX sau khi đổi dataset và ngôn ngữ
 - **Đã làm:** rà package SSIS (FF_Clean trỏ đúng `3_SSIS/prep/output/FuzzyFactory_Clean.csv`, tên task tiếng Anh), project SSAS (đọc kho, không dính file nguồn), 10 file MDX. Dịch chú thích trong `01_drop_all.sql`, `02_create_all.sql` (bỏ câu "khóa do script Python gán sẵn"), `03_checks.sql`. Vẽ lại 3 sơ đồ sang tiếng Anh: `C1_02_snowflake_schema.png`, `C2_01_etl_flow.png`, `C3_01_snowflake.png`.
