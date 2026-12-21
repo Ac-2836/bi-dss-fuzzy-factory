@@ -1,9 +1,9 @@
--- 02_create_all.sql : tao 10 bang cua FuzzyFactoryDW theo 00_design.md.
--- Chay MOT LAN trong SSMS khi dung kho (khong dua vao package SSIS).
--- Khoa thay the do script Python gan san, nen khong dung IDENTITY.
+-- 02_create_all.sql : create the 10 tables of FuzzyFactoryDW as specified in 00_design.md.
+-- Run ONCE in SSMS when building the warehouse (not part of the SSIS package).
+-- The keys already exist in the dataset, so IDENTITY is not used.
 
 -------------------- DIMENSION --------------------
--- Nhanh snowflake 1: Campaign -> Source -> ChannelGroup
+-- Snowflake branch 1: Campaign -> Source -> ChannelGroup
 CREATE TABLE dbo.Dim_ChannelGroup (
     ChannelGroupKey  INT NOT NULL PRIMARY KEY,
     ChannelGroupName VARCHAR(30) NOT NULL UNIQUE,
@@ -25,7 +25,7 @@ CREATE TABLE dbo.Dim_Campaign (
     SourceKey    INT NOT NULL REFERENCES dbo.Dim_Source(SourceKey)
 );
 
--- Nhanh snowflake 2: OrderMix -> Product
+-- Snowflake branch 2: OrderMix -> Product
 CREATE TABLE dbo.Dim_Product (
     ProductKey  INT           NOT NULL PRIMARY KEY,   -- = product_id, 0 = No Order
     ProductName VARCHAR(100)  NOT NULL,
@@ -37,13 +37,13 @@ CREATE TABLE dbo.Dim_Product (
 CREATE TABLE dbo.Dim_OrderMix (
     OrderMixKey          INT          NOT NULL PRIMARY KEY,   -- primary*10 + cross-sell, 0 = No Order
     PrimaryProductKey    INT          NOT NULL REFERENCES dbo.Dim_Product(ProductKey),
-    CrossSellProductKey  INT          NOT NULL,               -- 0 = khong mua kem
+    CrossSellProductKey  INT          NOT NULL,               -- 0 = no cross-sell item
     CrossSellProductName VARCHAR(100) NOT NULL,
     ItemCount            INT          NOT NULL,
     MixName              VARCHAR(150) NOT NULL
 );
 
--- Cac dimension phang
+-- Flat dimensions
 CREATE TABLE dbo.Dim_Date (
     DateKey      INT         NOT NULL PRIMARY KEY,  -- yyyymmdd
     FullDate     DATE        NOT NULL UNIQUE,
@@ -54,10 +54,10 @@ CREATE TABLE dbo.Dim_Date (
     [Quarter]    INT         NOT NULL,
     QuarterLabel CHAR(7)     NOT NULL,              -- 2014-Q1
     [Year]       INT         NOT NULL,
-    [DayOfWeek]  INT         NOT NULL,              -- 1 = Thu Hai ... 7 = Chu nhat
+    [DayOfWeek]  INT         NOT NULL,              -- 1 = Monday ... 7 = Sunday
     [DayName]    VARCHAR(10) NOT NULL,
     IsWeekend    BIT         NOT NULL,
-    WeekStart    DATE        NOT NULL               -- Thu Hai dau tuan
+    WeekStart    DATE        NOT NULL               -- Monday of the week
 );
 
 CREATE TABLE dbo.Dim_Device (

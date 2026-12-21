@@ -1,5 +1,5 @@
--- 01_drop_all.sql : xoa toan bo bang cua FuzzyFactoryDW (con truoc, cha sau).
--- Chi chay tay trong SSMS khi can dung lai kho tu dau (khong dua vao package SSIS).
+-- 01_drop_all.sql : drop every table of FuzzyFactoryDW (children first, then parents).
+-- Run by hand in SSMS only when the warehouse must be rebuilt from scratch (not part of the SSIS package).
 DROP TABLE IF EXISTS dbo.Fact_Session;
 
 DROP TABLE IF EXISTS dbo.Dim_OrderMix;

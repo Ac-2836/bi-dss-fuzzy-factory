@@ -1,9 +1,9 @@
--- 03_checks.sql : doi soat FuzzyFactoryDW voi so lieu goc (AGENTS.md muc 4).
--- Chay trong SSMS tren database FuzzyFactoryDW. Moi dong phai la PASS.
+-- 03_checks.sql : reconcile FuzzyFactoryDW with the dataset totals (AGENTS.md section 4).
+-- Run in SSMS on database FuzzyFactoryDW. Every row must be PASS.
 SET NOCOUNT ON;
 
 WITH c AS (
-    -- Buoc 5: dimension
+    -- Step 5: dimensions
     SELECT 20 AS ord, 'B5 Dim_ChannelGroup rows' AS check_name, CAST(4 AS DECIMAL(18,2)) AS expected, (SELECT CAST(COUNT(*) AS DECIMAL(18,2)) FROM dbo.Dim_ChannelGroup) AS actual
     UNION ALL SELECT 21, 'B5 Dim_Source rows',       6,    (SELECT COUNT(*) FROM dbo.Dim_Source)
     UNION ALL SELECT 22, 'B5 Dim_Campaign rows',     9,    (SELECT COUNT(*) FROM dbo.Dim_Campaign)
@@ -13,7 +13,7 @@ WITH c AS (
     UNION ALL SELECT 26, 'B5 Dim_LandingPage rows',  6,    (SELECT COUNT(*) FROM dbo.Dim_LandingPage)
     UNION ALL SELECT 27, 'B5 Dim_Product rows (4 + No Order)', 5,  (SELECT COUNT(*) FROM dbo.Dim_Product)
     UNION ALL SELECT 28, 'B5 Dim_OrderMix rows (16 + No Order)', 17, (SELECT COUNT(*) FROM dbo.Dim_OrderMix)
-    -- Buoc 6: fact
+    -- Step 6: fact
     UNION ALL SELECT 30, 'B6 Fact_Session rows',        472871,     (SELECT COUNT(*) FROM dbo.Fact_Session)
     UNION ALL SELECT 29, 'B6 SUM(ReachedCart)', 94953, (SELECT ISNULL(SUM(ReachedCart),0) FROM dbo.Fact_Session)
     UNION ALL SELECT 31, 'B6 SUM(PageviewCount)',       1188124,    (SELECT ISNULL(SUM(PageviewCount),0) FROM dbo.Fact_Session)

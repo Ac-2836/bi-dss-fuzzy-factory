@@ -60,6 +60,12 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-21 · A · Rà IS, AS, MDX sau khi đổi dataset và ngôn ngữ
+- **Đã làm:** rà package SSIS (FF_Clean trỏ đúng `3_SSIS/prep/output/FuzzyFactory_Clean.csv`, tên task tiếng Anh), project SSAS (đọc kho, không dính file nguồn), 10 file MDX. Dịch chú thích trong `01_drop_all.sql`, `02_create_all.sql` (bỏ câu "khóa do script Python gán sẵn"), `03_checks.sql`. Vẽ lại 3 sơ đồ sang tiếng Anh: `C1_02_snowflake_schema.png`, `C2_01_etl_flow.png`, `C3_01_snowflake.png`.
+- **Kiểm tra:** diff SQL chỉ đổi dòng chú thích. Package, cube, kết quả MDX không đổi nên không cần chạy lại.
+- **Còn dở / rủi ro:** 11 hình `C4_Qxx_c_mdx.png` chụp cả phần chú thích tiếng Việt không dấu ở đầu câu truy vấn, cần chụp lại trong SSMS với file `.mdx` mới.
+- **Cần người kia làm:** không.
+
 ### 2026-12-21 · A · Dịch Ch.2, Ch.3, Ch.4 (MDX) sang tiếng Anh
 - **Đã làm:** dịch `Ch2_SSIS.md`, `Ch3_Cube.md`, `Ch4_Browser_MDX.md` sang tiếng Anh, số viết theo kiểu Anh (472,871; 6.83%) cho khớp Ch.1. Dịch chú thích trong 10 file `4_SSAS/mdx/Q01–Q10.mdx` để khớp với code trong báo cáo.
 - **Kiểm tra:** mọi hình vẫn giữ nguyên (7 / 6 / 11 hình). Code MDX không đổi, chỉ đổi chú thích (đã so từng token sau khi bỏ chú thích).
