@@ -37,23 +37,21 @@ The project has **one dataset: a flat file in which each row is one website sess
 Table: Raw and clean dataset files
 | File | Columns | Content |
 |---|---|---|
-| `FuzzyFactory_Raw.csv` | 43 | The session as recorded: visitor, time, channel, device, landing page, pages and funnel steps reached, and the order if there was one. Sessions without an order have empty order columns |
-| `FuzzyFactory_Clean.csv` | 59 | The same sessions after cleaning (section 1.3.1). This is the only input of the SSIS package (Chapter 2) |
+| `FuzzyFactory_Raw.csv` | 59 | The compiled dataset before cleaning. Columns that do not apply to a session are empty, for example the order columns of a session without an order |
+| `FuzzyFactory_Clean.csv` | 59 | The same rows and the same columns, with the missing values handled (section 1.3.1). This is the only input of the SSIS package (Chapter 2) |
 
 ### 1.3.1. Cleaning
 
-The script `3_SSIS/prep/clean_dataset.py` turns the raw file into the clean file:
+The script `3_SSIS/prep/clean_dataset.py` turns the raw file into the clean file. It only handles missing values:
 
 Table: Cleaning rules applied by clean_dataset.py
 | Issue in the raw file | Treatment |
 |---|---|
-| Sessions without an order: order, product, revenue and refund columns are empty | Amounts and counts = 0, product = `No Order`, order mix key = 0. Every session stays in the data so that conversion and bounce rates are computed on all visits |
+| Sessions without an order (440,558 sessions, 93.2%): order, product, revenue and refund columns are empty | Amounts and counts = 0, product and order mix name = `No Order`, order mix key = 0. Every session stays in the data so that conversion and bounce rates are computed on all visits |
 | Orders without a cross-sell item, orders without a refund | Cross-sell product = `None`, cross-sell revenue and refund columns = 0 |
 | `AdContent` holds the text `NULL` for organic and direct visits (no ad) | Replaced by `none` |
-| Only the session timestamp `created_at` | Replaced by 13 date columns: `DateKey` (`yyyymmdd`), `FullDate`, `DayOfMonth`, `Month`, `MonthName`, `MonthLabel`, `Quarter`, `QuarterLabel`, `Year`, `DayOfWeek`, `DayName`, `IsWeekend`, `WeekStart` |
-| No session counter, bounce flag, order flag or product-mix name | Added 4 columns: `SessionCount` (always 1), `IsBounce` (1 if only 1 page was viewed), `IsOrder` (1 if the session placed an order), `MixName` (primary product + cross-sell product) |
 
-In total the script removes 1 column (`created_at`) and adds the 17 columns above, so the clean file has 43 − 1 + 17 = 59 columns; no other column is created or renamed. The only empty cell left in the clean file is `LaunchDate` for sessions without an order (no product). The script checks the totals below before writing the file and stops if any of them is wrong.
+Both files have the same 59 columns in the same order: the script does not add, remove or rename any column. The only empty cell left in the clean file is `LaunchDate` for sessions without an order (no product). The script checks the totals below before writing the file and stops if any of them is wrong.
 
 **Data quality checks on the clean file:**
 - `SessionID` is unique: one row per session.
@@ -158,7 +156,7 @@ Table: Properties of the input dataset
 | Property | Value |
 |---|---|
 | Rows | 472,871; each row is **1 session** (1 website visit) |
-| Columns | 59: the first 26 are the session's keys and measures, the other 33 are descriptive attributes |
+| Columns | 59: the first 26 are the session's keys and measures, the other 33 describe the date (12 columns), the channel (8), the device, visitor type and landing page (4) and the product (9) |
 | Format | CSV, UTF-8, comma-separated, header row, decimal point, dates as `yyyy-mm-dd` |
 | Empty cells | Only `LaunchDate` for sessions without an order (no product attached) |
 
@@ -1043,7 +1041,7 @@ The submission folder contains everything needed to rebuild the system on anothe
 
 1. Install SQL Server 2022 (Database Engine and Analysis Services in Multidimensional mode), SSMS, Visual Studio with the Integration Services and Analysis Services extensions, Excel 365, Power BI Desktop and Python 3.11 with pandas, scikit-learn, scipy, matplotlib and pyodbc.
 2. In SSMS, run `3_SSIS/sql/02_create_all.sql`. It creates the `FuzzyFactoryDW` database with its 10 empty tables and 9 foreign keys.
-3. Run `python 3_SSIS/prep/clean_dataset.py`. It reads `2_Dataset/flat/FuzzyFactory_Raw.csv` and writes `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (472,871 rows).
+3. Run `python 3_SSIS/prep/clean_dataset.py`. It reads `2_Dataset/flat/FuzzyFactory_Raw.csv` (or the compressed `FuzzyFactory_Raw.zip` from the repository) and writes `3_SSIS/prep/output/FuzzyFactory_Clean.csv` (472,871 rows).
 4. Open the SSIS solution in `3_SSIS/FuzzyFactory_SSIS`, point the Flat File Connection `FF_Clean` to the clean file (Locale English (United States)) and run `Load_FuzzyFactoryDW.dtsx`. All 5 tasks must turn green.
 5. Run `3_SSIS/sql/03_checks.sql`. The result must be 22/22 PASS (472,871 sessions, 32,313 orders, revenue 1,938,509.75 USD).
 6. Give the login `NT Service\MSSQLServerOLAPService` the `db_datareader` role on `FuzzyFactoryDW`. Open the SSAS project in `4_SSAS/FuzzyFactory_SSAS`, then Deploy and Process it to `localhost`. This creates the database `FuzzyFactory_SSAS` with the cube `FuzzyFactory`.

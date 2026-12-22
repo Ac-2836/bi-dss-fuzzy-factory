@@ -9,7 +9,7 @@
 Theo yêu cầu của giảng viên: **SSIS xử lý càng ít càng tốt** và chỉ dùng các khối trong bài lab (**Multicast, Sort**). Không dùng bảng tạm/staging, không drop/create bảng trong package, không dùng Lookup. SSIS đọc thẳng file dataset đã làm sạch.
 
 ```
-2_Dataset/flat/FuzzyFactory_Raw.csv   (dataset thô, 43 cột, còn ô trống)
+2_Dataset/flat/FuzzyFactory_Raw.csv   (dataset thô, 59 cột, còn ô trống)
    │  python 3_SSIS/prep/clean_dataset.py   (tự đối soát, sai là dừng)
    ▼
 3_SSIS/prep/output/FuzzyFactory_Clean.csv
@@ -23,16 +23,14 @@ Bảng được tạo **một lần** khi dựng kho. Package không drop/create
 
 ## 2. Dataset và bước làm sạch
 
-Dataset của đồ án là **1 file phẳng, mỗi dòng là 1 session**. File thô `2_Dataset/flat/FuzzyFactory_Raw.csv` (43 cột) được làm sạch bằng `3_SSIS/prep/clean_dataset.py` thành `FuzzyFactory_Clean.csv` (59 cột):
+Dataset của đồ án là **1 file phẳng, mỗi dòng là 1 session**. File thô `2_Dataset/flat/FuzzyFactory_Raw.csv` được làm sạch bằng `3_SSIS/prep/clean_dataset.py` thành `FuzzyFactory_Clean.csv`. Hai file có cùng 59 cột, cùng thứ tự; script chỉ xử lý giá trị khuyết, không thêm hay bỏ cột:
 
 | Bước | Việc |
 |---|---|
-| 1 | Session không có đơn: cột tiền, số lượng, khóa = 0; `ProductName` = `No Order`; `LaunchDate` để trống |
+| 1 | Session không có đơn: cột tiền, số lượng, khóa = 0; `ProductName` và `MixName` = `No Order`; `LaunchDate` để trống |
 | 2 | Đơn không mua kèm: `CrossSellProductName` = `None`, cột mua kèm = 0. Đơn không hoàn tiền: cột hoàn tiền = 0 |
 | 3 | `AdContent` = `NULL` (organic, direct) → `none` |
-| 4 | Tách `created_at` thành các cột của Dim_Date (DateKey `yyyymmdd`, ngày, tháng, quý, năm, thứ, cuối tuần, đầu tuần) |
-| 5 | Thêm `SessionCount = 1`, `IsBounce` (1 trang), `IsOrder`, `MixName` |
-| 6 | Sắp theo `SessionID`, tự đối soát 21 chỉ số với `AGENTS.md` mục 4. Có chỉ số sai thì dừng, không ghi file |
+| 4 | Sắp theo `SessionID`, tự đối soát 21 chỉ số với `AGENTS.md` mục 4. Có chỉ số sai thì dừng, không ghi file |
 
 Định dạng file Clean: UTF-8, dấu phẩy, có dòng tiêu đề, xuống dòng CRLF, số thập phân dùng dấu chấm, ngày dạng `yyyy-mm-dd`. Ô rỗng là NULL (chỉ có `LaunchDate` của dòng No Order). Thứ tự cột: 26 cột của `Fact_Session` đứng đầu, sau đó là thuộc tính các Dim. Mỗi khóa Dim chỉ đi với đúng 1 bộ thuộc tính, nên Sort bỏ trùng theo khóa cho ra đúng bảng Dim.
 

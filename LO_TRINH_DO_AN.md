@@ -27,7 +27,7 @@ Dataset là **1 file phẳng, mỗi dòng 1 session** (472.871 dòng), tổng h�
 
 | File | Cột | Nội dung |
 |---|---|---|
-| `2_Dataset/flat/FuzzyFactory_Raw.csv` | 43 | Bản thô: session, kênh, thiết bị, landing page, số trang, cờ phễu, đơn hàng. Session không mua / đơn không mua kèm / đơn không hoàn tiền để trống |
+| `2_Dataset/flat/FuzzyFactory_Raw.csv` (trên GitHub: `.zip`) | 59 | Bản thô, cùng cột với bản sạch: session, ngày, kênh, thiết bị, landing page, số trang, cờ phễu, đơn hàng. Session không mua / đơn không mua kèm / đơn không hoàn tiền để trống |
 | `3_SSIS/prep/output/FuzzyFactory_Clean.csv` | 59 | Bản sạch do `clean_dataset.py` tạo. Mọi phần của đồ án chỉ dùng file này |
 
 - `SessionID` duy nhất, 394.318 user, 78.553 session quay lại. Session nào cũng có ≥1 pageview (1–7, TB 2,51). Mỗi session tối đa 1 đơn, đơn có 1 hoặc 2 món. Hoàn tiền luôn là hoàn toàn bộ món.
@@ -231,7 +231,7 @@ Mỗi câu đều đã chạy thử trên dữ liệu thật. Cột "Phát hiệ
 
 ### BƯỚC 3 — Làm sạch dataset (~10 giây chạy) ✅
 
-**Tổng quan:** `3_SSIS/prep/clean_dataset.py` đọc dataset thô `2_Dataset/flat/FuzzyFactory_Raw.csv`, điền ô trống, tách ngày, thêm cột dẫn xuất, ghi ra `FuzzyFactory_Clean.csv` (mỗi dòng là 1 session, có khóa + thuộc tính của mọi Dim + measure). Chi tiết ở `00_design.md` mục 2.
+**Tổng quan:** `3_SSIS/prep/clean_dataset.py` đọc dataset thô `2_Dataset/flat/FuzzyFactory_Raw.csv`, điền ô trống (không thêm hay bỏ cột), ghi ra `FuzzyFactory_Clean.csv` (mỗi dòng là 1 session, có khóa + thuộc tính của mọi Dim + measure). Chi tiết ở `00_design.md` mục 2.
 **Mục tiêu:** có file `3_SSIS/prep/output/FuzzyFactory_Clean.csv`. Script in toàn `PASS` (21 chỉ số).
 **Kiểm tra:** script tự đối soát với số ở A2. Có chỉ số sai thì dừng và không ghi file.
 

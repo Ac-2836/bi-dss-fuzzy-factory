@@ -30,8 +30,8 @@ Dataset của đồ án là **1 file phẳng**, mỗi dòng là 1 session (472.8
 
 | File | Nội dung |
 |---|---|
-| `2_Dataset/flat/FuzzyFactory_Raw.csv` | Bản thô, 43 cột, còn ô trống (session không mua, đơn không mua kèm, đơn không hoàn tiền) |
-| `3_SSIS/prep/output/FuzzyFactory_Clean.csv` | Bản sạch, 59 cột, tạo bằng `python 3_SSIS/prep/clean_dataset.py`. SSIS đọc file này |
+| `2_Dataset/flat/FuzzyFactory_Raw.csv` | Bản thô, 59 cột, còn ô trống (session không mua, đơn không mua kèm, đơn không hoàn tiền). File 115 MB nên trên GitHub là bản nén `FuzzyFactory_Raw.zip`, script tự đọc được |
+| `3_SSIS/prep/output/FuzzyFactory_Clean.csv` | Bản sạch, cùng 59 cột, đã điền ô trống, tạo bằng `python 3_SSIS/prep/clean_dataset.py`. SSIS đọc file này |
 
 ### Kiến trúc
 

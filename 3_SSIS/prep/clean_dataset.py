@@ -1,14 +1,12 @@
 """Lam sach dataset: 2_Dataset/flat/FuzzyFactory_Raw.csv -> 3_SSIS/prep/output/FuzzyFactory_Clean.csv
 
-Moi dong la 1 session. Script:
-  1. Dien o trong cua session khong mua hang: khoa san pham, OrderMixKey = 0; so tien, so mon = 0;
-     ten san pham = "No Order". LaunchDate de trong (khong gan voi san pham nao).
-  2. Dien o trong cua don khong mua kem (CrossSellProductKey = 0, ten "None", doanh thu mua kem = 0)
-     va don khong hoan tien (cac cot hoan = 0).
+Moi dong la 1 session. Raw va Clean co cung 59 cot, cung thu tu; script chi xu ly gia tri khuyet:
+  1. Session khong mua hang: khoa san pham, OrderMixKey = 0; so tien, so mon = 0;
+     ten san pham va MixName = "No Order". LaunchDate de trong (khong gan voi san pham nao).
+  2. Don khong mua kem: CrossSellProductKey = 0, ten "None", doanh thu mua kem = 0.
+     Don khong hoan tien: cac cot hoan = 0.
   3. AdContent "NULL" (organic, direct khong co mau quang cao) -> "none".
-  4. Tach created_at thanh DateKey (yyyymmdd) va cac cot ngay, thang, quy, nam, thu, dau tuan.
-  5. Them cot dan xuat: SessionCount = 1, IsBounce (1 trang), IsOrder (co don), MixName (ten to hop).
-  6. Tu doi soat voi so lieu chuan; sai thi dung, khong ghi file.
+  4. Tu doi soat voi so lieu chuan; sai thi dung, khong ghi file.
 
 Chay tu thu muc goc repo:  python 3_SSIS/prep/clean_dataset.py
 """
@@ -17,60 +15,23 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "2_Dataset" / "flat" / "FuzzyFactory_Raw.csv"
+if not RAW.exists():
+    RAW = RAW.with_suffix(".zip")      # ban nen tren GitHub (file csv 115 MB vuot gioi han 100 MB)
 OUT = Path(__file__).resolve().parent / "output" / "FuzzyFactory_Clean.csv"
 
-df = pd.read_csv(RAW, keep_default_na=False, na_values=[""], parse_dates=["created_at"], low_memory=False)
+df = pd.read_csv(RAW, keep_default_na=False, na_values=[""], low_memory=False)
 
 # ---------- 1-2. O trong ----------
-is_order = df["PrimaryProductKey"].notna()
-fill_zero = ["OrderMixKey", "PrimaryProductKey", "CrossSellProductKey", "ItemCount", "PriceUSD", "CogsUSD",
-             "ItemsPurchased", "Revenue", "COGS", "PrimaryRevenue", "CrossSellRevenue", "RefundItems",
-             "PrimaryRefundItems", "CrossSellRefundItems", "RefundAmount"]
-df[fill_zero] = df[fill_zero].fillna(0)
-df["ProductName"] = df["ProductName"].fillna("No Order")
-df["CrossSellProductName"] = df["CrossSellProductName"].fillna("None")
-df["LaunchDate"] = df["LaunchDate"].fillna("")
-# ---------- 3. AdContent ----------
-df["AdContent"] = df["AdContent"].replace("NULL", "none")
-# ---------- 4. Ngay ----------
-d = df["created_at"].dt.normalize()
-df["DateKey"] = d.dt.strftime("%Y%m%d").astype(int)
-df["FullDate"] = d.dt.strftime("%Y-%m-%d")
-df["DayOfMonth"] = d.dt.day
-df["Month"] = d.dt.month
-df["MonthName"] = d.dt.strftime("%B")
-df["MonthLabel"] = d.dt.strftime("%Y-%m")
-df["Quarter"] = d.dt.quarter
-df["QuarterLabel"] = d.dt.year.astype(str) + "-Q" + d.dt.quarter.astype(str)
-df["Year"] = d.dt.year
-df["DayOfWeek"] = d.dt.dayofweek + 1                     # 1 = Thu Hai ... 7 = Chu nhat
-df["DayName"] = d.dt.strftime("%A")
-df["IsWeekend"] = (d.dt.dayofweek >= 5).astype(int)
-df["WeekStart"] = (d - pd.to_timedelta(d.dt.dayofweek, unit="D")).dt.strftime("%Y-%m-%d")
-# ---------- 5. Cot dan xuat ----------
-df["SessionCount"] = 1
-df["IsBounce"] = (df["PageviewCount"] == 1).astype(int)
-df["IsOrder"] = is_order.astype(int)
-df["MixName"] = [("No Order" if not o else p if c == "None" else f"{p} + {c}")
-                 for o, p, c in zip(is_order, df["ProductName"], df["CrossSellProductName"])]
-
 INT = ["OrderMixKey", "PrimaryProductKey", "CrossSellProductKey", "ItemCount", "ItemsPurchased", "RefundItems",
        "PrimaryRefundItems", "CrossSellRefundItems"]
+MONEY = ["PriceUSD", "CogsUSD", "Revenue", "COGS", "PrimaryRevenue", "CrossSellRevenue", "RefundAmount"]
+df[INT + MONEY] = df[INT + MONEY].fillna(0)
 df[INT] = df[INT].astype(int)
+df = df.fillna({"ProductName": "No Order", "MixName": "No Order", "CrossSellProductName": "None", "LaunchDate": ""})
+# ---------- 3. AdContent ----------
+df["AdContent"] = df["AdContent"].replace("NULL", "none")
 
-COLS = ["SessionID", "UserID", "DateKey", "CampaignKey", "DeviceKey", "VisitorTypeKey", "LandingPageKey",
-        "OrderMixKey", "SessionCount", "PageviewCount", "IsBounce", "ReachedProducts", "ReachedProductPage",
-        "ReachedCart", "ReachedShipping", "ReachedBilling", "IsOrder", "ItemsPurchased", "Revenue", "COGS",
-        "PrimaryRevenue", "CrossSellRevenue", "RefundItems", "PrimaryRefundItems", "CrossSellRefundItems",
-        "RefundAmount",                                                        # 26 cot cua Fact_Session
-        "FullDate", "DayOfMonth", "Month", "MonthName", "MonthLabel", "Quarter", "QuarterLabel", "Year",
-        "DayOfWeek", "DayName", "IsWeekend", "WeekStart", "CampaignName", "AdContent", "ChannelCode",
-        "SourceKey", "SourceName", "ChannelGroupKey", "ChannelGroupName", "IsPaid", "DeviceType", "VisitorType",
-        "LandingUrl", "PageType", "PrimaryProductKey", "CrossSellProductKey", "CrossSellProductName",
-        "ItemCount", "MixName", "ProductName", "LaunchDate", "PriceUSD", "CogsUSD"]
-df = df[COLS].sort_values("SessionID")
-
-# ---------- 6. Doi soat ----------
+# ---------- 4. Doi soat ----------
 def check(name, actual, expected):
     ok = round(float(actual), 2) == round(float(expected), 2)
     print(f"{'PASS' if ok else 'FAIL'}  {name}: {actual} (expected {expected})")
@@ -99,4 +60,4 @@ if not all(results):
 OUT.parent.mkdir(exist_ok=True)
 # UTF-8, dau phay, CRLF, so thap phan dung dau cham, o rong duy nhat: LaunchDate cua session khong mua
 df.to_csv(OUT, index=False, lineterminator="\r\n", float_format="%.2f")
-print(f"wrote {OUT.name}  ({len(df):,} rows, {len(COLS)} columns)")
+print(f"wrote {OUT.name}  ({len(df):,} rows, {df.shape[1]} columns)")

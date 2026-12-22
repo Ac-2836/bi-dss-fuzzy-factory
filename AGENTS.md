@@ -18,7 +18,7 @@
 
 | # | Quyết định | Lý do (tóm tắt) |
 |---|---|---|
-| D1 | Dataset là **1 file phẳng, mỗi dòng 1 session** (tổng hợp từ Maven Fuzzy Factory): bản thô `2_Dataset/flat/FuzzyFactory_Raw.csv` → `3_SSIS/prep/clean_dataset.py` → `FuzzyFactory_Clean.csv`. **Mọi phần của đồ án chỉ dùng file Clean** (chốt 21/12/2026) | Khóa khớp 100%, đủ cho mọi yêu cầu, báo cáo không có phần tiền xử lý nhiều bảng |
+| D1 | Dataset là **1 file phẳng, mỗi dòng 1 session** (tổng hợp từ Maven Fuzzy Factory): bản thô `2_Dataset/flat/FuzzyFactory_Raw.csv` → `3_SSIS/prep/clean_dataset.py` → `FuzzyFactory_Clean.csv`. Hai file cùng 59 cột, script chỉ xử lý giá trị khuyết. **Mọi phần của đồ án chỉ dùng file Clean** (chốt 21/12/2026) | Khóa khớp 100%, đủ cho mọi yêu cầu, báo cáo không có phần tiền xử lý nhiều bảng |
 | D2 | **Một bảng fact duy nhất: `Fact_Session`**, mỗi dòng là một session (472.871 dòng) | Phân tích được marketing và phễu chuyển đổi, phù hợp hướng DSS. Nhóm chỉ học star/snowflake, nên không làm galaxy |
 | D3 | **Snowflake** có 2 nhánh: `Dim_Campaign → Dim_Source → Dim_ChannelGroup` và `Dim_OrderMix → Dim_Product`. Các dim còn lại phẳng | Phân cấp kênh là phân cấp chặt. OrderMix sửa lỗi mất thông tin về sản phẩm mua kèm |
 | D4 | Kênh có **3 tầng** (không có tầng Content vì content và campaign là 1:1). `utm_content` là thuộc tính của Campaign | Đã kiểm tra trên dữ liệu |
@@ -67,7 +67,7 @@ Năm 2015 chỉ có 2,5 tháng, so sánh năm phải chú thích.
 | Thư mục | Chủ sở hữu | Nội dung |
 |---|---|---|
 | `1_Report/` | B (A viết Ch.2–3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/`) | docx, pdf, `images/`, `drafts/` |
-| `2_Dataset/` | Không ai (chỉ đọc) | `flat/FuzzyFactory_Raw.csv` (dataset), `clean/` (bản Clean để nộp, không lên Git). 7 CSV gốc của Maven chỉ để tham khảo, không dùng |
+| `2_Dataset/` | Không ai (chỉ đọc) | `flat/FuzzyFactory_Raw.csv` (dataset, 115 MB, trên Git là bản nén `FuzzyFactory_Raw.zip`), `clean/` (bản Clean để nộp, không lên Git). 7 CSV gốc của Maven chỉ để tham khảo, không dùng |
 | `3_SSIS/` | **A** | Solution SSIS, `sql/` |
 | `4_SSAS/` | **A** (project SSAS, `mdx/`) · **B** (`Excel/`, `PowerBI/`) | |
 | `5_DataMining/` | **B** | notebook, `outputs/` |

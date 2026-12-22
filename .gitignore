@@ -23,3 +23,5 @@ __pycache__/
 check_env_B.txt
 # Ban sao file phang de nop Drive (135 MB, vuot gioi han 100 MB cua GitHub)
 2_Dataset/clean/
+# Dataset tho 115 MB vuot gioi han GitHub, ban nen FuzzyFactory_Raw.zip co tren Git
+2_Dataset/flat/FuzzyFactory_Raw.csv

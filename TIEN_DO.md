@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-22 · A · File Raw có cùng 59 cột với file Clean
+- **Đã làm:** dựng lại `2_Dataset/flat/FuzzyFactory_Raw.csv` với đúng 59 cột, cùng tên và thứ tự như Clean (bản cũ có 43 cột, còn `created_at`). Raw chỉ khác Clean ở ô trống (session không mua, đơn không mua kèm, đơn không hoàn tiền) và chữ `NULL` ở `AdContent`. `clean_dataset.py` giờ chỉ xử lý giá trị khuyết, không thêm hay bỏ cột. Sửa báo cáo mục 1.3, Table 2.1, phụ lục và xuất lại docx/pdf (gộp cả các sửa đổi mới của B).
+- **Kiểm tra:** 21/21 PASS; file Clean ra giống hệt từng byte bản cũ, nên kho, cube, MDX, Excel, Power BI không phải chạy lại. PDF 73 trang.
+- **File đã đổi:** `2_Dataset/flat/`, `3_SSIS/prep/clean_dataset.py`, `3_SSIS/sql/00_design.md`, `1_Report/src/report.md`, `1_Report/FuzzyFactory_Report.{docx,pdf}`, `.gitignore`, `.gitattributes`, AGENTS.md (D1, mục 5), README, LO_TRINH, TIEN_DO.md.
+- **Còn dở / rủi ro:** Raw mới nặng 115 MB, vượt giới hạn 100 MB của GitHub, nên Git chỉ giữ `FuzzyFactory_Raw.zip` (script tự đọc zip khi không có csv).
+- **Cần người kia làm:** khi `git pull`, file `FuzzyFactory_Raw.csv` cũ sẽ bị xóa, đó là đúng. Muốn xem csv thì giải nén file zip.
+
 ### 2026-12-22 · B · B12: tên giảng viên, bảng không tô màu
 - **Đã làm:** đổi tên giảng viên "Đỗ Ngọc Phúc" thành "Đỗ Phúc" trên bìa và lời cảm ơn. Bỏ màu nền ở dòng tiêu đề của mọi bảng, tiêu đề chỉ in đậm (khối code MDX vẫn giữ nền xám).
 - **Kiểm tra:** build_report.py chạy được, không còn dòng tô màu D9E2F3; grep không còn "Ngọc Phúc" trong `1_Report/src/`.
