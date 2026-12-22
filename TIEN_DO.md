@@ -60,6 +60,13 @@
 - **Cần người kia làm:**
 -->
 
+### 2026-12-22 · A · Xóa 7 CSV gốc của Maven khỏi repo
+- **Đã làm:** xóa 7 file CSV gốc trong `2_Dataset/`. Dataset của đồ án chỉ còn file phẳng Raw và Clean.
+- **Kiểm tra:** không còn script hay notebook nào đọc 7 file này.
+- **File đã đổi:** `2_Dataset/*.csv` (xóa), AGENTS.md (mục 5), README, TIEN_DO.md.
+- **Còn dở / rủi ro:** không. Cần lại thì lấy từ lịch sử Git.
+- **Cần người kia làm:** không.
+
 ### 2026-12-22 · A · File Raw có cùng 59 cột với file Clean
 - **Đã làm:** dựng lại `2_Dataset/flat/FuzzyFactory_Raw.csv` với đúng 59 cột, cùng tên và thứ tự như Clean (bản cũ có 43 cột, còn `created_at`). Raw chỉ khác Clean ở ô trống (session không mua, đơn không mua kèm, đơn không hoàn tiền) và chữ `NULL` ở `AdContent`. `clean_dataset.py` giờ chỉ xử lý giá trị khuyết, không thêm hay bỏ cột. Sửa báo cáo mục 1.3, Table 2.1, phụ lục và xuất lại docx/pdf (gộp cả các sửa đổi mới của B).
 - **Kiểm tra:** 21/21 PASS; file Clean ra giống hệt từng byte bản cũ, nên kho, cube, MDX, Excel, Power BI không phải chạy lại. PDF 73 trang.

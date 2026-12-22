@@ -67,7 +67,7 @@ Năm 2015 chỉ có 2,5 tháng, so sánh năm phải chú thích.
 | Thư mục | Chủ sở hữu | Nội dung |
 |---|---|---|
 | `1_Report/` | B (A viết Ch.2–3 và phần Browser/MDX của Ch.4 vào `1_Report/drafts/`) | docx, pdf, `images/`, `drafts/` |
-| `2_Dataset/` | Không ai (chỉ đọc) | `flat/FuzzyFactory_Raw.csv` (dataset, 115 MB, trên Git là bản nén `FuzzyFactory_Raw.zip`), `clean/` (bản Clean để nộp, không lên Git). 7 CSV gốc của Maven chỉ để tham khảo, không dùng |
+| `2_Dataset/` | Không ai (chỉ đọc) | `flat/FuzzyFactory_Raw.csv` (dataset, 115 MB, trên Git là bản nén `FuzzyFactory_Raw.zip`), `clean/` (bản Clean để nộp, không lên Git). |
 | `3_SSIS/` | **A** | Solution SSIS, `sql/` |
 | `4_SSAS/` | **A** (project SSAS, `mdx/`) · **B** (`Excel/`, `PowerBI/`) | |
 | `5_DataMining/` | **B** | notebook, `outputs/` |

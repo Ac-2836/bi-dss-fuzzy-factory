@@ -93,7 +93,7 @@ Hai thuật toán thống nhất (ARI 0,754). Nhóm "đi sâu vào phễu" chỉ
 
 ```
 ├─ 1_Report/        Báo cáo docx/pdf · images/ (hình chụp) · drafts/ (bản nháp từng chương)
-├─ 2_Dataset/       flat/FuzzyFactory_Raw.csv (dataset thô) · clean/ (bản sạch để nộp, không lên Git) · 7 CSV gốc của Maven (không dùng trong luồng xử lý)
+├─ 2_Dataset/       flat/FuzzyFactory_Raw.csv (dataset thô) · clean/ (bản sạch để nộp, không lên Git)
 ├─ 3_SSIS/          Solution SSIS · prep/ (clean_dataset.py: làm sạch dataset) · sql/ (DDL, script kiểm tra, đặc tả thiết kế)
 ├─ 4_SSAS/          Project SSAS · mdx/ (Q01–Q10, expected/) · Excel/ · PowerBI/
 ├─ 5_DataMining/    Notebook phân cụm · outputs/
